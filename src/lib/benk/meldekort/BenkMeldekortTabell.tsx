@@ -11,6 +11,9 @@ import { BenkFaneTabellProps, BenkTabell } from '../felles/tabell/BenkTabell';
 import { BenkKolonne } from '../felles/tabell/BenkKolonne';
 import { benkKolonner } from '../felles/tabell/benkKolonner';
 import { BenkTabellCelle } from '../felles/tabell/BenkTabellCelle';
+import { BenkStartMeldekortbehandlinger } from './start-flere/BenkStartMeldekortbehandlinger';
+import { BenkStartMeldekortbehandlingCheckbox } from './start-flere/BenkStartMeldekortbehandlingCheckbox';
+import { StartMeldekortbehandlingerProvider } from './start-flere/StartMeldekortbehandlingerContext';
 import { MeldeperiodekjedeTab } from '~/lib/meldekort/meldeperiodekjede/høyre-seksjon/MeldeperiodekjedeHøyreSeksjon';
 
 /** Innsendte og korrigerte meldekort er ikke behandlinger, og tildeles derfor ikke noen */
@@ -48,11 +51,16 @@ const kolonner: BenkKolonne<BenkMeldekort, BenkMeldekortKolonne>[] = [
         celle: (behandling) =>
             erMeldekortbehandling(behandling) ? benkKolonner.beslutter.celle(behandling) : '-',
     },
-    benkKolonner.handlinger<BenkMeldekort>((behandling) => <Handlinger behandling={behandling} />),
+    benkKolonner.handlinger<BenkMeldekort>(
+        (behandling) => <Handlinger behandling={behandling} />,
+        (rader) => <BenkStartMeldekortbehandlinger behandlinger={rader} />,
+    ),
 ];
 
 export const BenkMeldekortTabell = (props: BenkFaneTabellProps<BenkTab.MELDEKORT>) => (
-    <BenkTabell kolonner={kolonner} {...props} />
+    <StartMeldekortbehandlingerProvider>
+        <BenkTabell kolonner={kolonner} {...props} />
+    </StartMeldekortbehandlingerProvider>
 );
 
 const Handlinger = ({ behandling }: { behandling: BenkMeldekortMedTilgang }) => {
@@ -66,15 +74,18 @@ const Handlinger = ({ behandling }: { behandling: BenkMeldekortMedTilgang }) => 
             <BenkBehandlingMeny behandling={behandling} />
         </HStack>
     ) : (
-        <InternLenkeKnapp
-            href={meldeperiodeUrl(
-                saksnummer,
-                // Innsendte/korrigerte meldekort dekker nøyaktig én meldeperiode
-                behandling.meldeperioder[0],
-                MeldeperiodekjedeTab.BrukersMeldekort,
-            )}
-        >
-            {'Åpne'}
-        </InternLenkeKnapp>
+        <HStack gap={'space-8'} justify={'end'} align={'center'} wrap={false}>
+            <InternLenkeKnapp
+                href={meldeperiodeUrl(
+                    saksnummer,
+                    // Innsendte/korrigerte meldekort dekker nøyaktig én meldeperiode
+                    behandling.meldeperioder[0],
+                    MeldeperiodekjedeTab.BrukersMeldekort,
+                )}
+            >
+                {'Åpne'}
+            </InternLenkeKnapp>
+            <BenkStartMeldekortbehandlingCheckbox meldekort={behandling} />
+        </HStack>
     );
 };

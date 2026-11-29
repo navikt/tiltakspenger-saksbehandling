@@ -10,7 +10,7 @@ type BenkVisning = {
     skjulVentestatus: boolean;
     /** De globale filtrene som er aktive nå, slik at de kan beholdes ved navigering til en annen fane */
     globaleFiltre: BenkGlobaltFilter;
-    /** Mine-fanen viser bare behandlinger som allerede er tildelt, så der kan man ikke tildele seg flere */
+    /** Mine-fanen viser bare behandlinger som allerede er tildelt, så der kan man ikke tildele seg eller starte flere */
     kanTildeleFlere: boolean;
     valgtTildelingType: TildelingType | null;
     setValgtTildelingType: (tildelingType: TildelingType | null) => void;
