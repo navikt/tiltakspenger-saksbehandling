@@ -125,7 +125,7 @@ describe('BenkStartMeldekortbehandlinger', () => {
     test('starter én behandling per sak for de valgte meldekortene', async () => {
         renderBenk([SaksbehandlerRolle.SAKSBEHANDLER]);
 
-        fireEvent.click(screen.getByRole('button', { name: 'Start flere behandlinger' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Start behandlinger' }));
         screen
             .getAllByRole('checkbox', { name: 'Velg' })
             .forEach((checkbox) => fireEvent.click(checkbox));
@@ -159,7 +159,7 @@ describe('BenkStartMeldekortbehandlinger', () => {
         renderBenk([SaksbehandlerRolle.BESLUTTER]);
 
         expect(
-            screen.queryByRole('button', { name: 'Start flere behandlinger' }),
+            screen.queryByRole('button', { name: 'Start behandlinger' }),
         ).not.toBeInTheDocument();
         expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
     });

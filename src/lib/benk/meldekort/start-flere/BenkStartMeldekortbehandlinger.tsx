@@ -22,7 +22,7 @@ type Props = {
     behandlinger: BenkMeldekort[];
 };
 
-/** «Start flere behandlinger» i overskriften på meldekorttabellen */
+/** «Start behandlinger» i overskriften på meldekorttabellen */
 export const BenkStartMeldekortbehandlinger = ({ behandlinger }: Props) => {
     const { kanTildeleFlere, globaleFiltre } = useBenkVisning();
     const { erSaksbehandler } = useSaksbehandler();
@@ -48,7 +48,7 @@ export const BenkStartMeldekortbehandlinger = ({ behandlinger }: Props) => {
                     variant={'secondary'}
                     onClick={() => setVelgerMeldekort(true)}
                 >
-                    {'Start flere behandlinger'}
+                    {'Start behandlinger'}
                 </Button>
             )
         );
