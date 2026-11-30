@@ -201,11 +201,7 @@ export interface LagreBrevtekstKlageRequest {
 }
 
 export interface OpprettOmgjøringsbehandlingForKlageRequest {
-    type:
-        | 'SØKNADSBEHANDLING_INNVILGELSE'
-        | 'REVURDERING_INNVILGELSE'
-        | 'REVURDERING_OMGJØRING'
-        | 'MELDEKORTBEHANDLING';
+    type: 'SØKNADSBEHANDLING_INNVILGELSE' | 'REVURDERING_OMGJØRING' | 'MELDEKORTBEHANDLING';
     søknadId: Nullable<string>;
     vedtakIdSomSkalOmgjøres: Nullable<string>;
     kjedeId: Nullable<string>;

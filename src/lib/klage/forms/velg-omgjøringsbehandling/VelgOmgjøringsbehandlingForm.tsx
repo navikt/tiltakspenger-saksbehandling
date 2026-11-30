@@ -14,8 +14,6 @@ import { useOpprettRammebehandlingForKlage as useOpprettBehandlingForKlage } fro
 import router from 'next/router';
 import { behandlingUrl, meldeperiodeUrl } from '~/utils/urls';
 import { Klagebehandling } from '~/lib/klage/typer/Klage';
-import { SøknadsbehandlingResultat } from '~/lib/rammebehandling/typer/Søknadsbehandling';
-import { RevurderingResultat } from '~/lib/rammebehandling/typer/Revurdering';
 import { erMeldekortId, erRammebehandlingId } from '~/lib/behandling-felles/utils/behandlingUtils';
 import { Meldekortvedtak } from '~/lib/meldekort/typer/Meldekortvedtak';
 
@@ -138,12 +136,6 @@ const VelgOmgjøringsbehandlingForm = (props: {
         name: 'behandlingstype',
     });
 
-    const harInnvilgelsesVedtak = !!props.rammevedtak.find(
-        (vedtak) =>
-            vedtak.resultat === SøknadsbehandlingResultat.INNVILGELSE ||
-            vedtak.resultat === RevurderingResultat.INNVILGELSE,
-    );
-
     const harVedtakSomKanOmgjøres = !!props.rammevedtak.find(
         (vedtak) => !!vedtak.gyldigeKommandoer.OMGJØR,
     );
@@ -173,12 +165,6 @@ const VelgOmgjøringsbehandlingForm = (props: {
                             disabled={props.søknader.length === 0}
                         >
                             Søknadsbehandling
-                        </option>
-                        <option
-                            value={VelgOmgjøringsbehandlingTyper.REVURDERING_INNVILGELSE}
-                            disabled={!harInnvilgelsesVedtak}
-                        >
-                            Revurdering - Innvilgelse
                         </option>
                         <option
                             value={VelgOmgjøringsbehandlingTyper.REVURDERING_OMGJØRING}

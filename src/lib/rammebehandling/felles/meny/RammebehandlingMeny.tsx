@@ -26,7 +26,6 @@ import { RammebehandlingOverta } from '~/lib/rammebehandling/felles/meny/handlin
 import { RammebehandlingAvslutt } from '~/lib/rammebehandling/felles/meny/handlinger/RammebehandlingAvslutt';
 import { RammebehandlingGjenåpne } from '~/lib/rammebehandling/felles/meny/handlinger/RammebehandlingGjenåpne';
 import { useSak } from '~/lib/sak/SakContext';
-import { useFeatureToggles } from '~/lib/_felles/context/FeatureTogglesContext';
 import { SakProps } from '~/lib/sak/SakTyper';
 import { useNotification } from '~/lib/_felles/notifications/NotificationContext';
 import { PersonoversiktTab } from '~/lib/personoversikt/Personoversikt';
@@ -51,7 +50,6 @@ export const RammebehandlingMeny = ({ behandling, kallesFra, size }: Props) => {
     const { gyldigeKommandoer, ventestatus, attesteringer } = behandling;
 
     const { sak, setSak } = useSak();
-    const { forlengelseToggle } = useFeatureToggles();
     const router = useRouter();
     const { setNotification, navigateWithNotification } = useNotification();
 
@@ -104,7 +102,7 @@ export const RammebehandlingMeny = ({ behandling, kallesFra, size }: Props) => {
     const konverteringsvalg =
         erRevurdering &&
         gyldigeKommandoer.includes(SaksbehandlerBehandlingKommando.KonverterRevurdering)
-            ? konverteringsalternativer(behandling.resultat, forlengelseToggle)
+            ? konverteringsalternativer(behandling.resultat)
             : [];
 
     const overtarFra =

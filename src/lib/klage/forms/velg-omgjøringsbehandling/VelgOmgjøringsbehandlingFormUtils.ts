@@ -56,7 +56,6 @@ export const velgOmgjøringsbehandlingFormValidation = (data: VelgOmgjøringsbeh
 
 export enum VelgOmgjøringsbehandlingTyper {
     SØKNADSBEHANDLING = 'SØKNADSBEHANDLING_INNVILGELSE',
-    REVURDERING_INNVILGELSE = 'REVURDERING_INNVILGELSE',
     REVURDERING_OMGJØRING = 'REVURDERING_OMGJØRING',
     MELDEKORTBEHANDLING = 'MELDEKORTBEHANDLING',
 }

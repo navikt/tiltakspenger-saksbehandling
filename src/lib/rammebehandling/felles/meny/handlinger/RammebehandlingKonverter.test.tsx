@@ -64,8 +64,7 @@ const sendtBody = () => JSON.parse(fetchMock.mock.calls[0][1]?.body as string);
 
 describe('konverteringsalternativer', () => {
     test('tilbyr alle typer bortsett fra den revurderingen allerede har', () => {
-        expect(konverteringsalternativer(RevurderingResultat.STANS, true)).toEqual([
-            RevurderingResultat.INNVILGELSE,
+        expect(konverteringsalternativer(RevurderingResultat.STANS)).toEqual([
             RevurderingResultat.FORLENGELSE,
             RevurderingResultat.OMGJØRING,
         ]);
@@ -76,26 +75,24 @@ describe('konverteringsalternativer', () => {
         RevurderingResultat.OMGJØRING_OPPHØR,
         RevurderingResultat.OMGJØRING_IKKE_VALGT,
     ])('regner %s som omgjøring', (resultat) => {
-        expect(konverteringsalternativer(resultat, true)).toEqual([
+        expect(konverteringsalternativer(resultat)).toEqual([
             RevurderingResultat.STANS,
-            RevurderingResultat.INNVILGELSE,
             RevurderingResultat.FORLENGELSE,
         ]);
     });
 
     test('tilbyr alle typer for en ubestemt revurdering', () => {
-        expect(konverteringsalternativer(RevurderingResultat.UBESTEMT, true)).toEqual([
+        expect(konverteringsalternativer(RevurderingResultat.UBESTEMT)).toEqual([
             RevurderingResultat.STANS,
-            RevurderingResultat.INNVILGELSE,
             RevurderingResultat.FORLENGELSE,
             RevurderingResultat.OMGJØRING,
         ]);
     });
 
-    test('tilbyr ikke forlengelse når forlengelse er skrudd av', () => {
-        expect(konverteringsalternativer(RevurderingResultat.UBESTEMT, false)).toEqual([
+    test('tilbyr alle typer for en åpen revurdering til innvilgelse, som er faset ut', () => {
+        expect(konverteringsalternativer(RevurderingResultat.INNVILGELSE)).toEqual([
             RevurderingResultat.STANS,
-            RevurderingResultat.INNVILGELSE,
+            RevurderingResultat.FORLENGELSE,
             RevurderingResultat.OMGJØRING,
         ]);
     });
@@ -105,15 +102,15 @@ describe('RammebehandlingKonverter', () => {
     test('venter på bekreftelse, sender POST til konverter og gir oppdatert sak til onSuccess', async () => {
         const oppdatertSak = sak();
         fetchMock.mockResolvedValue(svar(200, oppdatertSak));
-        const onSuccess = renderDialog(RevurderingResultat.INNVILGELSE);
+        const onSuccess = renderDialog(RevurderingResultat.STANS);
 
         expect(
-            screen.getByRole('dialog', { name: 'Endre revurderingen til innvilgelse?' }),
+            screen.getByRole('dialog', { name: 'Endre revurderingen til stans?' }),
         ).toBeInTheDocument();
         expect(screen.getByText(/Resultatet du har fylt ut nullstilles/)).toBeInTheDocument();
         expect(fetchMock).not.toHaveBeenCalled();
 
-        fireEvent.click(screen.getByRole('button', { name: 'Endre til innvilgelse' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Endre til stans' }));
 
         await waitFor(() => expect(onSuccess).toHaveBeenCalledWith(oppdatertSak));
         expect(fetchMock).toHaveBeenCalledWith(
@@ -121,7 +118,7 @@ describe('RammebehandlingKonverter', () => {
             expect.objectContaining({ method: 'POST' }),
         );
         expect(sendtBody()).toEqual({
-            revurderingType: 'REVURDERING_INNVILGELSE',
+            revurderingType: 'STANS',
             rammevedtakIdSomForlenges: null,
             antallVisteAutomatiskOpprettedeGrunner: 1,
         });

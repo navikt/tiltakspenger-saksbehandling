@@ -6,7 +6,6 @@ import {
     AppRouterContext,
     AppRouterInstance,
 } from 'next/dist/shared/lib/app-router-context.shared-runtime';
-import { FeatureTogglesProvider } from '~/lib/_felles/context/FeatureTogglesContext';
 import { NotificationProvider } from '~/lib/_felles/notifications/NotificationContext';
 import { SakProvider } from '~/lib/sak/SakContext';
 import { BehandlingProvider } from '~/lib/rammebehandling/context/BehandlingContext';
@@ -43,22 +42,17 @@ afterEach(() => {
 const svar = (status: number, body: unknown) =>
     ({ ok: status < 400, status, json: async () => body }) as Response;
 
-const renderVedtak = (
-    behandling: Rammebehandling,
-    deployEnv: NodeJS.ProcessEnv['NAIS_CLUSTER_NAME'] = 'dev-gcp',
-) => {
+const renderVedtak = (behandling: Rammebehandling) => {
     const router = { push: jest.fn() } as unknown as AppRouterInstance;
     render(
         <AppRouterContext.Provider value={router}>
-            <FeatureTogglesProvider deployEnv={deployEnv}>
-                <NotificationProvider>
-                    <SakProvider sak={sak({ rammebehandlinger: [behandling] })}>
-                        <BehandlingProvider behandlingId={behandling.id} klagebehandling={null}>
-                            <RevurderingUbestemtVedtak />
-                        </BehandlingProvider>
-                    </SakProvider>
-                </NotificationProvider>
-            </FeatureTogglesProvider>
+            <NotificationProvider>
+                <SakProvider sak={sak({ rammebehandlinger: [behandling] })}>
+                    <BehandlingProvider behandlingId={behandling.id} klagebehandling={null}>
+                        <RevurderingUbestemtVedtak />
+                    </BehandlingProvider>
+                </SakProvider>
+            </NotificationProvider>
         </AppRouterContext.Provider>,
     );
     return router;
@@ -78,7 +72,7 @@ describe('RevurderingUbestemtVedtak', () => {
         renderVedtak(tildelt);
 
         expect(screen.getByText('Deltakelsen er avbrutt')).toBeInTheDocument();
-        ['Stans', 'Innvilgelse', 'Forlengelse', 'Omgjøring', 'Avslutt'].forEach((navn) =>
+        ['Stans', 'Forlengelse', 'Omgjøring', 'Avslutt'].forEach((navn) =>
             expect(screen.getByRole('button', { name: navn })).toBeInTheDocument(),
         );
         expect(screen.queryByText(/må tildeles deg/)).not.toBeInTheDocument();
@@ -114,16 +108,15 @@ describe('RevurderingUbestemtVedtak', () => {
         renderVedtak(revurderingUbestemt({ gyldigeKommandoer: [] }));
 
         expect(screen.getByText(/må tildeles deg/)).toBeInTheDocument();
-        ['Stans', 'Innvilgelse', 'Forlengelse', 'Omgjøring', 'Avslutt'].forEach((navn) =>
+        ['Stans', 'Forlengelse', 'Omgjøring', 'Avslutt'].forEach((navn) =>
             expect(screen.getByRole('button', { name: navn })).toBeDisabled(),
         );
     });
 
-    test('viser ikke forlengelse i prod', () => {
-        renderVedtak(tildelt, 'prod-gcp');
+    test('tilbyr ikke innvilgelse, som er faset ut', () => {
+        renderVedtak(tildelt);
 
-        expect(screen.getByRole('button', { name: 'Stans' })).toBeInTheDocument();
-        expect(screen.queryByRole('button', { name: 'Forlengelse' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Innvilgelse' })).not.toBeInTheDocument();
     });
 
     test('viser ingen valg når revurderingen er avsluttet', () => {
