@@ -17,23 +17,18 @@
     white-space: nowrap;
 }
 
-/*
- * Lyse og friske farger med mørk tekst, i stedet for Aksels standard for badge (--ax-bg-strong med lys tekst).
- * Lime brukes for klar til behandling og gul for klar til beslutning.
- * Aksel har ingen gul fargeskala, så den gule er en egen farge.
- */
 /* Totalt har ingen bakgrunn, men beholder badgens størrelse og plassering. */
 .totalt {
     background: transparent;
     color: var(--ax-text-neutral);
 }
 
-.klarTilBehandling {
-    background: var(--ax-meta-lime-300);
-    color: var(--ax-text-meta-lime);
-}
-
-.klarTilBeslutning {
-    background: #ffe066;
-    color: var(--ax-neutral-1000);
+/*
+ * Samme stil som statustaggene på benken (Aksels outline-tag), i stedet for Aksels standard for badge (--ax-bg-strong med lys tekst).
+ * Fargen kommer fra data-color.
+ */
+.statusfarge {
+    background: var(--ax-bg-moderate);
+    color: var(--ax-text-default);
+    box-shadow: inset 0 0 0 1px var(--ax-border-default);
 }

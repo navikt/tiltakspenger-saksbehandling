@@ -1,10 +1,17 @@
 import { Badge, BodyShort, HStack } from '@navikt/ds-react';
-import { BenkAntallKlar } from '../typer/felles';
+import { BenkAntallKlar, BenkBehandlingsstatus } from '../typer/felles';
+import { benkBehandlingsstatusColor } from '../utils/benkTekster';
 
 import style from './BenkAntallKlar.module.css';
 
 // Aksel viser tall over maxCount som «99+», men vi vil alltid vise det faktiske antallet.
 const MAKS_ANTALL = Number.MAX_SAFE_INTEGER;
+
+// Samme farger som statustaggene på benken, slik at de klare radene kjennes igjen i tabellen.
+const KLAR_TIL_BEHANDLING_FARGE =
+    benkBehandlingsstatusColor[BenkBehandlingsstatus.KLAR_TIL_BEHANDLING];
+const KLAR_TIL_BESLUTNING_FARGE =
+    benkBehandlingsstatusColor[BenkBehandlingsstatus.KLAR_TIL_BESLUTNING];
 
 /**
  * Fanetittelen med badger for totalt antall, antall klare til behandling og antall klare til beslutning.
@@ -33,8 +40,8 @@ export const BenkFaneLabel = ({
         />
         {klar.klarTilBehandling > 0 && (
             <Badge
-                data-color={'meta-lime'}
-                className={style.klarTilBehandling}
+                data-color={KLAR_TIL_BEHANDLING_FARGE}
+                className={style.statusfarge}
                 count={klar.klarTilBehandling}
                 maxCount={MAKS_ANTALL}
                 title={'Klar til behandling'}
@@ -43,8 +50,8 @@ export const BenkFaneLabel = ({
         )}
         {klar.klarTilBeslutning > 0 && (
             <Badge
-                data-color={'warning'}
-                className={style.klarTilBeslutning}
+                data-color={KLAR_TIL_BESLUTNING_FARGE}
+                className={style.statusfarge}
                 count={klar.klarTilBeslutning}
                 maxCount={MAKS_ANTALL}
                 title={'Klar til beslutning'}
@@ -77,8 +84,8 @@ export const BenkKlarOppsummering = ({
         </BodyShort>
         <BodyShort as={'span'} size={'small'} className={style.oppsummeringsledd}>
             <Badge
-                data-color={'meta-lime'}
-                className={style.klarTilBehandling}
+                data-color={KLAR_TIL_BEHANDLING_FARGE}
+                className={style.statusfarge}
                 count={klar.klarTilBehandling}
                 maxCount={MAKS_ANTALL}
             />{' '}
@@ -86,8 +93,8 @@ export const BenkKlarOppsummering = ({
         </BodyShort>
         <BodyShort as={'span'} size={'small'} className={style.oppsummeringsledd}>
             <Badge
-                data-color={'warning'}
-                className={style.klarTilBeslutning}
+                data-color={KLAR_TIL_BESLUTNING_FARGE}
+                className={style.statusfarge}
                 count={klar.klarTilBeslutning}
                 maxCount={MAKS_ANTALL}
             />{' '}
