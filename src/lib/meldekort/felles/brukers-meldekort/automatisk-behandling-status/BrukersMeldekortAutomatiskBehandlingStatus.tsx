@@ -72,6 +72,7 @@ const tilMetaStatus: Record<MeldekortBehandletAutomatiskStatus, MetaStatus> = {
     [MeldekortBehandletAutomatiskStatus.TIDLIGERE_BEHANDLET_MANUELT]: MetaStatus.SkalIkkeBehandles,
     [MeldekortBehandletAutomatiskStatus.NYERE_INNSENDING_ER_BEHANDLET]:
         MetaStatus.SkalIkkeBehandles,
+    [MeldekortBehandletAutomatiskStatus.FINNES_NYERE_MELDEKORT]: MetaStatus.SkalIkkeBehandles,
     [MeldekortBehandletAutomatiskStatus.SKAL_IKKE_BEHANDLES_AUTOMATISK]:
         MetaStatus.SkalIkkeBehandles,
     [MeldekortBehandletAutomatiskStatus.BEHANDLET_I_AVBRUTT_BEHANDLING]:
@@ -110,6 +111,8 @@ const tilStatusTekst: Record<MeldekortBehandletAutomatiskStatus, string> = {
         'Korrigeringen kan ikke behandles automatisk, fordi meldeperioden er behandlet manuelt tidligere',
     [MeldekortBehandletAutomatiskStatus.NYERE_INNSENDING_ER_BEHANDLET]:
         'Korrigeringen kan ikke behandles automatisk, fordi en nyere innsending for meldeperioden allerede er behandlet',
+    [MeldekortBehandletAutomatiskStatus.FINNES_NYERE_MELDEKORT]:
+        'Bruker har sendt et nyere meldekort for meldeperioden, som behandles i stedet for dette',
     [MeldekortBehandletAutomatiskStatus.SKAL_IKKE_BEHANDLES_AUTOMATISK]:
         'Markert som skal ikke behandles automatisk',
     [MeldekortBehandletAutomatiskStatus.BEHANDLET_I_AVBRUTT_BEHANDLING]:

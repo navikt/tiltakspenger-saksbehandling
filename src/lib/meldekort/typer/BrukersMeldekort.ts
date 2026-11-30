@@ -52,6 +52,11 @@ export enum MeldekortBehandletAutomatiskStatus {
     FOR_SENT_Å_KORRIGERE = 'FOR_SENT_Å_KORRIGERE',
     TIDLIGERE_BEHANDLET_MANUELT = 'TIDLIGERE_BEHANDLET_MANUELT',
     NYERE_INNSENDING_ER_BEHANDLET = 'NYERE_INNSENDING_ER_BEHANDLET',
+    /**
+     * Bruker har sendt et nyere meldekort for meldeperioden før noen av dem ble behandlet.
+     * Bare det nyeste er grunnlag for behandlingen, men alle knyttes til den.
+     */
+    FINNES_NYERE_MELDEKORT = 'FINNES_NYERE_MELDEKORT',
     UTDATERT_MELDEPERIODE = 'UTDATERT_MELDEPERIODE',
     BEHANDLET_I_AVBRUTT_BEHANDLING = 'BEHANDLET_I_AVBRUTT_BEHANDLING',
     ER_UNDER_REVURDERING = 'ER_UNDER_REVURDERING',
