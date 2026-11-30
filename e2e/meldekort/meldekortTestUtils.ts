@@ -278,6 +278,7 @@ export const lagMeldekortbehandling = ({
         tekstTilVedtaksbrev: ikkeSladdet(null),
         tilbakekrevingId: null,
         klagebehandlingId: null,
+        erAkkumulator: false,
         skalJournalføreVedtaksbrev: false,
         skalDistribuereVedtaksbrev: false,
         skalJournalføreNotat: false,

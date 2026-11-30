@@ -173,6 +173,7 @@ export const meldekortbehandling = (
         tekstTilVedtaksbrev: ikkeSladdet(null),
         tilbakekrevingId: null,
         klagebehandlingId: null,
+        erAkkumulator: false,
         skalJournalføreVedtaksbrev: true,
         skalDistribuereVedtaksbrev: false,
         skalJournalføreNotat: false,

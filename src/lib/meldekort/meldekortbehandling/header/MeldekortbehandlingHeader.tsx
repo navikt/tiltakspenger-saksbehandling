@@ -1,4 +1,5 @@
-import { Heading, HStack, VStack } from '@navikt/ds-react';
+import { Heading, HStack, Tag, VStack } from '@navikt/ds-react';
+import { InboxDownIcon } from '@navikt/aksel-icons';
 import { useSak } from '~/lib/sak/SakContext';
 import {
     useMeldekortbehandling,
@@ -35,6 +36,7 @@ export const MeldekortbehandlingHeader = () => {
         attesteringer,
         tilbakekrevingId,
         klagebehandlingId,
+        erAkkumulator,
     } = meldekortbehandling;
 
     const { meldeperioder } = useMeldekortbehandlingSkjema();
@@ -46,7 +48,14 @@ export const MeldekortbehandlingHeader = () => {
                     {'Meldekortbehandling'}
                 </Heading>
 
-                <BehandlingStatusTags behandling={meldekortbehandling} />
+                <HStack gap={'space-8'}>
+                    <BehandlingStatusTags behandling={meldekortbehandling} />
+                    {erAkkumulator && (
+                        <Tag variant={'moderate'} data-color={'info'} icon={<InboxDownIcon />}>
+                            {'Samler meldekort'}
+                        </Tag>
+                    )}
+                </HStack>
             </MeldekortbehandlingSeksjon.Venstre>
 
             <MeldekortbehandlingSeksjon.Høyre gap={'space-24'}>
