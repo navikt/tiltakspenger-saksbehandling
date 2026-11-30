@@ -13,7 +13,13 @@ import { benkKolonner } from '../felles/tabell/benkKolonner';
 import { BenkTabellCelle } from '../felles/tabell/BenkTabellCelle';
 import { BenkStartMeldekortbehandlinger } from './start-flere/BenkStartMeldekortbehandlinger';
 import { BenkStartMeldekortbehandlingCheckbox } from './start-flere/BenkStartMeldekortbehandlingCheckbox';
-import { StartMeldekortbehandlingerProvider } from './start-flere/StartMeldekortbehandlingerContext';
+import {
+    StartMeldekortbehandlingerProvider,
+    useStartMeldekortbehandlinger,
+} from './start-flere/StartMeldekortbehandlingerContext';
+import { BenkTildelFlere } from '../felles/tildel-flere/BenkTildelFlere';
+import { BenkTildelCheckbox } from '../felles/tildel-flere/BenkTildelCheckbox';
+import { useBenkVisning } from '../felles/filter/BenkVisningContext';
 import { MeldeperiodekjedeTab } from '~/lib/meldekort/meldeperiodekjede/høyre-seksjon/MeldeperiodekjedeHøyreSeksjon';
 
 /** Innsendte og korrigerte meldekort er ikke behandlinger, og tildeles derfor ikke noen */
@@ -53,7 +59,7 @@ const kolonner: BenkKolonne<BenkMeldekort, BenkMeldekortKolonne>[] = [
     },
     benkKolonner.handlinger<BenkMeldekort>(
         (behandling) => <Handlinger behandling={behandling} />,
-        (rader) => <BenkStartMeldekortbehandlinger behandlinger={rader} />,
+        (rader) => <HandlingerOverskrift rader={rader} />,
     ),
 ];
 
@@ -62,6 +68,21 @@ export const BenkMeldekortTabell = (props: BenkFaneTabellProps<BenkTab.MELDEKORT
         <BenkTabell kolonner={kolonner} {...props} />
     </StartMeldekortbehandlingerProvider>
 );
+
+/** Tildeling av behandlinger og start av nye behandlinger er hver sin valgmodus, så bare én av dem vises om gangen */
+const HandlingerOverskrift = ({ rader }: { rader: BenkMeldekort[] }) => {
+    const { valgtTildelingType } = useBenkVisning();
+    const { velgerMeldekort } = useStartMeldekortbehandlinger();
+
+    return (
+        <HStack gap={'space-8'} justify={'end'} wrap={false}>
+            {!velgerMeldekort && (
+                <BenkTildelFlere behandlinger={rader.filter(erMeldekortbehandling)} />
+            )}
+            {!valgtTildelingType && <BenkStartMeldekortbehandlinger behandlinger={rader} />}
+        </HStack>
+    );
+};
 
 const Handlinger = ({ behandling }: { behandling: BenkMeldekortMedTilgang }) => {
     const saksnummer = hentVerdi(behandling.saksnummer);
@@ -72,6 +93,7 @@ const Handlinger = ({ behandling }: { behandling: BenkMeldekortMedTilgang }) => 
                 {'Åpne'}
             </InternLenkeKnapp>
             <BenkBehandlingMeny behandling={behandling} />
+            <BenkTildelCheckbox behandling={behandling} />
         </HStack>
     ) : (
         <HStack gap={'space-8'} justify={'end'} align={'center'} wrap={false}>

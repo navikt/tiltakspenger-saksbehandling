@@ -4,14 +4,16 @@ import { BehandlingSomKanBatchTildeles, useBenkVisning } from '../filter/BenkVis
 import { BodyLong, Button, Dialog, HStack, Loader, VStack } from '@navikt/ds-react';
 import { useTildelRammebehandling } from '~/lib/rammebehandling/felles/tildel/useTildelRammebehandling';
 import { useTildelTilbakekrevinger } from '~/lib/tilbakekreving/tildel/useTildelTilbakekrevinger';
+import { useTildelMeldekortbehandlinger } from '~/lib/meldekort/utils/useTildelMeldekortbehandlinger';
 import { Infokort } from '~/lib/_felles/infokort/Infokort';
 import { InternLenke } from '~/lib/_felles/intern-lenke/InternLenke';
-import { behandlingUrl, personoversiktUrl } from '~/utils/urls';
+import { behandlingUrl, meldekortbehandlingUrl, personoversiktUrl } from '~/utils/urls';
 import { PersonoversiktTab } from '~/lib/personoversikt/Personoversikt';
 import { useBenkFilterNavigasjon } from '../filter/useBenkFilterNavigasjon';
 import { BENK_MINE_TAB } from '../../typer/tabs';
 import { BenkBehandlingstype } from '../../typer/felles';
 import { hentVerdi } from '~/utils/sladdetVerdi';
+import { Saksnummer } from '~/lib/sak/Saksnummer';
 
 type Props = {
     behandlinger: Array<BehandlingSomKanBatchTildeles>;
@@ -27,6 +29,7 @@ export const BenkTildelFlere = ({ behandlinger }: Props) => {
     } = useBenkVisning();
     const rammebehandlingTildeling = useTildelRammebehandling();
     const tilbakekrevingTildeling = useTildelTilbakekrevinger();
+    const meldekortbehandlingTildeling = useTildelMeldekortbehandlinger();
     const [harTildelt, setHarTildelt] = useState(false);
     // Etter tildelingen vises mine-fanen uten lokale filtre, mens de globale filtrene beholdes
     const { nullstillFilter: visMineBehandlinger } = useBenkFilterNavigasjon(BENK_MINE_TAB);
@@ -41,9 +44,10 @@ export const BenkTildelFlere = ({ behandlinger }: Props) => {
         return sakId !== null && saksnummer !== null ? [{ behandling, sakId, saksnummer }] : [];
     });
 
-    // Hver fane på benken har én behandlingstype, så i praksis er en av listene alltid tom.
+    // Hver fane på benken har én behandlingstype, så i praksis er bare én av listene ikke tom.
     const rammebehandlinger = tildelbare.flatMap(({ behandling, sakId }) =>
-        behandling.type !== BenkBehandlingstype.TILBAKEKREVING
+        behandling.type === BenkBehandlingstype.SØKNADSBEHANDLING ||
+        behandling.type === BenkBehandlingstype.REVURDERING
             ? [{ behandlingId: behandling.id, sakId }]
             : [],
     );
@@ -52,22 +56,36 @@ export const BenkTildelFlere = ({ behandlinger }: Props) => {
             ? [{ tilbakekrevingId: behandling.id, sakId }]
             : [],
     );
+    const meldekortbehandlinger = tildelbare.flatMap(({ behandling, sakId }) =>
+        behandling.type === BenkBehandlingstype.MELDEKORTBEHANDLING
+            ? [{ behandlingId: behandling.id, sakId }]
+            : [],
+    );
 
-    const isMutating = rammebehandlingTildeling.isMutating || tilbakekrevingTildeling.isMutating;
-    const error = rammebehandlingTildeling.error ?? tilbakekrevingTildeling.error;
+    const tildelinger = [
+        rammebehandlingTildeling,
+        tilbakekrevingTildeling,
+        meldekortbehandlingTildeling,
+    ];
+    const isMutating = tildelinger.some((tildeling) => tildeling.isMutating);
+    const error = tildelinger.find((tildeling) => tildeling.error)?.error;
     const harFeilet = error && !isMutating;
 
     const tildelAlle = async () => {
-        const [rammebehandlingerTildelt, tilbakekrevingerTildelt] = await Promise.all([
+        const tildelt = await Promise.all([
             rammebehandlinger.length === 0 ||
                 rammebehandlingTildeling
                     .trigger({ behandlinger: rammebehandlinger, returnerSaker: false })
                     .then(Boolean),
             tilbakekrevinger.length === 0 ||
                 tilbakekrevingTildeling.trigger({ tilbakekrevinger }).then(Boolean),
+            meldekortbehandlinger.length === 0 ||
+                meldekortbehandlingTildeling
+                    .trigger({ behandlinger: meldekortbehandlinger })
+                    .then(Boolean),
         ]);
 
-        if (rammebehandlingerTildelt && tilbakekrevingerTildelt) {
+        if (tildelt.every(Boolean)) {
             setHarTildelt(true);
             await visMineBehandlinger(globaleFiltre);
             setValgtTildelingType(null);
@@ -103,13 +121,7 @@ export const BenkTildelFlere = ({ behandlinger }: Props) => {
                         </BodyLong>
                         <VStack as={'ul'} gap={'space-4'}>
                             {tildelbare.map(({ behandling, saksnummer }) => {
-                                const url =
-                                    behandling.type === BenkBehandlingstype.TILBAKEKREVING
-                                        ? personoversiktUrl(
-                                              saksnummer,
-                                              PersonoversiktTab.Tilbakekreving,
-                                          )
-                                        : behandlingUrl({ id: behandling.id, saksnummer });
+                                const url = tildelingUrl(behandling, saksnummer);
                                 return (
                                     <li key={behandling.id}>
                                         <InternLenke href={url}>{url}</InternLenke>
@@ -149,4 +161,16 @@ export const BenkTildelFlere = ({ behandlinger }: Props) => {
             </Button>
         </HStack>
     );
+};
+
+const tildelingUrl = (behandling: BehandlingSomKanBatchTildeles, saksnummer: Saksnummer) => {
+    switch (behandling.type) {
+        case BenkBehandlingstype.TILBAKEKREVING:
+            return personoversiktUrl(saksnummer, PersonoversiktTab.Tilbakekreving);
+        case BenkBehandlingstype.SØKNADSBEHANDLING:
+        case BenkBehandlingstype.REVURDERING:
+            return behandlingUrl({ id: behandling.id, saksnummer });
+        default:
+            return meldekortbehandlingUrl(saksnummer, behandling.id);
+    }
 };

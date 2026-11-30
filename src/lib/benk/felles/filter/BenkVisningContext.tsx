@@ -2,6 +2,7 @@ import { createContext, PropsWithChildren, useContext, useEffect, useState } fro
 import { BenkSøknadsbehandling } from '../../typer/søknader';
 import { BenkRevurdering } from '../../typer/revurderinger';
 import { BenkTilbakekreving } from '../../typer/tilbakekreving';
+import { BenkMeldekort } from '../../typer/meldekort';
 import { BENK_MINE_TAB } from '../../typer/tabs';
 import { BenkTabData } from '../../typer/benkside';
 import { BenkGlobaltFilter } from '../../typer/felles';
@@ -38,7 +39,7 @@ type Props = PropsWithChildren<{
 }>;
 
 export type BehandlingSomKanBatchTildeles =
-    BenkSøknadsbehandling | BenkRevurdering | BenkTilbakekreving;
+    BenkSøknadsbehandling | BenkRevurdering | BenkTilbakekreving | BenkMeldekort;
 
 /**
  * Visningsvalg fra det aktive filteret som gjelder alle fanenes tabeller.
