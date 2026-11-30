@@ -1,0 +1,39 @@
+.oppsummering {
+    width: fit-content;
+    padding: var(--ax-space-4) var(--ax-space-12);
+    border: 1px solid var(--ax-border-neutral-subtle);
+    border-radius: var(--ax-radius-8);
+    background-color: var(--ax-bg-neutral-soft);
+}
+
+.oppsummeringsledd {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ax-space-6);
+    white-space: nowrap;
+}
+
+.faneLabel {
+    white-space: nowrap;
+}
+
+/*
+ * Lyse og friske farger med mørk tekst, i stedet for Aksels standard for badge (--ax-bg-strong med lys tekst).
+ * Lime brukes for klar til behandling og gul for klar til beslutning.
+ * Aksel har ingen gul fargeskala, så den gule er en egen farge.
+ */
+/* Totalt har ingen bakgrunn, men beholder badgens størrelse og plassering. */
+.totalt {
+    background: transparent;
+    color: var(--ax-text-neutral);
+}
+
+.klarTilBehandling {
+    background: var(--ax-meta-lime-300);
+    color: var(--ax-text-meta-lime);
+}
+
+.klarTilBeslutning {
+    background: #ffe066;
+    color: var(--ax-neutral-1000);
+}

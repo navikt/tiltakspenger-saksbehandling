@@ -5,3 +5,21 @@
 .varsel {
     max-width: 750px;
 }
+
+/*
+ * Skiller «Mine behandlinger» fra køfanene.
+ * Bakgrunnen dekker tabs-linja, som Aksel tegner som en skygge på wrapperen, slik at linja brytes her.
+ */
+.faneskille {
+    flex-shrink: 0;
+    align-self: stretch;
+    display: flex;
+    padding: var(--ax-space-8) var(--ax-space-16);
+    background-color: var(--ax-bg-default);
+}
+
+.faneskille::before {
+    content: '';
+    width: 1px;
+    background-color: var(--ax-border-neutral-subtleA);
+}

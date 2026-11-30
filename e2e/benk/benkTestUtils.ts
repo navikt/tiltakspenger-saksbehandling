@@ -5,7 +5,7 @@ import {
     BenkTilgangsvurdering,
     BenkTilgangsårsak,
 } from '~/lib/benk/typer/felles';
-import type { BenkOversikt } from '~/lib/benk/typer/felles';
+import type { BenkAntallKlar, BenkOversikt } from '~/lib/benk/typer/felles';
 import type { BenkMineResponsMedTilgang, BenkResponsMedTilgang } from '~/lib/benk/typer/respons';
 import type { BenkSøknaderFilter, BenkSøknadsbehandling } from '~/lib/benk/typer/søknader';
 import type { BenkRevurdering } from '~/lib/benk/typer/revurderinger';
@@ -127,6 +127,18 @@ export const lagAntallPerTab = (
     ...overstyringer,
 });
 
+export const lagAntallKlarPerTab = (
+    overstyringer: Partial<Record<BenkSideTab, BenkAntallKlar>> = {},
+): Record<BenkSideTab, BenkAntallKlar> => ({
+    [BENK_MINE_TAB]: { klarTilBehandling: 0, klarTilBeslutning: 0 },
+    [BenkTab.SØKNADER]: { klarTilBehandling: 0, klarTilBeslutning: 0 },
+    [BenkTab.REVURDERINGER]: { klarTilBehandling: 0, klarTilBeslutning: 0 },
+    [BenkTab.MELDEKORT]: { klarTilBehandling: 0, klarTilBeslutning: 0 },
+    [BenkTab.KLAGE]: { klarTilBehandling: 0, klarTilBeslutning: 0 },
+    [BenkTab.TILBAKEKREVING]: { klarTilBehandling: 0, klarTilBeslutning: 0 },
+    ...overstyringer,
+});
+
 export const lagBenkRespons = <T>(
     tab: BenkTab,
     oversikt: BenkOversikt<T>,
@@ -135,6 +147,7 @@ export const lagBenkRespons = <T>(
     harTilgang: true,
     tab,
     antallPerTab: lagAntallPerTab({ [tab]: oversikt.totalAntall }),
+    antallKlarPerTab: lagAntallKlarPerTab(),
     oversikt,
     error: null,
     ...overstyringer,
@@ -147,6 +160,7 @@ export const lagBenkMineRespons = (
     harTilgang: true,
     tab: BENK_MINE_TAB,
     antallPerTab: lagAntallPerTab(),
+    antallKlarPerTab: lagAntallKlarPerTab(),
     seksjoner,
     error: null,
     ...overstyringer,

@@ -60,10 +60,11 @@ test.describe('Benken - mine behandlinger', () => {
         await page.goto('/?tab=MINE');
         await forventOverskrift(page, 'Oversikt over åpne behandlinger');
 
-        await expect(page.getByRole('tab', { name: 'Mine behandlinger (3)' })).toHaveAttribute(
-            'aria-selected',
-            'true',
-        );
+        await expect(
+            page.getByRole('tab', {
+                name: 'Mine behandlinger, 3 totalt, 0 klare til behandling, 0 klare til beslutning',
+            }),
+        ).toHaveAttribute('aria-selected', 'true');
         await expect(
             page.getByText('2 av totalt 3 behandlinger tildelt deg matcher valgte filtre'),
         ).toBeVisible();

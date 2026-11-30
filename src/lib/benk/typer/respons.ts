@@ -1,5 +1,5 @@
 import { Nullable } from '~/types/UtilTypes';
-import { BenkOversikt } from './felles';
+import { BenkAntallKlar, BenkOversikt } from './felles';
 import { BENK_MINE_TAB, BenkSideTab, BenkTab } from './tabs';
 import { BenkFaneBehandling } from './benkside';
 
@@ -10,7 +10,7 @@ import { BenkFaneBehandling } from './benkside';
  * ingen benkdata til saksbehandlere uten en rolle som gir tilgang.
  *
  * Med tilgang inneholder svaret fanen det ble spurt om og antallet i alle
- * fanene (til fanetitlene). [error] er satt når requesten ikke lot seg tolke
+ * fanene (til fanetitlene), totalt og klare til behandling og beslutning. [error] er satt når requesten ikke lot seg tolke
  * (ukjent fane i url-en eller ugyldige filterverdier) og backend derfor svarte
  * med en standardvisning.
  */
@@ -24,6 +24,7 @@ export type BenkResponsMedTilgang<Behandling> = {
     harTilgang: true;
     tab: BenkTab;
     antallPerTab: Record<BenkSideTab, number>;
+    antallKlarPerTab: Record<BenkSideTab, BenkAntallKlar>;
     oversikt: BenkOversikt<Behandling>;
     error: Nullable<string>;
 };
@@ -39,6 +40,7 @@ export type BenkMineResponsMedTilgang = {
     harTilgang: true;
     tab: typeof BENK_MINE_TAB;
     antallPerTab: Record<BenkSideTab, number>;
+    antallKlarPerTab: Record<BenkSideTab, BenkAntallKlar>;
     seksjoner: { [T in BenkTab]?: BenkOversikt<BenkFaneBehandling<T>> };
     error: Nullable<string>;
 };

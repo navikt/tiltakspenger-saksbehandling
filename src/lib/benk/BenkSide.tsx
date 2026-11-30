@@ -1,6 +1,6 @@
 import { BodyShort, Heading, HStack, Loader, Tabs, VStack } from '@navikt/ds-react';
 import { useRouter } from 'next/router';
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import NotificationBanner from '~/lib/_felles/notifications/NotificationBanner';
 import { BENK_MINE_TAB, BenkSideTab, benkSideTabs, BenkTab } from './typer/tabs';
 import { BenkFaneData, BenkSideProps } from './typer/benkside';
@@ -10,10 +10,12 @@ import { BenkVisningProvider } from './felles/filter/BenkVisningContext';
 import { Infokort } from '~/lib/_felles/infokort/Infokort';
 import { benkFaneKomponenter } from './benkFaneKomponenter';
 import { BenkMine } from './mine/BenkMine';
+import { benkFaneIkoner } from './benkFaneIkoner';
+import { benkFaneAriaLabel, BenkFaneLabel, BenkKlarOppsummering } from './felles/BenkAntallKlar';
 
 import style from './BenkSide.module.css';
 
-export const BenkSide = ({ antallPerTab, tabData, error }: BenkSideProps) => {
+export const BenkSide = ({ antallPerTab, antallKlarPerTab, tabData, error }: BenkSideProps) => {
     const router = useRouter();
     const { tab } = tabData;
     const [laster, setLaster] = useState(false);
@@ -61,13 +63,32 @@ export const BenkSide = ({ antallPerTab, tabData, error }: BenkSideProps) => {
                 }}
             >
                 <Tabs.List>
-                    {benkSideTabs.map((t) => (
-                        <Tabs.Tab
-                            key={t}
-                            value={t}
-                            label={`${benkSideTabTekst(t)} (${antallPerTab[t]})`}
-                        />
-                    ))}
+                    {benkSideTabs.map((t) => {
+                        const Ikon = benkFaneIkoner[t];
+                        return (
+                            <Fragment key={t}>
+                                <Tabs.Tab
+                                    value={t}
+                                    icon={<Ikon aria-hidden />}
+                                    aria-label={benkFaneAriaLabel(
+                                        benkSideTabTekst(t),
+                                        antallPerTab[t],
+                                        antallKlarPerTab[t],
+                                    )}
+                                    label={
+                                        <BenkFaneLabel
+                                            tekst={benkSideTabTekst(t)}
+                                            totalt={antallPerTab[t]}
+                                            klar={antallKlarPerTab[t]}
+                                        />
+                                    }
+                                />
+                                {t === BENK_MINE_TAB && (
+                                    <span className={style.faneskille} aria-hidden />
+                                )}
+                            </Fragment>
+                        );
+                    })}
 
                     {laster && (
                         <HStack
@@ -82,6 +103,8 @@ export const BenkSide = ({ antallPerTab, tabData, error }: BenkSideProps) => {
                     )}
                 </Tabs.List>
             </Tabs>
+
+            <BenkKlarOppsummering totalt={antallPerTab[tab]} klar={antallKlarPerTab[tab]} />
 
             <BenkVisningProvider tabData={tabData}>
                 {tabData.tab === BENK_MINE_TAB ? (

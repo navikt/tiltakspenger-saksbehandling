@@ -1,5 +1,5 @@
 import { Nullable } from '~/types/UtilTypes';
-import { BenkOversikt, BenkSortering } from './felles';
+import { BenkAntallKlar, BenkOversikt, BenkSortering } from './felles';
 import { BENK_MINE_TAB, BenkSideTab, BenkTab } from './tabs';
 import { BenkMineData } from './mine';
 import { BenkSøknaderFilter, BenkSøknaderKolonne, BenkSøknadsbehandling } from './søknader';
@@ -82,6 +82,7 @@ export const lagBenkTabData = <T extends BenkTab>(tab: T, data: BenkFaneData<T>)
 
 export type BenkSideProps = {
     antallPerTab: Record<BenkSideTab, number>;
+    antallKlarPerTab: Record<BenkSideTab, BenkAntallKlar>;
     tabData: BenkTabData;
     /** Satt når backend ikke kunne tolke requesten og svarte med en standardvisning */
     error: Nullable<string>;

@@ -12,6 +12,7 @@ import {
 } from '../felles/e2eFelles';
 import {
     forventBenkQuery,
+    lagAntallKlarPerTab,
     lagAntallPerTab,
     lagBenkOversikt,
     lagBenkRespons,
@@ -40,6 +41,11 @@ const antallPerTab = lagAntallPerTab({
     [BenkTab.TILBAKEKREVING]: 5,
 });
 
+const antallKlarPerTab = lagAntallKlarPerTab({
+    [BenkTab.SØKNADER]: { klarTilBehandling: 1, klarTilBeslutning: 1 },
+    [BenkTab.TILBAKEKREVING]: { klarTilBehandling: 3, klarTilBeslutning: 0 },
+});
+
 const søknadsrader = [lagBenkSøknadsbehandling(), lagBenkSøknadsbehandlingUtenTilgang()];
 
 test.describe('Benken - faner, filtrering, sortering og paginering', () => {
@@ -65,7 +71,7 @@ test.describe('Benken - faner, filtrering, sortering og paginering', () => {
                                 antallKode7: 0,
                             },
                         }),
-                        { antallPerTab },
+                        { antallPerTab, antallKlarPerTab },
                     ),
                 );
             }),
@@ -76,19 +82,24 @@ test.describe('Benken - faner, filtrering, sortering og paginering', () => {
         await forventOverskrift(page, 'Oversikt over åpne behandlinger');
 
         for (const fane of [
-            'Mine behandlinger (1)',
-            'Søknader (2)',
-            'Revurderinger (1)',
-            'Meldekort (3)',
-            'Klage (4)',
-            'Tilbakekreving (5)',
+            'Mine behandlinger, 1 totalt, 0 klare til behandling, 0 klare til beslutning',
+            'Søknader, 2 totalt, 1 klar til behandling, 1 klar til beslutning',
+            'Revurderinger, 1 totalt, 0 klare til behandling, 0 klare til beslutning',
+            'Meldekort, 3 totalt, 0 klare til behandling, 0 klare til beslutning',
+            'Klage, 4 totalt, 0 klare til behandling, 0 klare til beslutning',
+            'Tilbakekreving, 5 totalt, 3 klare til behandling, 0 klare til beslutning',
         ]) {
             await expect(page.getByRole('tab', { name: fane })).toBeVisible();
         }
-        await expect(page.getByRole('tab', { name: 'Søknader (2)' })).toHaveAttribute(
-            'aria-selected',
-            'true',
-        );
+        await expect(
+            page.getByRole('tab', {
+                name: 'Søknader, 2 totalt, 1 klar til behandling, 1 klar til beslutning',
+            }),
+        ).toHaveAttribute('aria-selected', 'true');
+
+        await expect(page.getByText('2 totalt', { exact: true })).toBeVisible();
+        await expect(page.getByText('1 klar til behandling')).toBeVisible();
+        await expect(page.getByText('1 klar til beslutning')).toBeVisible();
 
         await expect(
             page.getByText('2 av totalt 7 behandlinger matcher valgte filtre'),
@@ -131,12 +142,17 @@ test.describe('Benken - faner, filtrering, sortering og paginering', () => {
         await page.goto('/');
         await forventOverskrift(page, 'Oversikt over åpne behandlinger');
 
-        await page.getByRole('tab', { name: 'Revurderinger (1)' }).click();
+        await page
+            .getByRole('tab', {
+                name: 'Revurderinger, 1 totalt, 0 klare til behandling, 0 klare til beslutning',
+            })
+            .click();
 
-        await expect(page.getByRole('tab', { name: 'Revurderinger (1)' })).toHaveAttribute(
-            'aria-selected',
-            'true',
-        );
+        await expect(
+            page.getByRole('tab', {
+                name: 'Revurderinger, 1 totalt, 0 klare til behandling, 0 klare til beslutning',
+            }),
+        ).toHaveAttribute('aria-selected', 'true');
         await expect(page.getByRole('link', { name: '22222222222' })).toBeVisible();
         await forventBenkQuery(page, { tab: 'REVURDERINGER' });
 

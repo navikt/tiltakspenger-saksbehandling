@@ -250,3 +250,12 @@ export enum BenkIkkeTildelt {
 export const AUTOMATISK_SAKSBEHANDLER_IDENT = 'tp-sak';
 
 export type BenkSaksbehandlerFilter = Nullable<string | BenkIkkeTildelt>;
+
+/**
+ * Antallet rader i en fane som venter på at noen tar dem, uten filter.
+ * Rader på vent er ikke med, selv om de har status klar.
+ */
+export type BenkAntallKlar = {
+    klarTilBehandling: number;
+    klarTilBeslutning: number;
+};

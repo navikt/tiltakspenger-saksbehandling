@@ -148,11 +148,12 @@ const hentTabData = async <T extends BenkTab>(
         return respons;
     }
 
-    const { antallPerTab, oversikt, error } = respons;
+    const { antallPerTab, antallKlarPerTab, oversikt, error } = respons;
 
     return {
         harTilgang: true,
         antallPerTab,
+        antallKlarPerTab,
         error,
         tabData: lagBenkTabData(tab, {
             oversikt,
@@ -209,7 +210,7 @@ const hentMineData = async (req: NextRequest, query: ParsedUrlQuery): Promise<Pr
         return respons;
     }
 
-    const { antallPerTab, seksjoner, error } = respons;
+    const { antallPerTab, antallKlarPerTab, seksjoner, error } = respons;
 
     const seksjonerMedSortering: BenkMineSeksjoner = Object.fromEntries(
         Object.values(BenkTab).flatMap((tab) => {
@@ -221,6 +222,7 @@ const hentMineData = async (req: NextRequest, query: ParsedUrlQuery): Promise<Pr
     return {
         harTilgang: true,
         antallPerTab,
+        antallKlarPerTab,
         error,
         tabData: {
             tab: BENK_MINE_TAB,
