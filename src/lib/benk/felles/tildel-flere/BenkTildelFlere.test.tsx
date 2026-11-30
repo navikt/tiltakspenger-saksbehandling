@@ -7,7 +7,11 @@ import { RouterContext } from 'next/dist/shared/lib/router-context.shared-runtim
 import { ikkeSladdet } from '~test/sladdetVerdi';
 import { Saksnummer } from '~/lib/sak/Saksnummer';
 import { SaksbehandlerBehandlingKommando } from '~/lib/behandling-felles/typer/BehandlingFelles';
-import { BenkBehandlingstype, BenkTilgangsvurdering } from '../../typer/felles';
+import {
+    BenkBehandlingsstatus,
+    BenkBehandlingstype,
+    BenkTilgangsvurdering,
+} from '../../typer/felles';
 import { BenkTab } from '../../typer/tabs';
 import { BenkTabData } from '../../typer/benkside';
 import {
@@ -19,6 +23,8 @@ import { BenkVisningProvider, useBenkVisning } from '../filter/BenkVisningContex
 import { BenkTildelCheckbox } from './BenkTildelCheckbox';
 import { BenkTildelFlere } from './BenkTildelFlere';
 import { tilDato, tilTidspunkt } from '~/types/DatoTid';
+import { BenkMeldekort } from '../../typer/meldekort';
+import { MeldekortbehandlingId } from '~/lib/meldekort/typer/Meldekortbehandling';
 
 const router = {
     query: { tab: BenkTab.TILBAKEKREVING },
@@ -61,6 +67,16 @@ const tilbakekreving: BenkTilbakekreving = {
     kravgrunnlagPeriode: { fraOgMed: tilDato('2025-01-01'), tilOgMed: tilDato('2025-01-31') },
     url: 'https://tilbakekreving.nav.no/behandling/1',
     gyldigeKommandoer: [SaksbehandlerBehandlingKommando.TildelSaksbehandler],
+};
+
+const meldekortbehandling: BenkMeldekort = {
+    ...tilbakekreving,
+    type: BenkBehandlingstype.MELDEKORTBEHANDLING,
+    id: 'meldekort_1' as MeldekortbehandlingId,
+    status: BenkBehandlingsstatus.KLAR_TIL_BEHANDLING,
+    meldeperioder: [{ fraOgMed: tilDato('2025-01-06'), tilOgMed: tilDato('2025-01-19') }],
+    beløp: null,
+    prioritering: null,
 };
 
 // Aksel sin ActionMenu er svært treg i jsdom, så tildelingstypen velges direkte i konteksten
@@ -116,6 +132,50 @@ describe('BenkTildelFlere', () => {
                 method: 'POST',
                 body: JSON.stringify({
                     tilbakekrevinger: [{ tilbakekrevingId: 'tilbakekreving_1', sakId: 'sak_1' }],
+                }),
+            }),
+        );
+    });
+
+    test('tildeler valgte meldekortbehandlinger via meldekortendepunktet', async () => {
+        fetchMock.mockResolvedValue({
+            ok: true,
+            json: async () => ({
+                behandlinger: [
+                    { behandlingId: meldekortbehandling.id, saksnummer: '202501011001' },
+                ],
+            }),
+        } as Response);
+
+        render(
+            <RouterContext.Provider value={router}>
+                <BenkVisningProvider tabData={tabData}>
+                    <VelgSaksbehandlertildeling />
+                    <BenkTildelFlere behandlinger={[meldekortbehandling]} />
+                    <BenkTildelCheckbox behandling={meldekortbehandling} />
+                </BenkVisningProvider>
+            </RouterContext.Provider>,
+        );
+
+        fireEvent.click(screen.getByText('Velg'));
+        fireEvent.click(screen.getByRole('checkbox', { name: 'Tildel' }));
+        fireEvent.click(screen.getByRole('button', { name: 'Tildel' }));
+
+        expect(
+            await screen.findByText('/sak/202501011001/meldekortbehandling/meldekort_1'),
+        ).toBeInTheDocument();
+
+        const [, bekreft] = screen.getAllByRole('button', { name: 'Tildel', hidden: true });
+        fireEvent.click(bekreft);
+
+        await waitFor(() => expect(router.push).toHaveBeenCalled());
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+        expect(fetchMock).toHaveBeenCalledWith(
+            '/api/meldekort/ta',
+            expect.objectContaining({
+                method: 'POST',
+                body: JSON.stringify({
+                    behandlinger: [{ behandlingId: 'meldekort_1', sakId: 'sak_1' }],
                 }),
             }),
         );
