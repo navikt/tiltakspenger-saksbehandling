@@ -7,6 +7,7 @@ import { MeldeperiodebehandlingType } from '~/lib/meldekort/typer/Meldekortbehan
 import { MeldekortbehandlingKorrigeringUtfall } from '~/lib/meldekort/meldekortbehandling/fritekst-og-innsending/korrigering-utfall/MeldekortbehandlingKorrigeringUtfall';
 import { MeldekortbehandlingBrukersMeldekort } from '~/lib/meldekort/meldekortbehandling/fritekst-og-innsending/brukers-meldekort/MeldekortbehandlingBrukersMeldekort';
 import { MeldekortbehandlingPrioritering } from '~/lib/meldekort/meldekortbehandling/fritekst-og-innsending/prioritering/MeldekortbehandlingPrioritering';
+import { MeldekortbehandlingAkkumulator } from '~/lib/meldekort/meldekortbehandling/fritekst-og-innsending/akkumulator/MeldekortbehandlingAkkumulator';
 
 export const MeldekortbehandlingFritekstOgSendInn = () => {
     const meldekortbehandling = useMeldekortbehandling();
@@ -32,6 +33,8 @@ export const MeldekortbehandlingFritekstOgSendInn = () => {
             <MeldekortbehandlingBegrunnelseOgBrev />
             <Separator />
             <MeldekortbehandlingPrioritering />
+            <Separator />
+            <MeldekortbehandlingAkkumulator />
             <Separator />
             <MeldekortbehandlingSendOgGodkjenn />
         </>
