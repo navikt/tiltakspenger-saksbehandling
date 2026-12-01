@@ -65,7 +65,9 @@ export default function MyApp({ Component, pageProps }: AppPropsWithLayout) {
                                         revalidateOnReconnect: true,
                                     }}
                                 >
-                                    <InternDekoratør />
+                                    <InternDekoratør
+                                        juleeffekterPå={pageProps.juleeffekter ?? false}
+                                    />
                                     <main className={style.main}>
                                         {pageProps.ingenTilgang ? (
                                             <Box padding={'space-32'}>

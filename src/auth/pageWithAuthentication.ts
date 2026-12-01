@@ -8,6 +8,7 @@ import { logger } from '@navikt/next-logger';
 import { validerToken } from '~/auth/tokens';
 import { fetchSaksbehandler } from '~/utils/fetch/fetch-server';
 import { FetcherError } from '~/utils/fetch/fetch';
+import { JULEEFFEKTER_COOKIE_NAME, juleeffekterErPå } from '~/lib/interndekoratør/jul/juletid';
 
 const LOGIN_API_URL = `${process.env.WONDERWALL_ORIGIN || ''}/oauth2/login`;
 
@@ -69,6 +70,7 @@ export const pageWithAuthentication = (
                     ? serverSidePropsResult.props
                     : {}),
                 saksbehandler,
+                juleeffekter: juleeffekterErPå(context.req.cookies[JULEEFFEKTER_COOKIE_NAME]),
             },
         };
     };
