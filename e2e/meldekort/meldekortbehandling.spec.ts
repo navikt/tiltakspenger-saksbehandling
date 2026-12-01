@@ -31,7 +31,7 @@ const forventetLagring = (
     begrunnelse: string | null = null,
 ): OppdaterMeldekortbehandlingDTO => ({
     meldeperioder: [{ kjedeId: KJEDE_ID, dager }],
-    skalJournalføreVedtaksbrev: false,
+    skalJournalføreVedtaksbrev: true,
     skalDistribuereVedtaksbrev: false,
     skalJournalføreNotat: false,
     begrunnelse,
