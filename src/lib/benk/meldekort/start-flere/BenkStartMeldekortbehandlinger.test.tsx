@@ -17,7 +17,7 @@ import {
 } from '../../typer/felles';
 import { BenkTab } from '../../typer/tabs';
 import { BenkTabData } from '../../typer/benkside';
-import { BenkMeldekortMedTilgang } from '../../typer/meldekort';
+import { BenkMeldekortMedTilgang, BenkMeldekortType } from '../../typer/meldekort';
 import { BenkVisningProvider } from '../../felles/filter/BenkVisningContext';
 import { BenkStartMeldekortbehandlinger } from './BenkStartMeldekortbehandlinger';
 import { BenkStartMeldekortbehandlingCheckbox } from './BenkStartMeldekortbehandlingCheckbox';
@@ -54,8 +54,9 @@ const meldekort = (
     saksnummer: string,
     fraOgMed: string,
     tilOgMed: string,
+    type: BenkMeldekortType = BenkBehandlingstype.INNSENDT_MELDEKORT,
 ): BenkMeldekortMedTilgang => ({
-    type: BenkBehandlingstype.INNSENDT_MELDEKORT,
+    type,
     id: id as MeldekortbehandlingId,
     sakId: ikkeSladdet(sakId),
     fnr: ikkeSladdet('12345678910'),
@@ -82,7 +83,14 @@ const meldekort = (
 
 const senesteSak1 = meldekort('meldekort_1', 'sak_1', '202501011001', '2025-01-20', '2025-02-02');
 const tidligsteSak1 = meldekort('meldekort_2', 'sak_1', '202501011001', '2025-01-06', '2025-01-19');
-const sak2 = meldekort('meldekort_3', 'sak_2', '202501011002', '2025-01-06', '2025-01-19');
+const sak2 = meldekort(
+    'meldekort_3',
+    'sak_2',
+    '202501011002',
+    '2025-01-06',
+    '2025-01-19',
+    BenkBehandlingstype.MELDEKORT_TIL_ETTERKONTROLL,
+);
 const alleMeldekort = [senesteSak1, tidligsteSak1, sak2];
 
 const renderBenk = (roller: SaksbehandlerRolle[]) =>

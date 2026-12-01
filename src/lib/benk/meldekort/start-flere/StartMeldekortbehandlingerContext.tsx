@@ -51,15 +51,16 @@ export const StartMeldekortbehandlingerProvider = ({ children }: PropsWithChildr
 
 export const useStartMeldekortbehandlinger = () => useContext(StartMeldekortbehandlingerContext);
 
-/** Bare innsendte og korrigerte meldekort venter på at noen starter en behandling */
+/** Bare meldekort fra bruker (innsendte, korrigerte og til etterkontroll) venter på at noen starter en behandling */
 export const kanStarteMeldekortbehandling = (
     behandling: BenkMeldekort,
 ): behandling is BenkMeldekortMedTilgang =>
     benkBehandlingHarTilgang(behandling) &&
     (behandling.type === BenkBehandlingstype.INNSENDT_MELDEKORT ||
-        behandling.type === BenkBehandlingstype.KORRIGERT_MELDEKORT);
+        behandling.type === BenkBehandlingstype.KORRIGERT_MELDEKORT ||
+        behandling.type === BenkBehandlingstype.MELDEKORT_TIL_ETTERKONTROLL);
 
-/** Innsendte og korrigerte meldekort dekker nøyaktig én meldeperiode, og kjede-id-en er perioden */
+/** Meldekort fra bruker dekker nøyaktig én meldeperiode, og kjede-id-en er perioden */
 export const meldekortetsKjedeId = (meldekort: BenkMeldekortMedTilgang): MeldeperiodeKjedeId => {
     const { fraOgMed, tilOgMed } = meldekort.meldeperioder[0];
     return `${fraOgMed}/${tilOgMed}`;
