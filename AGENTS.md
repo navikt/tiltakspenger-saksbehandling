@@ -33,6 +33,8 @@ For e2e tester (`*.spec.ts`) bruker vi `playwright`.
 
 - 404 og 409 behandles som **terminale feil**: et nytt forsøk vil aldri lykkes. Da viser vi lenke til personoversikten og lar ikke saksbehandler sende inn på nytt. Andre feil (f.eks. 500) kan prøves på nytt.
 - `errorFraApiResponse` (`src/utils/fetch/fetch.ts`) beholder `res.status` også når responsen ikke kan tolkes som JSON, med en nøytral feilmelding — slik at terminal-logikken (404/409) fungerer uavhengig av body.
+- Server-side kall mot backend har tidsavbrudd (`fetch-server.ts`). Tidsavbrudd, nettverksfeil og feilet OBO-utveksling gjøres om til `FetcherError` med kode `tidsavbrudd` (504), `nettverksfeil` (502) og `innlogging_feilet` (401). Api-proxyen svarer med samme kode og status som JSON.
+- Feil i `getServerSideProps` fanges i `pageWithAuthentication` og vises som `Feilside` (`src/lib/_felles/feilside/`) via `pageProps.feil`, med en kort forklaring og teknisk informasjon (inkl. trace-id) som kan kopieres. Det holder å la feilen kastes fra `getServerSideProps`. Ved klientnavigering (`x-nextjs-data`) beholdes status 200, ellers prøver Next på nytt og laster hele siden.
 
 ## Sladdede verdier fra backenden
 

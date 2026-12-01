@@ -24,6 +24,10 @@ const feilmeldinger: Record<string, string> = {
     saksopplysningsperiode_må_være_lik:
         'Perioden til saksopplysningen er forskjellig fra vurderingsperioden',
     server_feil: 'Noe gikk galt på serversiden',
+    tidsavbrudd: 'Serveren brukte for lang tid på å svare. Vent litt og prøv igjen.',
+    nettverksfeil: 'Fikk ikke kontakt med serveren. Vent litt og prøv igjen.',
+    innlogging_feilet:
+        'Klarte ikke å bekrefte innloggingen din. Last siden på nytt for å logge inn igjen.',
     ikke_tilgang: 'Bruker har ikke tilgang',
     ugyldig_request: 'Noe gikk galt under prosessering av data på server siden.',
     ikke_funnet: 'Finner ikke resursen handlingen ber om',

@@ -20,6 +20,7 @@ import { ConfigProvider } from '~/lib/_felles/context/ConfigContext';
 import { NotificationProvider } from '~/lib/_felles/notifications/NotificationContext';
 import { NextPage } from 'next';
 import { Infokort } from '~/lib/_felles/infokort/Infokort';
+import { Feilside } from '~/lib/_felles/feilside/Feilside';
 import { BodyShort, Box, Button, VStack } from '@navikt/ds-react';
 
 import style from './_app.module.css';
@@ -69,15 +70,8 @@ export default function MyApp({ Component, pageProps }: AppPropsWithLayout) {
                                         juleeffekterPå={pageProps.juleeffekter ?? false}
                                     />
                                     <main className={style.main}>
-                                        {pageProps.ingenTilgang ? (
-                                            <Box padding={'space-32'}>
-                                                <Infokort
-                                                    variant={'advarsel'}
-                                                    header={'Ingen tilgang'}
-                                                >
-                                                    <BodyShort>{pageProps.ingenTilgang}</BodyShort>
-                                                </Infokort>
-                                            </Box>
+                                        {pageProps.feil ? (
+                                            <Feilside feil={pageProps.feil} />
                                         ) : (
                                             getLayout(<Component {...pageProps} />)
                                         )}

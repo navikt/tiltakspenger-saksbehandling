@@ -5,10 +5,12 @@ import {
     NextApiResponse,
 } from 'next';
 import { logger } from '@navikt/next-logger';
+import { IncomingMessage } from 'node:http';
 import { validerToken } from '~/auth/tokens';
 import { fetchSaksbehandler } from '~/utils/fetch/fetch-server';
-import { FetcherError } from '~/utils/fetch/fetch';
 import { JULEEFFEKTER_COOKIE_NAME, juleeffekterErPå } from '~/lib/interndekoratør/jul/juletid';
+import { Feilinfo, httpStatusForFeil, lagFeilinfo } from '~/lib/_felles/feilside/feilinfo';
+import { hentTraceId } from '~/utils/tracing';
 
 const LOGIN_API_URL = `${process.env.WONDERWALL_ORIGIN || ''}/oauth2/login`;
 
@@ -53,13 +55,7 @@ export const pageWithAuthentication = (
                 logger.error(`Feil under henting av saksbehandler - ${e}`);
                 return null;
             }),
-            getServerSideProps(context).catch((e) => {
-                if (e instanceof FetcherError && e.status === 403) {
-                    context.res.statusCode = 403;
-                    return { props: { ingenTilgang: e.message } };
-                }
-                throw e;
-            }),
+            getServerSideProps(context).catch((e) => tilFeilsideProps(e, context)),
         ]);
 
         return {
@@ -74,6 +70,39 @@ export const pageWithAuthentication = (
             },
         };
     };
+};
+
+/**
+ * Klientnavigering henter props via /_next/data. Next prøver slike kall på nytt ved 5xx og laster
+ * deretter hele siden på nytt, så der svarer vi 200 og lar feilsiden vises fra props i stedet.
+ */
+const erDataRequest = (req: IncomingMessage) =>
+    req.headers['x-nextjs-data'] === '1' || (req.url?.startsWith('/_next/data/') ?? false);
+
+/**
+ * Feil under henting av data til en side (tidsavbrudd, nettverksfeil, manglende tilgang, 5xx o.l.)
+ * vises som en feilside med en kort forklaring og teknisk informasjon, både ved første innlasting
+ * og ved klientnavigering.
+ */
+const tilFeilsideProps = (
+    error: unknown,
+    context: GetServerSidePropsContext,
+): { props: { feil: Feilinfo } } => {
+    const feil = lagFeilinfo(error, { side: context.resolvedUrl, traceId: hentTraceId() });
+    const status = httpStatusForFeil(feil);
+
+    if (!erDataRequest(context.req)) {
+        context.res.statusCode = status;
+    }
+
+    const loggmelding = `Kunne ikke laste siden ${context.resolvedUrl} (${feil.kategori}), viser feilside med status ${status}`;
+    if (status >= 500) {
+        logger.error({ err: error }, loggmelding);
+    } else {
+        logger.warn({ err: error }, loggmelding);
+    }
+
+    return { props: { feil } };
 };
 
 /**

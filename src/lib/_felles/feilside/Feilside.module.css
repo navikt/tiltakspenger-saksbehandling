@@ -1,0 +1,7 @@
+.teknisk {
+    margin: var(--ax-space-8) 0 0;
+    font-family: monospace;
+    font-size: var(--ax-font-size-small);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}

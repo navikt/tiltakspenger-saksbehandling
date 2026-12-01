@@ -1,7 +1,11 @@
 import { NextApiRequest, NextApiResponse } from 'next';
 import { withAuthenticatedApi } from '~/auth/pageWithAuthentication';
-import { fetchFraApiServerSide } from '~/utils/fetch/fetch-server';
+import { fetchFraApiServerSide, somFetcherError } from '~/utils/fetch/fetch-server';
+import { endepunktFraUrl } from '~/utils/fetch/fetch';
 import { logger } from '@navikt/next-logger';
+
+// Litt kortere enn ingressens standard proxy-timeout (60s), slik at klienten får et tolkbart feilsvar
+const PROXY_TIMEOUT_MS = 55_000;
 
 async function apiProxy(clientRequest: NextApiRequest, responseToClient: NextApiResponse) {
     if (!clientRequest.url) {
@@ -28,6 +32,7 @@ async function apiProxy(clientRequest: NextApiRequest, responseToClient: NextApi
         method: clientRequest.method,
         headers,
         body,
+        timeoutMs: PROXY_TIMEOUT_MS,
     })
         .then(async (res) => {
             const data = await res.arrayBuffer();
@@ -36,8 +41,13 @@ async function apiProxy(clientRequest: NextApiRequest, responseToClient: NextApi
             responseToClient.status(res.status).send(Buffer.from(data));
         })
         .catch((e) => {
-            logger.error(`Api-proxy fetch error: ${e}`);
-            responseToClient.status(500).end();
+            const feil = somFetcherError(e, endepunktFraUrl(path));
+            const status = feil.status ?? 502;
+            logger.error(
+                { err: feil },
+                `Api-proxy: kall mot saksbehandling-api feilet, returnerer ${status}`,
+            );
+            responseToClient.status(status).json({ kode: feil.kode, melding: feil.message });
         });
 }
 

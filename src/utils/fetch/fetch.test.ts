@@ -128,11 +128,27 @@ describe('fetch fra api på klientsiden', () => {
         });
     });
 
-    test('nettverksfeil kastes videre', async () => {
+    test('nettverksfeil kastes som FetcherError med norsk melding og originalfeilen som cause', async () => {
         const nettverksfeil = new TypeError('Failed to fetch');
         fetchMock.mockRejectedValue(nettverksfeil);
 
-        await expect(fetchFraApiClientSide('/sak/123')).rejects.toBe(nettverksfeil);
+        const feil = await fetchFraApiClientSide('/sak/123').catch((e) => e);
+
+        expect(feil).toBeInstanceOf(FetcherError);
+        expect(feil).toMatchObject({
+            status: undefined,
+            kode: 'nettverksfeil',
+            endepunkt: '/api/sak/123',
+            message: 'Fikk ikke kontakt med serveren. Vent litt og prøv igjen.',
+            cause: nettverksfeil,
+        });
+    });
+
+    test('avbrutte kall kastes videre uendret', async () => {
+        const avbrutt = new DOMException('Avbrutt', 'AbortError');
+        fetchMock.mockRejectedValue(avbrutt);
+
+        await expect(fetchFraApiClientSide('/sak/123')).rejects.toBe(avbrutt);
     });
 
     test('vellykket respons tolkes som json eller blob', async () => {

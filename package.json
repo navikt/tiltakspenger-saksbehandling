@@ -31,6 +31,7 @@
         "@navikt/ds-tokens": "8.18.0",
         "@navikt/next-logger": "5.0.1",
         "@navikt/oasis": "4.2.2",
+        "@opentelemetry/api": "1.9.1",
         "dayjs": "1.11.23",
         "js-cookie": "3.0.8",
         "next": "16.4.6",
