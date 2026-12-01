@@ -1,7 +1,7 @@
 import { Box, InfoCard, VStack } from '@navikt/ds-react';
 import { BenkTab } from '../typer/tabs';
-import { benkMeldekortTyper } from '../typer/meldekort';
-import { benkMeldekortTypeTekst, benkBehandlingsstatusTekst } from '../utils/benkTekster';
+import { benkMeldekortFiltertyper } from '../typer/meldekort';
+import { benkMeldekortFiltertypeTekst, benkBehandlingsstatusTekst } from '../utils/benkTekster';
 import { useBenkFilterSkjema } from '../felles/filter/useBenkFilterSkjema';
 import BenkFilterSkjema from '../felles/filter/BenkFilterSkjema';
 import { BenkFilterSelect } from '../felles/filter/BenkFilterSelect';
@@ -23,7 +23,7 @@ export const BenkMeldekortFilterSkjema = ({
                     label={'Type'}
                     value={valgtFilter.type}
                     onChange={(type) => endreFilter({ type })}
-                    alternativer={benkMeldekortTypeTekst}
+                    alternativer={benkMeldekortFiltertypeTekst}
                 />
 
                 <BenkFilterSelect
@@ -40,7 +40,7 @@ export const BenkMeldekortFilterSkjema = ({
                 />
             </BenkFilterSkjema>
 
-            {aktivtFilter.type === benkMeldekortTyper.MELDEKORT_TIL_ETTERKONTROLL && (
+            {aktivtFilter.type === benkMeldekortFiltertyper.MELDEKORT_TIL_ETTERKONTROLL && (
                 <MeldekortTilEtterkontrollInfo />
             )}
         </VStack>

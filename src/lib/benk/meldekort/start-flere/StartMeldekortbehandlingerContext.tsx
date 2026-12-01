@@ -1,5 +1,6 @@
 import { createContext, PropsWithChildren, useContext, useState } from 'react';
 import { MeldeperiodeKjedeId } from '~/lib/meldekort/typer/Meldeperiodekjede';
+import { Periode } from '~/types/Periode';
 import { benkBehandlingHarTilgang } from '../../utils/benkRad';
 import { BenkBehandlingstype } from '../../typer/felles';
 import { BenkMeldekort, BenkMeldekortMedTilgang } from '../../typer/meldekort';
@@ -58,10 +59,9 @@ export const kanStarteMeldekortbehandling = (
     benkBehandlingHarTilgang(behandling) &&
     (behandling.type === BenkBehandlingstype.INNSENDT_MELDEKORT ||
         behandling.type === BenkBehandlingstype.KORRIGERT_MELDEKORT ||
+        behandling.type === BenkBehandlingstype.INNSENDT_OG_KORRIGERT_MELDEKORT ||
         behandling.type === BenkBehandlingstype.MELDEKORT_TIL_ETTERKONTROLL);
 
-/** Meldekort fra bruker dekker nøyaktig én meldeperiode, og kjede-id-en er perioden */
-export const meldekortetsKjedeId = (meldekort: BenkMeldekortMedTilgang): MeldeperiodeKjedeId => {
-    const { fraOgMed, tilOgMed } = meldekort.meldeperioder[0];
-    return `${fraOgMed}/${tilOgMed}`;
-};
+/** Kjede-id-en er perioden */
+export const meldeperiodensKjedeId = ({ fraOgMed, tilOgMed }: Periode): MeldeperiodeKjedeId =>
+    `${fraOgMed}/${tilOgMed}`;

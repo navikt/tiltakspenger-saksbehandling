@@ -11,10 +11,10 @@ import { hentVerdi } from '~/utils/sladdetVerdi';
 import { useBenkVisning } from '../../felles/filter/BenkVisningContext';
 import { useBenkFilterNavigasjon } from '../../felles/filter/useBenkFilterNavigasjon';
 import { BENK_MINE_TAB } from '../../typer/tabs';
-import { BenkMeldekort, BenkMeldekortMedTilgang } from '../../typer/meldekort';
+import { BenkMeldekort } from '../../typer/meldekort';
 import {
     kanStarteMeldekortbehandling,
-    meldekortetsKjedeId,
+    meldeperiodensKjedeId,
     useStartMeldekortbehandlinger,
 } from './StartMeldekortbehandlingerContext';
 
@@ -33,8 +33,8 @@ export const BenkStartMeldekortbehandlinger = ({ behandlinger }: Props) => {
     const { nullstillFilter: visMineBehandlinger } = useBenkFilterNavigasjon(BENK_MINE_TAB);
 
     const startbare = behandlinger.filter(kanStarteMeldekortbehandling);
+    // Meldekortene fra bruker står på én rad per sak, så hver valgt rad blir én behandling
     const valgte = startbare.filter((meldekort) => valgteIder.has(meldekort.id));
-    const valgtePerSak = grupperPerSak(valgte);
 
     if (!kanTildeleFlere || !erSaksbehandler) {
         return null;
@@ -56,10 +56,12 @@ export const BenkStartMeldekortbehandlinger = ({ behandlinger }: Props) => {
 
     const startAlle = async () => {
         const respons = await trigger({
-            kjeder: valgte.map((meldekort) => ({
-                sakId: hentVerdi(meldekort.sakId),
-                kjedeId: meldekortetsKjedeId(meldekort),
-            })),
+            kjeder: valgte.flatMap((meldekort) =>
+                meldekort.meldeperioder.map((periode) => ({
+                    sakId: hentVerdi(meldekort.sakId),
+                    kjedeId: meldeperiodensKjedeId(periode),
+                })),
+            ),
         });
 
         if (respons) {
@@ -80,7 +82,7 @@ export const BenkStartMeldekortbehandlinger = ({ behandlinger }: Props) => {
                 <Dialog.Popup>
                     <Dialog.Header>
                         <Dialog.Title>
-                            {`Start ${valgtePerSak.length} meldekortbehandlinger`}
+                            {`Start ${valgte.length} meldekortbehandlinger`}
                         </Dialog.Title>
                     </Dialog.Header>
                     <Dialog.Body>
@@ -91,21 +93,19 @@ export const BenkStartMeldekortbehandlinger = ({ behandlinger }: Props) => {
                                 }
                             </BodyLong>
                             <VStack as={'ul'} gap={'space-4'}>
-                                {valgtePerSak.map(({ saksnummer, meldekort }) => (
-                                    <li key={saksnummer}>
+                                {valgte.map((meldekort) => (
+                                    <li key={meldekort.id}>
                                         <InternLenke
                                             href={personoversiktUrl(
-                                                saksnummer,
+                                                hentVerdi(meldekort.saksnummer),
                                                 PersonoversiktTab.Meldekort,
                                             )}
                                         >
-                                            {saksnummer}
+                                            {hentVerdi(meldekort.saksnummer)}
                                         </InternLenke>
                                         <BodyShort size={'small'}>
-                                            {meldekort
-                                                .map((m) =>
-                                                    formaterMeldeperiodeKort(m.meldeperioder[0]),
-                                                )
+                                            {meldekort.meldeperioder
+                                                .map(formaterMeldeperiodeKort)
                                                 .join(', ')}
                                         </BodyShort>
                                     </li>
@@ -142,16 +142,4 @@ export const BenkStartMeldekortbehandlinger = ({ behandlinger }: Props) => {
             </Button>
         </HStack>
     );
-};
-
-/** Speiler grupperingen i backend: meldekortene på samme sak blir én behandling, med periodene i kronologisk rekkefølge */
-const grupperPerSak = (meldekort: BenkMeldekortMedTilgang[]) => {
-    const perSak = Map.groupBy(meldekort, (m) => hentVerdi(m.saksnummer));
-
-    return [...perSak].map(([saksnummer, meldekortPåSak]) => ({
-        saksnummer,
-        meldekort: meldekortPåSak.toSorted((a, b) =>
-            a.meldeperioder[0].fraOgMed.localeCompare(b.meldeperioder[0].fraOgMed),
-        ),
-    }));
 };

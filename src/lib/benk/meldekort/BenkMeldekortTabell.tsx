@@ -4,7 +4,7 @@ import { BenkBehandlingstype } from '../typer/felles';
 import { BenkTab } from '../typer/tabs';
 import { benkMeldekortTypeTekst } from '../utils/benkTekster';
 import { InternLenkeKnapp } from '~/lib/_felles/intern-lenke/InternLenkeKnapp';
-import { meldekortbehandlingUrl, meldeperiodeUrl } from '~/utils/urls';
+import { meldekortbehandlingUrl, meldeperiodeUrl, personoversiktUrl } from '~/utils/urls';
 import { hentVerdi } from '~/utils/sladdetVerdi';
 import { BenkBehandlingMeny } from '../felles/BenkBehandlingMeny';
 import { BenkFaneTabellProps, BenkTabell } from '../felles/tabell/BenkTabell';
@@ -21,6 +21,7 @@ import { BenkTildelFlere } from '../felles/tildel-flere/BenkTildelFlere';
 import { BenkTildelCheckbox } from '../felles/tildel-flere/BenkTildelCheckbox';
 import { useBenkVisning } from '../felles/filter/BenkVisningContext';
 import { MeldeperiodekjedeTab } from '~/lib/meldekort/meldeperiodekjede/høyre-seksjon/MeldeperiodekjedeHøyreSeksjon';
+import { PersonoversiktTab } from '~/lib/personoversikt/Personoversikt';
 
 /** Innsendte og korrigerte meldekort er ikke behandlinger, og tildeles derfor ikke noen */
 const erMeldekortbehandling = (behandling: BenkMeldekort) =>
@@ -32,7 +33,7 @@ const kolonner: BenkKolonne<BenkMeldekort, BenkMeldekortKolonne>[] = [
         id: 'type',
         tittel: 'Type',
         sortKey: BenkMeldekortKolonne.type,
-        celle: (behandling) => benkMeldekortTypeTekst[behandling.type],
+        celle: (behandling) => <Type behandling={behandling} />,
     },
     benkKolonner.status,
     benkKolonner.ventestatus,
@@ -98,16 +99,27 @@ const Handlinger = ({ behandling }: { behandling: BenkMeldekortMedTilgang }) => 
     ) : (
         <HStack gap={'space-8'} justify={'end'} align={'center'} wrap={false}>
             <InternLenkeKnapp
-                href={meldeperiodeUrl(
-                    saksnummer,
-                    // Innsendte/korrigerte meldekort dekker nøyaktig én meldeperiode
-                    behandling.meldeperioder[0],
-                    MeldeperiodekjedeTab.BrukersMeldekort,
-                )}
+                href={
+                    behandling.meldeperioder.length > 1
+                        ? personoversiktUrl(saksnummer, PersonoversiktTab.Meldekort)
+                        : meldeperiodeUrl(
+                              saksnummer,
+                              behandling.meldeperioder[0],
+                              MeldeperiodekjedeTab.BrukersMeldekort,
+                          )
+                }
             >
                 {'Åpne'}
             </InternLenkeKnapp>
             <BenkStartMeldekortbehandlingCheckbox meldekort={behandling} />
         </HStack>
     );
+};
+
+/** Meldekortene fra bruker samles på én rad per sak, og antallet ubehandlede vises når det er flere enn ett */
+const Type = ({ behandling }: { behandling: BenkMeldekort }) => {
+    const tekst = benkMeldekortTypeTekst[behandling.type];
+    const antall = behandling.meldeperioder.length;
+
+    return erMeldekortbehandling(behandling) || antall === 1 ? tekst : `${tekst} (${antall})`;
 };

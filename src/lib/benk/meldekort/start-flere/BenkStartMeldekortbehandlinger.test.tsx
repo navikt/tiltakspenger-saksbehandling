@@ -52,9 +52,8 @@ const meldekort = (
     id: string,
     sakId: `sak_${string}`,
     saksnummer: string,
-    fraOgMed: string,
-    tilOgMed: string,
-    type: BenkMeldekortType = BenkBehandlingstype.INNSENDT_MELDEKORT,
+    meldeperioder: [fraOgMed: string, tilOgMed: string][],
+    type: BenkMeldekortType,
 ): BenkMeldekortMedTilgang => ({
     type,
     id: id as MeldekortbehandlingId,
@@ -75,23 +74,33 @@ const meldekort = (
     tilgang: { vurdering: BenkTilgangsvurdering.HAR_TILGANG, grunn: null },
     personmarkører: { skjermet: false, kode6: false, kode7: false },
     status: BenkBehandlingsstatus.KLAR_TIL_BEHANDLING,
-    meldeperioder: [{ fraOgMed: tilDato(fraOgMed), tilOgMed: tilDato(tilOgMed) }],
+    meldeperioder: meldeperioder.map(([fraOgMed, tilOgMed]) => ({
+        fraOgMed: tilDato(fraOgMed),
+        tilOgMed: tilDato(tilOgMed),
+    })),
     beløp: null,
     prioritering: null,
     gyldigeKommandoer: [],
 });
 
-const senesteSak1 = meldekort('meldekort_1', 'sak_1', '202501011001', '2025-01-20', '2025-02-02');
-const tidligsteSak1 = meldekort('meldekort_2', 'sak_1', '202501011001', '2025-01-06', '2025-01-19');
+const sak1 = meldekort(
+    'meldekort_1',
+    'sak_1',
+    '202501011001',
+    [
+        ['2025-01-06', '2025-01-19'],
+        ['2025-01-20', '2025-02-02'],
+    ],
+    BenkBehandlingstype.INNSENDT_OG_KORRIGERT_MELDEKORT,
+);
 const sak2 = meldekort(
-    'meldekort_3',
+    'meldekort_2',
     'sak_2',
     '202501011002',
-    '2025-01-06',
-    '2025-01-19',
+    [['2025-01-06', '2025-01-19']],
     BenkBehandlingstype.MELDEKORT_TIL_ETTERKONTROLL,
 );
-const alleMeldekort = [senesteSak1, tidligsteSak1, sak2];
+const alleMeldekort = [sak1, sak2];
 
 const renderBenk = (roller: SaksbehandlerRolle[]) =>
     render(
@@ -130,7 +139,7 @@ afterEach(() => {
 });
 
 describe('BenkStartMeldekortbehandlinger', () => {
-    test('starter én behandling per sak for de valgte meldekortene', async () => {
+    test('starter én behandling per rad, med alle meldeperiodene på raden', async () => {
         renderBenk([SaksbehandlerRolle.SAKSBEHANDLER]);
 
         fireEvent.click(screen.getByRole('button', { name: 'Start behandlinger' }));
@@ -154,8 +163,8 @@ describe('BenkStartMeldekortbehandlinger', () => {
                 method: 'POST',
                 body: JSON.stringify({
                     kjeder: [
-                        { sakId: 'sak_1', kjedeId: '2025-01-20/2025-02-02' },
                         { sakId: 'sak_1', kjedeId: '2025-01-06/2025-01-19' },
+                        { sakId: 'sak_1', kjedeId: '2025-01-20/2025-02-02' },
                         { sakId: 'sak_2', kjedeId: '2025-01-06/2025-01-19' },
                     ],
                 }),

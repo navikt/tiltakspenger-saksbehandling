@@ -33,6 +33,8 @@ export enum BenkBehandlingstype {
     MELDEKORTBEHANDLING = 'MELDEKORTBEHANDLING',
     INNSENDT_MELDEKORT = 'INNSENDT_MELDEKORT',
     KORRIGERT_MELDEKORT = 'KORRIGERT_MELDEKORT',
+    /** Benken samler brukers ventende meldekort på én rad per sak, og raden kan ha både innsendte og korrigerte */
+    INNSENDT_OG_KORRIGERT_MELDEKORT = 'INNSENDT_OG_KORRIGERT_MELDEKORT',
     /**
      * Midlertidig kategori for korrigeringer som feilaktig ble regnet som behandlet.
      * TODO: Fjernes når alle er kontrollert.
