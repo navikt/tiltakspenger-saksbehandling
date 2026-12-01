@@ -17,6 +17,15 @@
     white-space: nowrap;
 }
 
+/*
+ * De klare badgene løftes opp i hjørnet av fanen, men tar fortsatt plass i flyten, slik at de ikke dekker teksten.
+ * De holdes innenfor fanens polstring, fordi tablista har overflow og ville klippet dem over fanen.
+ */
+.hjorne {
+    align-self: flex-start;
+    transform: translateY(calc(-1 * var(--ax-space-8)));
+}
+
 /* Totalt har ingen bakgrunn, men beholder badgens størrelse og plassering. */
 .totalt {
     background: transparent;
@@ -24,11 +33,10 @@
 }
 
 /*
- * Samme stil som statustaggene på benken (Aksels outline-tag), i stedet for Aksels standard for badge (--ax-bg-strong med lys tekst).
+ * Samme farger som statustaggene på benken, men uten ramme, i stedet for Aksels standard for badge (--ax-bg-strong med lys tekst).
  * Fargen kommer fra data-color.
  */
 .statusfarge {
     background: var(--ax-bg-moderate);
     color: var(--ax-text-default);
-    box-shadow: inset 0 0 0 1px var(--ax-border-default);
 }

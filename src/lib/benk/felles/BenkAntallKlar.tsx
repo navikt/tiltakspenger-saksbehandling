@@ -16,6 +16,7 @@ const KLAR_TIL_BESLUTNING_FARGE =
 /**
  * Fanetittelen med badger for totalt antall, antall klare til behandling og antall klare til beslutning.
  * Totalt vises alltid, mens de klare badgene bare vises når antallet er større enn 0.
+ * De klare badgene står oppe i hjørnet av fanen, etter totalt.
  * De klare badgene har samme farger som i [BenkKlarOppsummering], slik at de kjennes igjen.
  * Badgene er dekorative, siden fanens tilgjengelige navn kommer fra [benkFaneAriaLabel].
  */
@@ -38,25 +39,29 @@ export const BenkFaneLabel = ({
             title={'Totalt'}
             aria-hidden
         />
-        {klar.klarTilBehandling > 0 && (
-            <Badge
-                data-color={KLAR_TIL_BEHANDLING_FARGE}
-                className={style.statusfarge}
-                count={klar.klarTilBehandling}
-                maxCount={MAKS_ANTALL}
-                title={'Klar til behandling'}
-                aria-hidden
-            />
-        )}
-        {klar.klarTilBeslutning > 0 && (
-            <Badge
-                data-color={KLAR_TIL_BESLUTNING_FARGE}
-                className={style.statusfarge}
-                count={klar.klarTilBeslutning}
-                maxCount={MAKS_ANTALL}
-                title={'Klar til beslutning'}
-                aria-hidden
-            />
+        {(klar.klarTilBehandling > 0 || klar.klarTilBeslutning > 0) && (
+            <HStack as={'span'} gap={'space-2'} wrap={false} className={style.hjorne}>
+                {klar.klarTilBehandling > 0 && (
+                    <Badge
+                        data-color={KLAR_TIL_BEHANDLING_FARGE}
+                        className={style.statusfarge}
+                        count={klar.klarTilBehandling}
+                        maxCount={MAKS_ANTALL}
+                        title={'Klar til behandling'}
+                        aria-hidden
+                    />
+                )}
+                {klar.klarTilBeslutning > 0 && (
+                    <Badge
+                        data-color={KLAR_TIL_BESLUTNING_FARGE}
+                        className={style.statusfarge}
+                        count={klar.klarTilBeslutning}
+                        maxCount={MAKS_ANTALL}
+                        title={'Klar til beslutning'}
+                        aria-hidden
+                    />
+                )}
+            </HStack>
         )}
     </HStack>
 );
