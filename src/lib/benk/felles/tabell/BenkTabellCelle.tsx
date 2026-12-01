@@ -226,7 +226,8 @@ const TidspunktCelle = ({ tidspunkt }: { tidspunkt: Nullable<Tidspunkt> }) =>
 /** Saksbehandler- og beslutterkolonnene deler denne - tom ident betyr at ingen har tatt behandlingen */
 const Tildelt = ({ ident }: { ident: Nullable<string> }) => ident ?? 'Ikke tildelt';
 
-const PeriodeCelle = ({ periode }: { periode: Periode }) => formaterPeriodeKort(periode);
+const PeriodeCelle = ({ periode }: { periode: Nullable<Periode> }) =>
+    periode ? formaterPeriodeKort(periode) : '-';
 
 const Meldeperiode = ({ meldeperioder }: { meldeperioder: Periode[] }) => (
     <MeldeperioderTabellVisning meldeperioder={meldeperioder} align={'end'} />

@@ -13,12 +13,14 @@ import {
 } from './felles';
 import { RammebehandlingId } from '~/lib/rammebehandling/typer/Rammebehandling';
 import { Prioritering } from '~/lib/_felles/prioritering/prioriteringTyper';
+import { Periode } from '~/types/Periode';
 
 type BenkRevurderingProps = {
     type: BenkBehandlingstype.REVURDERING;
     id: RammebehandlingId;
     status: BenkBehandlingsstatus;
     resultat: Nullable<RevurderingResultat>;
+    vedtaksperiode: Nullable<Periode>;
     prioritering: Nullable<Prioritering>;
     gyldigeKommandoer: SaksbehandlerBehandlingKommando[];
 };
@@ -29,6 +31,7 @@ export type BenkRevurderingMedTilgang = BenkBehandlingMedTilgangBase<BenkRevurde
 export const BenkRevurderingerKolonne = {
     ...benkFellesKolonner,
     resultat: 'resultat',
+    vedtaksperiode: 'vedtaksperiode',
     startet: 'startet',
     beslutter: 'beslutter',
 } as const;

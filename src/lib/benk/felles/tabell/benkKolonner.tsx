@@ -13,6 +13,7 @@ import { BenkTildelFlere } from '../tildel-flere/BenkTildelFlere';
 import { BenkKolonne } from './BenkKolonne';
 import { BenkTabellCelle } from './BenkTabellCelle';
 import { Tidspunkt } from '~/types/DatoTid';
+import { Periode } from '~/types/Periode';
 
 /**
  * Kolonnene som går igjen på tvers av fanene. Kolonnenavn og sortKey defineres én gang her,
@@ -56,6 +57,14 @@ const kravtidspunkt: BenkKolonne<{ kravtidspunkt: Tidspunkt }, 'kravtidspunkt'> 
     sortKey: 'kravtidspunkt',
     align: 'right',
     celle: (rad) => <BenkTabellCelle.Tidspunkt tidspunkt={rad.kravtidspunkt} />,
+};
+
+const vedtaksperiode: BenkKolonne<{ vedtaksperiode: Nullable<Periode> }, 'vedtaksperiode'> = {
+    id: 'vedtaksperiode',
+    tittel: 'Vedtaksperiode',
+    sortKey: 'vedtaksperiode',
+    align: 'right',
+    celle: (rad) => <BenkTabellCelle.Periode periode={rad.vedtaksperiode} />,
 };
 
 const startet: BenkKolonne<BenkBehandling, 'startet'> = {
@@ -122,6 +131,7 @@ export const benkKolonner = {
     status,
     ventestatus,
     kravtidspunkt,
+    vedtaksperiode,
     startet,
     sistEndret,
     saksbehandler,

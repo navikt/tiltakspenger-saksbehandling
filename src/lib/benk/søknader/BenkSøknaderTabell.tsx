@@ -16,6 +16,7 @@ const kolonner: BenkKolonne<BenkSøknadsbehandling, BenkSøknaderKolonne>[] = [
         celle: (behandling) => søknadstypeTekst[behandling.søknadstype],
     },
     benkKolonner.ventestatus,
+    benkKolonner.vedtaksperiode,
     benkKolonner.kravtidspunkt,
     benkKolonner.sistEndret,
     benkKolonner.saksbehandler,

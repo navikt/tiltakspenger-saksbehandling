@@ -15,6 +15,7 @@ import {
 import { RammebehandlingId } from '~/lib/rammebehandling/typer/Rammebehandling';
 import { Prioritering } from '~/lib/_felles/prioritering/prioriteringTyper';
 import { Tidspunkt } from '~/types/DatoTid';
+import { Periode } from '~/types/Periode';
 
 type BenkSøknadsbehandlingProps = {
     type: BenkBehandlingstype.SØKNADSBEHANDLING;
@@ -23,6 +24,8 @@ type BenkSøknadsbehandlingProps = {
     søknadstype: Søknadstype;
     kravtidspunkt: Tidspunkt;
     resultat: Nullable<SøknadsbehandlingResultat>;
+    /** null fram til saksbehandler har valgt vedtaksperioden */
+    vedtaksperiode: Nullable<Periode>;
     prioritering: Nullable<Prioritering>;
     gyldigeKommandoer: SaksbehandlerBehandlingKommando[];
 };
@@ -36,6 +39,7 @@ export const BenkSøknaderKolonne = {
     søknadstype: 'søknadstype',
     kravtidspunkt: 'kravtidspunkt',
     resultat: 'resultat',
+    vedtaksperiode: 'vedtaksperiode',
     beslutter: 'beslutter',
 } as const;
 

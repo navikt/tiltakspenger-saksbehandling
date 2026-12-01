@@ -9,6 +9,7 @@ const kolonner: BenkKolonne<BenkRevurdering, BenkRevurderingerKolonne>[] = [
     benkKolonner.resultat,
     benkKolonner.status,
     benkKolonner.ventestatus,
+    benkKolonner.vedtaksperiode,
     benkKolonner.startet,
     benkKolonner.sistEndret,
     benkKolonner.saksbehandler,
