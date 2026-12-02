@@ -25,11 +25,11 @@
     pointer-events: none;
 }
 
-.lyspunkt {
+/* Ledningen som henger i en bue mellom pærene */
+.ledd {
     position: relative;
     flex: 0 0 2.5rem;
 
-    /* Ledningen som henger i en bue mellom pærene */
     &::before {
         content: '';
         position: absolute;
@@ -39,61 +39,63 @@
         border-bottom: 2px solid #2f5a3a;
         border-radius: 0 0 50% 50% / 0 0 100% 100%;
     }
+}
 
-    &:nth-child(4n + 1) .pære {
-        --pærefarge: #ff4d4d;
-    }
+/* Hver farge har en egen rekke med hver fjerde pære, forskjøvet ett ledd per farge */
+.pærerekke {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    padding-left: calc(var(--rekke) * 2.5rem);
+    will-change: opacity;
+}
 
-    &:nth-child(4n + 2) .pære {
-        --pærefarge: #ffd23f;
-        animation-delay: -0.45s;
-    }
+.rød {
+    --rekke: 0;
+    --pærefarge: #ff4d4d;
+}
 
-    &:nth-child(4n + 3) .pære {
-        --pærefarge: #3ddc84;
-        animation-delay: -0.9s;
-    }
+.gul {
+    --rekke: 1;
+    --pærefarge: #ffd23f;
+}
 
-    &:nth-child(4n + 4) .pære {
-        --pærefarge: #4dabff;
-        animation-delay: -1.35s;
-    }
+.grønn {
+    --rekke: 2;
+    --pærefarge: #3ddc84;
+}
+
+.blå {
+    --rekke: 3;
+    --pærefarge: #4dabff;
 }
 
 .pære {
-    position: absolute;
-    top: 0.4375rem;
-    left: calc(50% - 0.25rem);
-    width: 0.5rem;
-    height: 0.75rem;
-    border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
-    background: var(--pærefarge);
-    box-shadow: 0 0 0.375rem 0.125rem var(--pærefarge);
-
-    /* Hver pære blinker under én gang i sekundet, godt under grensen for blinking i WCAG 2.3.1 */
-    animation: blink 1.8s ease-in-out infinite;
+    position: relative;
+    flex: 0 0 10rem;
 
     /* Sokkelen pæren henger i */
     &::before {
         content: '';
         position: absolute;
-        top: -0.1875rem;
-        left: 0.0625rem;
+        top: 0.25rem;
+        left: 1.0625rem;
         width: 0.375rem;
         height: 0.25rem;
         border-radius: 1px;
         background: #2b3a31;
     }
-}
 
-@keyframes blink {
-    0%,
-    100% {
-        opacity: 1;
-    }
-
-    50% {
-        opacity: 0.3;
+    &::after {
+        content: '';
+        position: absolute;
+        top: 0.4375rem;
+        left: 1rem;
+        width: 0.5rem;
+        height: 0.75rem;
+        border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+        background: var(--pærefarge);
+        box-shadow: 0 0 0.375rem 0.125rem var(--pærefarge);
     }
 }
 
@@ -105,61 +107,21 @@
     pointer-events: none;
 }
 
-.fallbane {
+/*
+ * Laget er én flis høyere enn skjermen og faller én flis per runde, slik at mønsteret går i ett.
+ * Det er også litt bredere enn skjermen, slik at kantene ikke blir tomme når det svinger til siden.
+ */
+.snølag {
     position: absolute;
-    top: -2rem;
-    animation-name: fall;
-    animation-timing-function: linear;
-    animation-iteration-count: infinite;
+    top: calc(var(--flishøyde) * -1);
+    left: -1rem;
+    width: calc(100% + 2rem);
+    height: calc(100% + var(--flishøyde));
     will-change: transform;
-}
-
-@keyframes fall {
-    to {
-        transform: translateY(calc(100vh + 4rem));
-    }
-}
-
-.fnugg,
-.krystall {
-    display: block;
-    animation-name: sving;
-    animation-timing-function: ease-in-out;
-    animation-iteration-count: infinite;
-    animation-direction: alternate;
-}
-
-/* Hvite fnugg med en blålig kant, slik at de også synes mot hvit bakgrunn */
-.fnugg {
-    border-radius: 50%;
-    background: radial-gradient(circle, #fff 35%, #cfe2f5 100%);
-    box-shadow: 0 0 3px rgb(40 80 130 / 65%);
-}
-
-.krystall {
-    line-height: 1;
-    color: #fff;
-    text-shadow:
-        0 0 1px rgb(40 80 130 / 90%),
-        0 0 3px rgb(40 80 130 / 70%);
-}
-
-@keyframes sving {
-    from {
-        transform: translateX(-1.25rem);
-    }
-
-    to {
-        transform: translateX(1.25rem);
-    }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .snøfall {
         display: none;
-    }
-
-    .pære {
-        animation: none;
     }
 }
