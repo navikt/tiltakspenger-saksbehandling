@@ -4,7 +4,7 @@ import {
     useMeldekortbehandling,
     useMeldekortbehandlingSkjema,
 } from '~/lib/meldekort/meldekortbehandling/context/MeldekortbehandlingContext';
-import { formaterDatotekst } from '~/utils/date';
+import { formaterDatotekst, formaterTidspunkt } from '~/utils/date';
 import { DetaljHorisontal } from '~/lib/_felles/detaljer/DetaljHorisontal';
 import { BehandlingStatusTags } from '~/lib/behandling-felles/status/BehandlingStatusTags';
 import { MeldekortbehandlingSeksjon } from '~/lib/meldekort/meldekortbehandling/layout/MeldekortbehandlingSeksjon';
@@ -31,6 +31,9 @@ export const MeldekortbehandlingHeader = () => {
     const {
         saksbehandler,
         beslutter,
+        opprettet,
+        sistEndret,
+        godkjentTidspunkt,
         ventestatus,
         attesteringer,
         tilbakekrevingId,
@@ -47,6 +50,18 @@ export const MeldekortbehandlingHeader = () => {
                 </Heading>
 
                 <BehandlingStatusTags behandling={meldekortbehandling} />
+
+                <VStack gap={'space-4'}>
+                    <DetaljHorisontal navn={'Opprettet:'} size={'small'}>
+                        {formaterTidspunkt(opprettet)}
+                    </DetaljHorisontal>
+                    <DetaljHorisontal navn={'Sist endret:'} size={'small'}>
+                        {formaterTidspunkt(sistEndret)}
+                    </DetaljHorisontal>
+                    <DetaljHorisontal navn={'Iverksatt:'} size={'small'}>
+                        {godkjentTidspunkt ? formaterTidspunkt(godkjentTidspunkt) : '-'}
+                    </DetaljHorisontal>
+                </VStack>
             </MeldekortbehandlingSeksjon.Venstre>
 
             <MeldekortbehandlingSeksjon.Høyre gap={'space-24'}>
