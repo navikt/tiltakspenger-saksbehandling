@@ -1,4 +1,4 @@
-import { Heading, HStack, VStack } from '@navikt/ds-react';
+import { BodyShort, Heading, HStack, VStack } from '@navikt/ds-react';
 import { useSak } from '~/lib/sak/SakContext';
 import {
     useMeldekortbehandling,
@@ -51,17 +51,18 @@ export const MeldekortbehandlingHeader = () => {
 
                 <BehandlingStatusTags behandling={meldekortbehandling} />
 
-                <VStack gap={'space-4'}>
-                    <DetaljHorisontal navn={'Opprettet:'} size={'small'}>
-                        {formaterTidspunkt(opprettet)}
-                    </DetaljHorisontal>
-                    <DetaljHorisontal navn={'Sist endret:'} size={'small'}>
-                        {formaterTidspunkt(sistEndret)}
-                    </DetaljHorisontal>
-                    <DetaljHorisontal navn={'Iverksatt:'} size={'small'}>
-                        {godkjentTidspunkt ? formaterTidspunkt(godkjentTidspunkt) : '-'}
-                    </DetaljHorisontal>
-                </VStack>
+                <BodyShort as={'div'} size={'small'} className={style.tidspunkter}>
+                    <strong>{'Opprettet:'}</strong>
+                    <span>{formaterTidspunkt(opprettet)}</span>
+                    <strong>{'Sist endret:'}</strong>
+                    <span>{formaterTidspunkt(sistEndret)}</span>
+                    {godkjentTidspunkt && (
+                        <>
+                            <strong>{'Iverksatt:'}</strong>
+                            <span>{formaterTidspunkt(godkjentTidspunkt)}</span>
+                        </>
+                    )}
+                </BodyShort>
             </MeldekortbehandlingSeksjon.Venstre>
 
             <MeldekortbehandlingSeksjon.Høyre gap={'space-24'}>

@@ -5,3 +5,10 @@
     margin: -1rem;
     margin-bottom: 2rem;
 }
+
+.tidspunkter {
+    display: grid;
+    grid-template-columns: max-content max-content;
+    column-gap: var(--ax-space-12);
+    row-gap: var(--ax-space-4);
+}
