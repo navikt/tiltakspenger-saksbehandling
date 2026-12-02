@@ -17,7 +17,6 @@ on:
       - '.gitignore'
       - '.husky/**'
       - 'CODEOWNERS'
-      - 'docker-compose/**'
       - 'LICENSE'
   # Planlagt bygg og deploy hverdager kl. 06 norsk tid, også uten kodeendringer: henter nyeste bygg av
   # Chainguard-baseimaget (flytende tagg, se Dockerfile) og tar med Dependabot-merger som ikke trigget workflowen selv.
