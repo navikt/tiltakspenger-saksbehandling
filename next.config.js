@@ -10,6 +10,8 @@ const cdnAssetPrefix = process.env.CDN_ASSET_PREFIX;
 /** @type {import('next').NextConfig} */
 export default {
     assetPrefix: cdnAssetPrefix,
+    // Hindrer at next dev skriver egne regler inn i AGENTS.md
+    agentRules: false,
     // Sourcemaps må ligge ved siden av JS-bundlene på CDN-en for at stack-traces skal dekodes
     productionBrowserSourceMaps: true,
     experimental: {
