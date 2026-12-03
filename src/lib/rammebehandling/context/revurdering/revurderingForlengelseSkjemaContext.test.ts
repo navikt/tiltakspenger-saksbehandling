@@ -542,20 +542,20 @@ describe('tiltak som sluttet tidligere i vedtaket ved forlengelse', () => {
         ]);
     });
 
-    test('en lagret periode som videreføres og forlenges, deles der tiltaket forlenges fra, og beholder antall dager', () => {
-        const lagret = revurderingForlengelse({
-            ...behandling,
-            innvilgelsesperioder: innvilgelsesperioder(
-                [
-                    innvilgelsesperiode(periode('2025-03-01', '2025-06-30'), {
-                        internDeltakelseId: DELTAKELSE,
-                    }),
-                    forlengetFraMars,
-                ],
-                8,
-            ),
-        });
+    const lagret = revurderingForlengelse({
+        ...behandling,
+        innvilgelsesperioder: innvilgelsesperioder(
+            [
+                innvilgelsesperiode(periode('2025-03-01', '2025-06-30'), {
+                    internDeltakelseId: DELTAKELSE,
+                }),
+                forlengetFraMars,
+            ],
+            8,
+        ),
+    });
 
+    test('en lagret periode som videreføres og forlenges, deles der tiltaket forlenges fra, og beholder antall dager', () => {
         const { innvilgelsesperioder: perioder } = forlengelseInitialState(lagret).innvilgelse;
 
         expect(perioder.tiltak.at(0)?.perioder).toEqual([
@@ -565,5 +565,9 @@ describe('tiltak som sluttet tidligere i vedtaket ved forlengelse', () => {
         expect(
             perioder.antallDagerPerMeldeperiode.map((it) => it.antallDagerPerMeldeperiode),
         ).toEqual([8, 8, 8]);
+    });
+
+    test('det lagrede barnetillegget vises fortsatt når en lagret periode er delt i den videreførte og den forlengede delen', () => {
+        expect(visesUtledetBarnetillegg(forlengelseInitialState(lagret), lagret)).toBe(true);
     });
 });

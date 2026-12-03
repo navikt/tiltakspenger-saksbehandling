@@ -40,7 +40,7 @@ import {
 } from '~/lib/rammebehandling/felles/barnetillegg/utils/barnetilleggSkjemaUtils';
 import { Rammebehandling } from '~/lib/rammebehandling/typer/Rammebehandling';
 import { datoMax, datoMin, forrigeDag } from '~/utils/date';
-import { erDatoIPeriode, perioderErLike } from '~/utils/periode';
+import { erDatoIPeriode, perioderErLike, slåSammenPerioder } from '~/utils/periode';
 import { useRevurderingBehandling } from '~/lib/rammebehandling/context/BehandlingContext';
 
 // Tiltakene og periodene velges som ved innvilgelse, men bare for tiltakene i vedtaket, fra og med dagen hvert av dem kan forlenges fra.
@@ -333,12 +333,20 @@ const medVidereførtInnvilgelse = (
     };
 };
 
-const harSammePerioder = (a: InnvilgelseForTiltak, b: InnvilgelseForTiltak): boolean =>
-    erSammeTiltak(a, b) &&
-    a.perioder.length === b.perioder.length &&
-    a.perioder.every((it, index) =>
-        perioderErLike(it.periode, b.perioder.atNonNull(index).periode),
+// Skjemaet deler en periode i den videreførte og den forlengede delen, mens backend kan ha lagret dem som én, så periodene sammenlignes sammenslått.
+const harSammePerioder = (a: InnvilgelseForTiltak, b: InnvilgelseForTiltak): boolean => {
+    if (!erSammeTiltak(a, b)) {
+        return false;
+    }
+
+    const perioderA = slåSammenPerioder(a.perioder.map((it) => it.periode));
+    const perioderB = slåSammenPerioder(b.perioder.map((it) => it.periode));
+
+    return (
+        perioderA.length === perioderB.length &&
+        perioderA.every((it, index) => perioderErLike(it, perioderB.atNonNull(index)))
     );
+};
 
 // Det lagrede barnetillegget gjelder bare så lenge verken tiltakene eller periodene er endret siden behandlingen ble lagret.
 const erLagretMedSammePerioder = (
