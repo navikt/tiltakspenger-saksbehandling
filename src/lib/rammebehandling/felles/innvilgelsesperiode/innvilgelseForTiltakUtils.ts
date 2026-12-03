@@ -21,6 +21,7 @@ import { forrigeDag, formaterPeriode, nesteDag } from '~/utils/date';
 import { removeDuplicatesFilter } from '~/utils/array';
 import { Dato } from '~/types/DatoTid';
 import { delOppTiltaksdeltakelser } from '~/lib/rammebehandling/saksopplysninger/tiltak/tiltaksdeltakelseVisning';
+import { RevurderingResultat } from '~/lib/rammebehandling/typer/Revurdering';
 
 export const ANTALL_DAGER_DEFAULT = 10;
 export const MAKS_ANTALL_DAGER_PER_MELDEPERIODE = 14;
@@ -50,19 +51,35 @@ export type TiltakSomKanVelges = TiltakNøkkel & {
  * Tiltakene saksbehandler kan velge å innvilge for, i fast rekkefølge.
  * Vanlige tiltak kommer først, i samme rekkefølge som i saksopplysningene, deretter reverserte opphør, og til slutt valgte tiltak som ikke lenger kan innvilges.
  * Reversert opphør kan bare velges ved omgjøring, for perioder innenfor vedtaksperioden.
+ * Ved forlengelse kan bare tiltakene vedtaket kan forlenges for velges, fra og med dagen forlengelsen starter, i samme rekkefølge som backend gir dem.
  */
 export const hentTiltakSomKanVelges = (
     behandling: Rammebehandling,
     valgte: TiltakNøkkel[],
     vedtaksperiode?: Partial<Periode>,
 ): TiltakSomKanVelges[] => {
-    const innvilgbare = hentInnvilgbarePerioder(behandling);
+    const forlengelse = behandling.resultat === RevurderingResultat.FORLENGELSE ? behandling : null;
+    const innvilgbare = forlengelse
+        ? hentInnvilgbarePerioder(behandling)
+              .filter((it) =>
+                  forlengelse.tiltaksdeltakelserSomKanForlenges.includes(it.internDeltakelseId),
+              )
+              .flatMap((it) => {
+                  const periode = overlappendePeriode(it.periode, {
+                      fraOgMed: forlengelse.forlengesFraOgMed,
+                      tilOgMed: it.periode.tilOgMed,
+                  });
+                  return periode ? [{ ...it, periode }] : [];
+              })
+        : hentInnvilgbarePerioder(behandling);
 
     const { aktuelle, historiske } = delOppTiltaksdeltakelser(
         hentTiltaksdeltakelser(behandling),
         behandling.saksopplysninger.periode,
     );
-    const rekkefølge = [...aktuelle, ...historiske].map((it) => it.internDeltakelseId);
+    const rekkefølge = forlengelse
+        ? forlengelse.tiltaksdeltakelserSomKanForlenges
+        : [...aktuelle, ...historiske].map((it) => it.internDeltakelseId);
     const indeks = (internDeltakelseId: string) => {
         const i = rekkefølge.indexOf(internDeltakelseId);
         return i === -1 ? rekkefølge.length : i;

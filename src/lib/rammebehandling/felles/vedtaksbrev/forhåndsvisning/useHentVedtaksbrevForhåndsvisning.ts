@@ -5,15 +5,11 @@ import {
     SøknadsbehandlingResultat,
 } from '~/lib/rammebehandling/typer/Søknadsbehandling';
 import {
-    ForlengetTiltaksdeltakelseDTO,
     HjemmelForOpphør,
     HjemmelForStans,
     RevurderingResultat,
 } from '~/lib/rammebehandling/typer/Revurdering';
-import {
-    AntallDagerForPeriode,
-    Innvilgelsesperioder,
-} from '~/lib/rammebehandling/typer/Innvilgelsesperiode';
+import { Innvilgelsesperioder } from '~/lib/rammebehandling/typer/Innvilgelsesperiode';
 import { Periode } from '~/types/Periode';
 import { Dato } from '~/types/DatoTid';
 
@@ -59,9 +55,8 @@ export type RevurderingInnvilgelseBrevForhåndsvisningDTO = {
 export type RevurderingForlengelseBrevForhåndsvisningDTO = {
     resultat: RevurderingResultat.FORLENGELSE;
     fritekst: Nullable<string>;
-    tiltaksdeltakelser: ForlengetTiltaksdeltakelseDTO[];
-    // Delperiodene må dekke hele forlengelsen uten hull.
-    antallDagerPerMeldeperiode: AntallDagerForPeriode[];
+    // Forlengelsen må starte dagen etter vedtaket som forlenges, og kan ikke ha hull.
+    innvilgelsesperioder: Innvilgelsesperioder;
     // Null betyr at barnetillegget utledes fra vedtaket som forlenges.
     barnetillegg: Nullable<OppdaterBarnetilleggDTO>;
 };

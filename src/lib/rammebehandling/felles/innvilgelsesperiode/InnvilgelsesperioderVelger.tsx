@@ -1,4 +1,4 @@
-import { Fragment, useEffect } from 'react';
+import { Fragment, ReactNode, useEffect, useMemo } from 'react';
 import {
     BodyShort,
     Button,
@@ -71,11 +71,22 @@ import {
     formaterPeriode,
 } from '~/utils/date';
 
+import { StandardAntallDager } from '~/lib/rammebehandling/context/innvilgelse/slices/innvilgelsesperiodeContext';
+import { standardAntallDagerForForlengelse } from '~/lib/rammebehandling/context/revurdering/revurderingForlengelseSkjemaContext';
+
 import style from './InnvilgelsesperioderVelger.module.css';
 
-export const InnvilgelsesperioderVelger = () => {
+type InnvilgelsesperioderVelgerProps = {
+    // Vises øverst i seksjonen.
+    intro?: ReactNode;
+    // Erstatter standardtittelen over tiltakene, og null skjuler den.
+    tittel?: string | null;
+};
+
+export const InnvilgelsesperioderVelger = ({ intro, tittel }: InnvilgelsesperioderVelgerProps) => {
     const { behandling } = useBehandling();
     const { kanSendeInnHelgForMeldekort } = useSak().sak;
+    const standardAntallDager = useStandardAntallDager();
 
     const skjema = useBehandlingInnvilgelseSkjema();
     const { innvilgelse, erReadonly } = skjema;
@@ -116,6 +127,7 @@ export const InnvilgelsesperioderVelger = () => {
                         ettTiltak,
                         vedtaksperiode,
                     ),
+                    standardAntallDager,
                 },
             });
         }
@@ -127,6 +139,7 @@ export const InnvilgelsesperioderVelger = () => {
         behandling,
         kanSendeInnHelgForMeldekort,
         vedtaksperiode,
+        standardAntallDager,
     ]);
 
     if (tiltakSomKanVelges.length === 0) {
@@ -143,19 +156,23 @@ export const InnvilgelsesperioderVelger = () => {
         <VedtakSeksjon>
             <VedtakSeksjon.FullBredde>
                 <VStack gap={'space-16'}>
+                    {intro}
                     {!erReadonly && (
                         <TiltaksdeltakelsenErEndretVarsel
                             behandling={behandling}
                             innvilgelsesperioder={innvilgelsesperioder.tiltak}
                         />
                     )}
-                    <BodyShort size={'medium'} weight={'semibold'}>
-                        {erReadonly
-                            ? 'Tiltak'
-                            : ettTiltak
-                              ? 'Innvilgelsesperioder'
-                              : 'Tiltak og innvilgelsesperioder'}
-                    </BodyShort>
+                    {tittel !== null && (
+                        <BodyShort size={'medium'} weight={'semibold'}>
+                            {tittel ??
+                                (erReadonly
+                                    ? 'Tiltak'
+                                    : ettTiltak
+                                      ? 'Innvilgelsesperioder'
+                                      : 'Tiltak og innvilgelsesperioder')}
+                        </BodyShort>
+                    )}
 
                     {tiltakSomKanVelges.map((tiltak) => (
                         <TiltakValg
@@ -213,6 +230,7 @@ const TiltakValg = ({
     const { kanSendeInnHelgForMeldekort } = useSak().sak;
     const { erReadonly } = useBehandlingInnvilgelseSkjema();
     const dispatch = useBehandlingInnvilgelseSkjemaDispatch();
+    const standardAntallDager = useStandardAntallDager();
 
     const { internDeltakelseId, erReversertOpphør, typeNavn, innvilgbarePerioder, erGyldig } =
         tiltak;
@@ -269,6 +287,7 @@ const TiltakValg = ({
                                             tiltak,
                                             vedtaksperiode,
                                         ),
+                                        standardAntallDager,
                                     },
                                 })
                             }
@@ -350,6 +369,7 @@ const TiltakValg = ({
                                                 index,
                                                 behandling,
                                                 kanSendeInnHelgForMeldekort,
+                                                standardAntallDager,
                                             },
                                         })
                                     }
@@ -373,6 +393,7 @@ const TiltakValg = ({
                                         behandling,
                                         kanSendeInnHelgForMeldekort,
                                         vedtaksperiode,
+                                        standardAntallDager,
                                     },
                                 })
                             }
@@ -515,6 +536,7 @@ const PeriodeDatovelgere = ({
     const { kanSendeInnHelgForMeldekort } = useSak().sak;
     const { erReadonly } = useBehandlingInnvilgelseSkjema();
     const dispatch = useBehandlingInnvilgelseSkjemaDispatch();
+    const standardAntallDager = useStandardAntallDager();
 
     const medPerioder = innvilgbarePerioder.map((it) => ({ periode: it }));
     const total = medPerioder.length > 0 ? periodiseringTotalPeriode(medPerioder) : undefined;
@@ -528,6 +550,7 @@ const PeriodeDatovelgere = ({
                 periodeOppdatering,
                 behandling,
                 kanSendeInnHelgForMeldekort,
+                standardAntallDager,
             },
         });
 
@@ -629,6 +652,20 @@ const TiltaksdeltakelsenErEndretVarsel = ({
         <Infokort variant={'advarsel'} size={'small'}>
             {'Tiltaksdeltakelsen er endret, og valgte innvilgelsesperioder er ikke lenger gyldige.'}
         </Infokort>
+    );
+};
+
+// Ved forlengelse forhåndsutfylles antall dager fra vedtaket som forlenges.
+const useStandardAntallDager = (): StandardAntallDager | undefined => {
+    const { behandling } = useBehandling();
+    const { sak } = useSak();
+
+    return useMemo(
+        () =>
+            behandling.resultat === RevurderingResultat.FORLENGELSE
+                ? standardAntallDagerForForlengelse(behandling, sak)
+                : undefined,
+        [behandling, sak],
     );
 };
 

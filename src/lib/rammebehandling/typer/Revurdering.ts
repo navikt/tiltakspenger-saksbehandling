@@ -7,7 +7,6 @@ import {
 import { Nullable } from '~/types/UtilTypes';
 import { Omgjøringsgrad, VedtakId } from './Rammevedtak';
 import {
-    AntallDagerForPeriode,
     Innvilgelsesperioder,
     LagredeInnvilgelsesperioder,
 } from '~/lib/rammebehandling/typer/Innvilgelsesperiode';
@@ -72,8 +71,9 @@ export type RevurderingInnvilgelse = RevurderingBase & {
     barnetillegg: Nullable<Barnetillegg>;
 };
 
-// Forlenger et innvilget vedtak fra dagen etter det slutter. Saksbehandler velger bare til og med-datoen.
-// Innvilgelsesperiodene og barnetillegget er null til til og med-datoen er valgt.
+// Forlenger et innvilget vedtak fra dagen etter det slutter.
+// Saksbehandler velger tiltakene og periodene for dem, som ved innvilgelse.
+// Innvilgelsesperiodene og barnetillegget er null til tiltakene er valgt.
 export type RevurderingForlengelse = RevurderingBase & {
     resultat: RevurderingResultat.FORLENGELSE;
     forlengerRammevedtakId: VedtakId;
@@ -169,18 +169,10 @@ export type OppdaterRevurderingInnvilgelseDTO = OppdaterBehandlingBaseDTO & {
     skalSendeVedtaksbrev: boolean;
 };
 
-// Tiltaket forlenges fra dagen etter vedtaket som forlenges slutter, til og med tilOgMed.
-// Forlengelsen varer til den seneste datoen.
-export type ForlengetTiltaksdeltakelseDTO = {
-    internDeltakelseId: string;
-    tilOgMed: Dato;
-};
-
 export type OppdaterRevurderingForlengelseDTO = OppdaterBehandlingBaseDTO & {
     resultat: RevurderingResultat.FORLENGELSE;
-    tiltaksdeltakelser: ForlengetTiltaksdeltakelseDTO[];
-    // Delperiodene må dekke hele forlengelsen uten hull.
-    antallDagerPerMeldeperiode: AntallDagerForPeriode[];
+    // Forlengelsen må starte dagen etter vedtaket som forlenges, og kan ikke ha hull.
+    innvilgelsesperioder: Innvilgelsesperioder;
     // Null betyr at barnetillegget utledes fra vedtaket som forlenges.
     barnetillegg: Nullable<OppdaterBarnetilleggDTO>;
     skalSendeVedtaksbrev: boolean;

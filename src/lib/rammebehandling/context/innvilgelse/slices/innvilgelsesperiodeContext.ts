@@ -27,6 +27,10 @@ import {
     tilpassAntallDager,
 } from '~/lib/rammebehandling/felles/innvilgelsesperiode/innvilgelseForTiltakUtils';
 
+// Forhåndsutfylt antall dager for tiltakene i en ny delperiode.
+// Uten den utledes det fra tiltaksdeltakelsene i saksopplysningene.
+export type StandardAntallDager = (tiltak: TiltakNøkkel[]) => number;
+
 export type InnvilgelsesperioderActions =
     | {
           type: 'velgTiltak';
@@ -36,6 +40,7 @@ export type InnvilgelsesperioderActions =
               behandling: Rammebehandling;
               // Fra saken. Forhåndsutfylt antall dager er maks 10 når det ikke kan meldes for helg.
               kanSendeInnHelgForMeldekort: boolean;
+              standardAntallDager?: StandardAntallDager;
               // Vedtaksperioden ved omgjøring. Reversert opphør kan bare velges innenfor den.
               vedtaksperiode?: Partial<Periode>;
               // Perioden et nytt valgt tiltak forhåndsutfylles innenfor
@@ -51,6 +56,7 @@ export type InnvilgelsesperioderActions =
               behandling: Rammebehandling;
               // Fra saken. Forhåndsutfylt antall dager er maks 10 når det ikke kan meldes for helg.
               kanSendeInnHelgForMeldekort: boolean;
+              standardAntallDager?: StandardAntallDager;
           };
       }
     | {
@@ -68,6 +74,7 @@ export type InnvilgelsesperioderActions =
               behandling: Rammebehandling;
               // Fra saken. Forhåndsutfylt antall dager er maks 10 når det ikke kan meldes for helg.
               kanSendeInnHelgForMeldekort: boolean;
+              standardAntallDager?: StandardAntallDager;
               vedtaksperiode?: Partial<Periode>;
           };
       }
@@ -79,6 +86,7 @@ export type InnvilgelsesperioderActions =
               behandling: Rammebehandling;
               // Fra saken. Forhåndsutfylt antall dager er maks 10 når det ikke kan meldes for helg.
               kanSendeInnHelgForMeldekort: boolean;
+              standardAntallDager?: StandardAntallDager;
           };
       };
 
@@ -98,8 +106,14 @@ export const innvilgelsesperioderReducer: Reducer<InnvilgelseState, Innvilgelses
 
     switch (type) {
         case 'oppdaterTiltakPeriode': {
-            const { tiltak, index, periodeOppdatering, behandling, kanSendeInnHelgForMeldekort } =
-                payload;
+            const {
+                tiltak,
+                index,
+                periodeOppdatering,
+                behandling,
+                kanSendeInnHelgForMeldekort,
+                standardAntallDager,
+            } = payload;
 
             const innvilgelsesperiode = nonNullish(
                 state.innvilgelsesperioder.tiltak
@@ -126,6 +140,7 @@ export const innvilgelsesperioderReducer: Reducer<InnvilgelseState, Innvilgelses
                         index,
                     ),
                 { tiltak, periode: innvilgelsesperiode.periode },
+                standardAntallDager,
             );
         }
 
@@ -146,7 +161,13 @@ export const innvilgelsesperioderReducer: Reducer<InnvilgelseState, Innvilgelses
         }
 
         case 'leggTilTiltakPeriode': {
-            const { tiltak, behandling, kanSendeInnHelgForMeldekort, vedtaksperiode } = payload;
+            const {
+                tiltak,
+                behandling,
+                kanSendeInnHelgForMeldekort,
+                vedtaksperiode,
+                standardAntallDager,
+            } = payload;
 
             const innvilgbarePerioder =
                 hentTiltakSomKanVelges(behandling, [tiltak], vedtaksperiode).find((it) =>
@@ -165,11 +186,14 @@ export const innvilgelsesperioderReducer: Reducer<InnvilgelseState, Innvilgelses
                         ? oppdaterPeriodiseringUtenOverlapp(perioder, nyPeriode, perioder.length)
                         : perioder;
                 },
+                undefined,
+                standardAntallDager,
             );
         }
 
         case 'fjernTiltakPeriode': {
-            const { tiltak, index, behandling, kanSendeInnHelgForMeldekort } = payload;
+            const { tiltak, index, behandling, kanSendeInnHelgForMeldekort, standardAntallDager } =
+                payload;
 
             return oppdaterPerioderForTiltak(
                 state,
@@ -177,6 +201,8 @@ export const innvilgelsesperioderReducer: Reducer<InnvilgelseState, Innvilgelses
                 behandling,
                 kanSendeInnHelgForMeldekort,
                 (perioder) => perioder.toSpliced(index, 1),
+                undefined,
+                standardAntallDager,
             );
         }
     }
@@ -188,8 +214,15 @@ const velgTiltak = (
     state: InnvilgelseState,
     payload: Extract<InnvilgelsesperioderActions, { type: 'velgTiltak' }>['payload'],
 ): InnvilgelseState => {
-    const { tiltak, valgt, behandling, kanSendeInnHelgForMeldekort, vedtaksperiode, avgrensning } =
-        payload;
+    const {
+        tiltak,
+        valgt,
+        behandling,
+        kanSendeInnHelgForMeldekort,
+        vedtaksperiode,
+        avgrensning,
+        standardAntallDager,
+    } = payload;
 
     const forrigeTiltak = state.innvilgelsesperioder.tiltak;
     const erValgtFraFør = forrigeTiltak.some((it) => erSammeTiltak(it, tiltak));
@@ -230,6 +263,8 @@ const velgTiltak = (
             state.innvilgelsesperioder,
             behandling,
             kanSendeInnHelgForMeldekort,
+            undefined,
+            standardAntallDager,
         );
 
         return {
@@ -239,7 +274,14 @@ const velgTiltak = (
         };
     }
 
-    return medTiltak(state, nyeTiltak, behandling, kanSendeInnHelgForMeldekort);
+    return medTiltak(
+        state,
+        nyeTiltak,
+        behandling,
+        kanSendeInnHelgForMeldekort,
+        undefined,
+        standardAntallDager,
+    );
 };
 
 const oppdaterPerioderForTiltak = (
@@ -249,6 +291,7 @@ const oppdaterPerioderForTiltak = (
     kanSendeInnHelgForMeldekort: boolean,
     oppdater: (perioder: InnvilgelsesperiodeForTiltak[]) => InnvilgelsesperiodeForTiltak[],
     redigert?: RedigertPeriode,
+    standardAntallDager?: StandardAntallDager,
 ): InnvilgelseState => {
     const nyeTiltak = state.innvilgelsesperioder.tiltak
         .map((it) => (erSammeTiltak(it, tiltak) ? { ...it, perioder: oppdater(it.perioder) } : it))
@@ -259,7 +302,14 @@ const oppdaterPerioderForTiltak = (
         return utenPerioder;
     }
 
-    return medTiltak(state, nyeTiltak, behandling, kanSendeInnHelgForMeldekort, redigert);
+    return medTiltak(
+        state,
+        nyeTiltak,
+        behandling,
+        kanSendeInnHelgForMeldekort,
+        redigert,
+        standardAntallDager,
+    );
 };
 
 const utenPerioder: InnvilgelseState = {
@@ -273,6 +323,7 @@ const medAntallDager = (
     behandling: Rammebehandling,
     kanSendeInnHelgForMeldekort: boolean,
     redigert?: RedigertPeriode,
+    standardAntallDager?: StandardAntallDager,
 ): Innvilgelsesperioder => ({
     tiltak,
     antallDagerPerMeldeperiode: tilpassAntallDager(
@@ -281,6 +332,7 @@ const medAntallDager = (
         forrige,
         kanSendeInnHelgForMeldekort,
         redigert,
+        standardAntallDager,
     ),
 });
 
@@ -291,6 +343,7 @@ const medTiltak = (
     behandling: Rammebehandling,
     kanSendeInnHelgForMeldekort: boolean,
     redigert?: RedigertPeriode,
+    standardAntallDager?: StandardAntallDager,
 ): InnvilgelseMedPerioderState => {
     const innvilgelsesperioder = medAntallDager(
         nyeTiltak,
@@ -298,6 +351,7 @@ const medTiltak = (
         behandling,
         kanSendeInnHelgForMeldekort,
         redigert,
+        standardAntallDager,
     );
 
     return {
