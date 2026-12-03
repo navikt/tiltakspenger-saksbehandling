@@ -61,6 +61,7 @@ import {
     TiltakSomKanVelges,
 } from '~/lib/rammebehandling/felles/innvilgelsesperiode/innvilgelseForTiltakUtils';
 import { hentTiltaksdeltakelser } from '~/lib/rammebehandling/rammebehandlingUtils';
+import { Tiltaksdeltakelse } from '~/lib/rammebehandling/typer/Tiltaksdeltakelse';
 import { Datovelger } from '~/lib/_felles/datovelger/Datovelger';
 import { useSak } from '~/lib/sak/SakContext';
 import {
@@ -282,18 +283,7 @@ const TiltakValg = ({
                 </HStack>
 
                 <VStack gap={'space-8'} className={classNames(visCheckbox && style.detaljer)}>
-                    {deltakelse && (
-                        <>
-                            <Opplysning
-                                navn={'Deltakelsesperiode'}
-                                verdi={formaterÅpenPeriode(deltakelse.periode)}
-                            />
-                            <Opplysning
-                                navn={'Antall dager per uke'}
-                                verdi={deltakelse.antallDagerPerUke?.toString() ?? 'Ikke oppgitt'}
-                            />
-                        </>
-                    )}
+                    {deltakelse && <TiltaksdeltakelseOpplysninger deltakelse={deltakelse} />}
 
                     {!erGyldig && (
                         <InlineMessage status={'error'} size={'small'}>
@@ -470,7 +460,12 @@ type AntallDagerVelgerProps = {
     antallDager: AntallDagerForPeriode[];
 };
 
-export const AntallDagerVelger = ({ label, hideLabel, index, antallDager }: AntallDagerVelgerProps) => {
+export const AntallDagerVelger = ({
+    label,
+    hideLabel,
+    index,
+    antallDager,
+}: AntallDagerVelgerProps) => {
     const { erReadonly } = useBehandlingInnvilgelseSkjema();
     const dispatch = useBehandlingInnvilgelseSkjemaDispatch();
 
@@ -589,6 +584,20 @@ const InnvilgedePerioderVarsler = ({
             </Fragment>
         ))}
     </VedtaksperioderUtenInnvilgelseVarsel>
+);
+
+export const TiltaksdeltakelseOpplysninger = ({
+    deltakelse,
+}: {
+    deltakelse: Pick<Tiltaksdeltakelse, 'periode' | 'antallDagerPerUke'>;
+}) => (
+    <>
+        <Opplysning navn={'Deltakelsesperiode'} verdi={formaterÅpenPeriode(deltakelse.periode)} />
+        <Opplysning
+            navn={'Antall dager per uke'}
+            verdi={deltakelse.antallDagerPerUke?.toString() ?? 'Ikke oppgitt'}
+        />
+    </>
 );
 
 // Samme formatering som saksopplysningene, med verdien i fet skrift
