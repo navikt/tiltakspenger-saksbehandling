@@ -12,6 +12,8 @@ import { PlusIcon, TrashIcon } from '@navikt/aksel-icons';
 import { VedtakSeksjon } from '~/lib/rammebehandling/felles/layout/seksjon/VedtakSeksjon';
 import { Datovelger } from '~/lib/_felles/datovelger/Datovelger';
 import { Infokort } from '~/lib/_felles/infokort/Infokort';
+import { InternLenke } from '~/lib/_felles/intern-lenke/InternLenke';
+import { behandlingUrl } from '~/utils/urls';
 import { dateTilISOTekst, formaterDatotekst, formaterPeriode, forrigeDag } from '~/utils/date';
 import { useSak } from '~/lib/sak/SakContext';
 import { hentRammevedtak } from '~/lib/sak/sakUtils';
@@ -64,7 +66,15 @@ export const ForlengelsePeriodeVelger = () => {
                 <VStack gap={'space-16'}>
                     <BodyLong size={'small'}>
                         {`Forlenger vedtaket med innvilgelse ${formaterPeriode(vedtak.opprinneligVedtaksperiode)}. `}
-                        {`Forlengelsen gjelder fra og med ${formaterDatotekst(skjema.forlengesFraOgMed)}.`}
+                        {`Forlengelsen gjelder fra og med ${formaterDatotekst(skjema.forlengesFraOgMed)}. `}
+                        <InternLenke
+                            href={behandlingUrl({
+                                saksnummer: sak.saksnummer,
+                                id: vedtak.behandlingId,
+                            })}
+                        >
+                            {'Se vedtaket som forlenges'}
+                        </InternLenke>
                     </BodyLong>
 
                     {tiltaksdeltakelserSomKanForlenges.length === 0 ? (
