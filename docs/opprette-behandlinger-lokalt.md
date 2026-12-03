@@ -42,19 +42,19 @@ og beslutter ikke er samme person.
 
 ## Raskeste vei: scripts
 
-Scriptene ligger i [`scripts/testdata/`](../scripts/testdata/) og er bygget i lag:
+Scriptene ligger i [`scripts/testdata/` i sb-api](https://github.com/navikt/tiltakspenger-saksbehandling-api/tree/main/scripts/testdata) og er bygget i lag:
 små byggeklosser (ett per endepunkt), mellomnivå-script som kombinerer steg, og
 topp-nivå-script som kombinerer mellomnivåene. Se
-[`scripts/testdata/README.md`](../scripts/testdata/README.md) for full oversikt.
+[`scripts/testdata/README.md`](https://github.com/navikt/tiltakspenger-saksbehandling-api/blob/main/scripts/testdata/README.md) for full oversikt.
 
 **Alt på én gang** (innvilget vedtak + meldekortbehandling + klagebehandling):
 
 ```bash
 # digital søknad som inngang
-./scripts/testdata/opprett-alt-digital.sh
+../tiltakspenger-saksbehandling-api/scripts/testdata/opprett-alt-digital.sh
 
 # papirsøknad (manuelt registrert) som inngang
-./scripts/testdata/opprett-alt-papir.sh
+../tiltakspenger-saksbehandling-api/scripts/testdata/opprett-alt-papir.sh
 ```
 
 Begge skriver ut et **saksnummer** til slutt — søk det opp i frontend for å teste.
@@ -234,7 +234,7 @@ Under er full klikksti i frontend. Den speiler curl-stegene over.
 
 1. Åpne frontend og logg inn (lokalt: du er saksbehandler `A123456`).
 2. Generer en digital testsøknad via dev-routen (enten med
-   `./scripts/testdata/seed-digital-soknad.sh`, eller `POST /dev/soknad/ny`). Noter
+   `../tiltakspenger-saksbehandling-api/scripts/testdata/seed-digital-soknad.sh`, eller `POST /dev/soknad/ny`). Noter
    saksnummeret som returneres.
 3. Søk opp saksnummeret i frontend. Du er nå på personoversikten, med en åpen
    søknad.
@@ -323,7 +323,7 @@ dekkes **ikke** her — de har ingen route å teste mot.
 ### Raskeste vei: alle PDF-er på én gang
 
 ```bash
-./scripts/testdata/forhandsvis-alle-pdfer.sh
+../tiltakspenger-saksbehandling-api/scripts/testdata/forhandsvis-alle-pdfer.sh
 ```
 
 Oppretter en innvilget sak og forhåndsviser alle brevtypene:
@@ -343,35 +343,35 @@ Oppretter en innvilget sak og forhåndsviser alle brevtypene:
 
 ```bash
 # Rammevedtaksbrev — på en søknadsbehandling eller revurdering
-./scripts/testdata/forhandsvis-vedtaksbrev.sh SAK_ID BEH_ID INNVILGELSE INTERN_DELTAKELSE_ID
-./scripts/testdata/forhandsvis-vedtaksbrev.sh SAK_ID BEH_ID AVSLAG
+../tiltakspenger-saksbehandling-api/scripts/testdata/forhandsvis-vedtaksbrev.sh SAK_ID BEH_ID INNVILGELSE INTERN_DELTAKELSE_ID
+../tiltakspenger-saksbehandling-api/scripts/testdata/forhandsvis-vedtaksbrev.sh SAK_ID BEH_ID AVSLAG
 
 # Stans/revurdering/omgjøring trenger en åpen revurdering først
-./scripts/testdata/start-revurdering.sh SAK_ID STANS                       # -> BEH_ID
-./scripts/testdata/forhandsvis-vedtaksbrev.sh SAK_ID BEH_ID STANS
+../tiltakspenger-saksbehandling-api/scripts/testdata/start-revurdering.sh SAK_ID STANS                       # -> BEH_ID
+../tiltakspenger-saksbehandling-api/scripts/testdata/forhandsvis-vedtaksbrev.sh SAK_ID BEH_ID STANS
 
-./scripts/testdata/start-revurdering.sh SAK_ID REVURDERING_INNVILGELSE     # -> BEH_ID INTERN_DELTAKELSE_ID
-./scripts/testdata/forhandsvis-vedtaksbrev.sh SAK_ID BEH_ID REVURDERING_INNVILGELSE INTERN_DELTAKELSE_ID
+../tiltakspenger-saksbehandling-api/scripts/testdata/start-revurdering.sh SAK_ID REVURDERING_INNVILGELSE     # -> BEH_ID INTERN_DELTAKELSE_ID
+../tiltakspenger-saksbehandling-api/scripts/testdata/forhandsvis-vedtaksbrev.sh SAK_ID BEH_ID REVURDERING_INNVILGELSE INTERN_DELTAKELSE_ID
 
-./scripts/testdata/start-revurdering.sh SAK_ID OMGJØRING RAMMEVEDTAK_ID    # -> BEH_ID INTERN_DELTAKELSE_ID
-./scripts/testdata/forhandsvis-vedtaksbrev.sh SAK_ID BEH_ID OMGJØRING INTERN_DELTAKELSE_ID
-./scripts/testdata/forhandsvis-vedtaksbrev.sh SAK_ID BEH_ID OMGJØRING_OPPHØR
+../tiltakspenger-saksbehandling-api/scripts/testdata/start-revurdering.sh SAK_ID OMGJØRING RAMMEVEDTAK_ID    # -> BEH_ID INTERN_DELTAKELSE_ID
+../tiltakspenger-saksbehandling-api/scripts/testdata/forhandsvis-vedtaksbrev.sh SAK_ID BEH_ID OMGJØRING INTERN_DELTAKELSE_ID
+../tiltakspenger-saksbehandling-api/scripts/testdata/forhandsvis-vedtaksbrev.sh SAK_ID BEH_ID OMGJØRING_OPPHØR
 
 # Meldekortvedtaksbrev — på en åpen meldekortbehandling
-./scripts/testdata/forhandsvis-meldekortbrev.sh SAKSNUMMER MELDEKORT_ID
+../tiltakspenger-saksbehandling-api/scripts/testdata/forhandsvis-meldekortbrev.sh SAKSNUMMER MELDEKORT_ID
 
 # Klagebrev
-./scripts/testdata/opprett-klage.sh SAK_ID                                  # avvisning
-./scripts/testdata/forhandsvis-klagebrev.sh SAK_ID KLAGE_ID klagebrev-avvisning
+../tiltakspenger-saksbehandling-api/scripts/testdata/opprett-klage.sh SAK_ID                                  # avvisning
+../tiltakspenger-saksbehandling-api/scripts/testdata/forhandsvis-klagebrev.sh SAK_ID KLAGE_ID klagebrev-avvisning
 
-./scripts/testdata/opprett-klage.sh SAK_ID RAMMEVEDTAK_ID                  # klage på vedtak
-./scripts/testdata/vurder-klage-oppretthold.sh SAK_ID KLAGE_ID
-./scripts/testdata/forhandsvis-klagebrev.sh SAK_ID KLAGE_ID klagebrev-innstilling
+../tiltakspenger-saksbehandling-api/scripts/testdata/opprett-klage.sh SAK_ID RAMMEVEDTAK_ID                  # klage på vedtak
+../tiltakspenger-saksbehandling-api/scripts/testdata/vurder-klage-oppretthold.sh SAK_ID KLAGE_ID
+../tiltakspenger-saksbehandling-api/scripts/testdata/forhandsvis-klagebrev.sh SAK_ID KLAGE_ID klagebrev-innstilling
 ```
 
-`RAMMEVEDTAK_ID` finner du med `./scripts/testdata/hent-sak.sh SAKSNUMMER "alleRammevedtak[0].id"`,
+`RAMMEVEDTAK_ID` finner du med `../tiltakspenger-saksbehandling-api/scripts/testdata/hent-sak.sh SAKSNUMMER "alleRammevedtak[0].id"`,
 og `INTERN_DELTAKELSE_ID` med
-`./scripts/testdata/hent-sak.sh SAKSNUMMER "behandlinger[0].saksopplysninger.tiltaksdeltagelse[0].internDeltakelseId"`.
+`../tiltakspenger-saksbehandling-api/scripts/testdata/hent-sak.sh SAKSNUMMER "behandlinger[0].saksopplysninger.tiltaksdeltagelse[0].internDeltakelseId"`.
 
 ### Manuell curl (eksempel: stansvedtaksbrev)
 
@@ -386,7 +386,7 @@ curl -sf -X POST "$B/sak/$SAK_ID/behandling/$BEH_ID/forhandsvis" -H "$T1" -H "$C
 ```
 
 Responsen er én PDF — se `post_og_lagre_pdfer` i
-[`scripts/testdata/_lib.sh`](../scripts/testdata/_lib.sh) for hvordan scriptene
+[`scripts/testdata/_lib.sh`](https://github.com/navikt/tiltakspenger-saksbehandling-api/blob/main/scripts/testdata/_lib.sh) for hvordan scriptene
 lagrer den. Requestbodyene for de andre resultatene finner du i
 `ForhåndsvisVedtaksbrevRequestBody.kt` i `tiltakspenger-saksbehandling-api`.
 
