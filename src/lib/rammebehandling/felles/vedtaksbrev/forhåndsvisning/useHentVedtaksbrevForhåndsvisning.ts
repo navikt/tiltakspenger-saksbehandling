@@ -9,7 +9,10 @@ import {
     HjemmelForStans,
     RevurderingResultat,
 } from '~/lib/rammebehandling/typer/Revurdering';
-import { Innvilgelsesperioder } from '~/lib/rammebehandling/typer/Innvilgelsesperiode';
+import {
+    AntallDagerForPeriode,
+    Innvilgelsesperioder,
+} from '~/lib/rammebehandling/typer/Innvilgelsesperiode';
 import { Periode } from '~/types/Periode';
 import { Dato } from '~/types/DatoTid';
 
@@ -57,7 +60,8 @@ export type RevurderingForlengelseBrevForhåndsvisningDTO = {
     fritekst: Nullable<string>;
     tilOgMed: Dato;
     internDeltakelseId: string;
-    antallDagerPerMeldeperiode: number;
+    // Delperiodene må dekke hele forlengelsen uten hull.
+    antallDagerPerMeldeperiode: AntallDagerForPeriode[];
     // Null betyr at barnetillegget utledes fra vedtaket som forlenges.
     barnetillegg: Nullable<OppdaterBarnetilleggDTO>;
 };

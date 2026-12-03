@@ -27,6 +27,7 @@ import {
     RevurderingResultat,
 } from '~/lib/rammebehandling/typer/Revurdering';
 import { BarnetilleggBarn } from '~/lib/rammebehandling/typer/Barnetillegg';
+import { AntallDagerForPeriode } from '~/lib/rammebehandling/typer/Innvilgelsesperiode';
 import { SakProps } from '~/lib/sak/SakTyper';
 
 const superType = BehandlingSkjemaType.RevurderingForlengelse;
@@ -333,6 +334,159 @@ describe('revurderingForlengelseReducer', () => {
             });
         },
     );
+});
+
+describe('periodisering av antall dager ved forlengelse', () => {
+    const delperioder = (...antallDagerForPerioder: AntallDagerForPeriode[]) => ({
+        tiltak: [
+            {
+                internDeltakelseId: 'deltakelse_vedtak',
+                erReversertOpphør: false,
+                perioder: antallDagerForPerioder.map(({ periode }) => ({ periode })),
+            },
+        ],
+        antallDagerPerMeldeperiode: antallDagerForPerioder,
+    });
+
+    const leggTilDelperiode: RevurderingForlengelseActions = {
+        superType,
+        type: 'leggTilForlengelseDelperiode',
+        payload: {},
+    };
+
+    const settDelperiodeTilOgMed = (
+        index: number,
+        tilOgMed: string,
+    ): RevurderingForlengelseActions => ({
+        superType,
+        type: 'settForlengelseDelperiodeTilOgMed',
+        payload: { index, tilOgMed: tilDato(tilOgMed) },
+    });
+
+    const fjernDelperiode = (index: number): RevurderingForlengelseActions => ({
+        superType,
+        type: 'fjernForlengelseDelperiode',
+        payload: { index },
+    });
+
+    const settAntallDager = (index: number, antall: number): RevurderingForlengelseActions => ({
+        superType,
+        type: 'settAntallDager',
+        payload: { index, antallDager: antall },
+    });
+
+    // April med 6 dager, mai med 4 dager og juni med 2 dager
+    const medTreDelperioder = reduser(
+        forlengelseInitialState(nyBehandling),
+        settTilOgMed('2025-06-30'),
+        leggTilDelperiode,
+        settDelperiodeTilOgMed(0, '2025-04-30'),
+        leggTilDelperiode,
+        settDelperiodeTilOgMed(1, '2025-05-31'),
+        settAntallDager(1, 4),
+        settAntallDager(2, 2),
+    );
+
+    test('ny delperiode deler den siste delperioden i to med samme antall dager', () => {
+        const state = reduser(
+            forlengelseInitialState(nyBehandling),
+            settTilOgMed('2025-06-30'),
+            leggTilDelperiode,
+        );
+
+        expect(state.innvilgelse.innvilgelsesperioder).toEqual(
+            delperioder(
+                antallDager(periode('2025-04-01', '2025-05-15'), 6),
+                antallDager(periode('2025-05-16', '2025-06-30'), 6),
+            ),
+        );
+    });
+
+    test('til og med-dato for en delperiode flytter starten på den neste', () => {
+        expect(medTreDelperioder.innvilgelse.innvilgelsesperioder).toEqual(
+            delperioder(
+                antallDager(periode('2025-04-01', '2025-04-30'), 6),
+                antallDager(periode('2025-05-01', '2025-05-31'), 4),
+                antallDager(periode('2025-06-01', '2025-06-30'), 2),
+            ),
+        );
+    });
+
+    test('til og med-dato for en delperiode som ikke er innenfor den og den neste, ignoreres', () => {
+        expect(
+            reduser(
+                medTreDelperioder,
+                settDelperiodeTilOgMed(0, '2025-05-31'),
+                settDelperiodeTilOgMed(1, '2025-04-30'),
+                settDelperiodeTilOgMed(2, '2025-06-15'),
+            ),
+        ).toEqual(medTreDelperioder);
+    });
+
+    test('fjernet delperiode slås sammen med den foregående', () => {
+        expect(
+            reduser(medTreDelperioder, fjernDelperiode(1)).innvilgelse.innvilgelsesperioder,
+        ).toEqual(
+            delperioder(
+                antallDager(periode('2025-04-01', '2025-05-31'), 6),
+                antallDager(periode('2025-06-01', '2025-06-30'), 2),
+            ),
+        );
+    });
+
+    test('fjernet første delperiode slås sammen med den neste', () => {
+        expect(
+            reduser(medTreDelperioder, fjernDelperiode(0)).innvilgelse.innvilgelsesperioder,
+        ).toEqual(
+            delperioder(
+                antallDager(periode('2025-04-01', '2025-05-31'), 4),
+                antallDager(periode('2025-06-01', '2025-06-30'), 2),
+            ),
+        );
+    });
+
+    test('ny til og med-dato for forlengelsen fjerner delperiodene etter datoen og tilpasser den siste', () => {
+        expect(
+            reduser(medTreDelperioder, settTilOgMed('2025-05-10')).innvilgelse.innvilgelsesperioder,
+        ).toEqual(
+            delperioder(
+                antallDager(periode('2025-04-01', '2025-04-30'), 6),
+                antallDager(periode('2025-05-01', '2025-05-10'), 4),
+            ),
+        );
+    });
+
+    test('senere til og med-dato for forlengelsen forlenger den siste delperioden', () => {
+        expect(
+            reduser(medTreDelperioder, settTilOgMed('2025-07-31')).innvilgelse.innvilgelsesperioder,
+        ).toEqual(
+            delperioder(
+                antallDager(periode('2025-04-01', '2025-04-30'), 6),
+                antallDager(periode('2025-05-01', '2025-05-31'), 4),
+                antallDager(periode('2025-06-01', '2025-07-31'), 2),
+            ),
+        );
+    });
+
+    test('lagret periodisering vises som delperioder', () => {
+        const lagret = revurderingForlengelse({
+            innvilgelsesperioder: delperioder(
+                antallDager(periode('2025-04-01', '2025-04-30'), 6),
+                antallDager(periode('2025-05-01', '2025-06-30'), 4),
+            ),
+        });
+
+        expect(forlengelseInitialState(lagret)).toMatchObject({
+            tilOgMed: '2025-06-30',
+            internDeltakelseId: 'deltakelse_vedtak',
+            innvilgelse: {
+                innvilgelsesperioder: delperioder(
+                    antallDager(periode('2025-04-01', '2025-04-30'), 6),
+                    antallDager(periode('2025-05-01', '2025-06-30'), 4),
+                ),
+            },
+        });
+    });
 });
 
 describe('valg av tiltaksdeltakelse ved forlengelse', () => {

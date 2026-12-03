@@ -18,7 +18,10 @@ import {
 } from '~/lib/rammebehandling/context/BehandlingSkjemaContext';
 import { BehandlingSkjemaType } from '~/lib/rammebehandling/context/behandlingSkjemaUtils';
 import { SakProps } from '~/lib/sak/SakTyper';
-import { Innvilgelsesperioder } from '~/lib/rammebehandling/typer/Innvilgelsesperiode';
+import {
+    AntallDagerForPeriode,
+    Innvilgelsesperioder,
+} from '~/lib/rammebehandling/typer/Innvilgelsesperiode';
 import {
     antallDagerForTiltakene,
     tilInnvilgelsesperioderSkjema,
@@ -30,8 +33,10 @@ import {
     lagBarnetilleggSkjemaState,
     tilpassBarnTilInnvilgelsesperiodene,
 } from '~/lib/rammebehandling/felles/barnetillegg/utils/barnetilleggSkjemaUtils';
-import { erDatoIPeriode } from '~/utils/periode';
+import { erDatoIPeriode, utvidPeriodisering } from '~/utils/periode';
 import { Periode } from '~/types/Periode';
+import { leggTilDager, nesteDag } from '~/utils/date';
+import dayjs from 'dayjs';
 import { useRevurderingBehandling } from '~/lib/rammebehandling/context/BehandlingContext';
 
 // Innvilgelsen holdes synkron med valgt til og med-dato og tiltaksdeltakelse, slik at felles komponenter for barnetillegg,
@@ -64,6 +69,18 @@ type ForlengelseActions =
               behandling: RevurderingForlengelse;
               sak: SakProps;
           };
+      }
+    | {
+          type: 'settForlengelseDelperiodeTilOgMed';
+          payload: { index: number; tilOgMed: Dato };
+      }
+    | {
+          type: 'leggTilForlengelseDelperiode';
+          payload: Record<string, never>;
+      }
+    | {
+          type: 'fjernForlengelseDelperiode';
+          payload: { index: number };
       }
     | {
           type: 'settHarValgtBarnetillegg';
@@ -111,6 +128,102 @@ export const revurderingForlengelseReducer: Reducer<
                 behandling,
                 sak,
             );
+        }
+
+        case 'settForlengelseDelperiodeTilOgMed': {
+            const { index, tilOgMed } = action.payload;
+            const { innvilgelse } = state;
+
+            if (!innvilgelse.harValgtPeriode) {
+                return state;
+            }
+
+            const delperioder = hentForlengelseAntallDager(innvilgelse);
+            const delperiode = delperioder.at(index);
+            const neste = delperioder.at(index + 1);
+
+            // Den siste delperioden slutter når forlengelsen slutter, og endres med til og med-datoen for forlengelsen.
+            if (
+                !delperiode ||
+                !neste ||
+                tilOgMed < delperiode.periode.fraOgMed ||
+                tilOgMed >= neste.periode.tilOgMed
+            ) {
+                return state;
+            }
+
+            return medDelperioder(
+                state,
+                delperioder
+                    .with(index, { ...delperiode, periode: { ...delperiode.periode, tilOgMed } })
+                    .with(index + 1, {
+                        ...neste,
+                        periode: { ...neste.periode, fraOgMed: nesteDag(tilOgMed) },
+                    }),
+            );
+        }
+
+        case 'leggTilForlengelseDelperiode': {
+            const { innvilgelse } = state;
+
+            if (!innvilgelse.harValgtPeriode) {
+                return state;
+            }
+
+            // Den siste delperioden deles i to, og den nye delperioden får samme antall dager.
+            const delperioder = hentForlengelseAntallDager(innvilgelse);
+            const siste = delperioder.atNonNull(-1);
+            const { fraOgMed, tilOgMed } = siste.periode;
+            const antallDagerIPeriode = dayjs(tilOgMed).diff(fraOgMed, 'day') + 1;
+
+            if (antallDagerIPeriode < 2) {
+                return state;
+            }
+
+            const sisteDagIFørste = leggTilDager(fraOgMed, Math.floor(antallDagerIPeriode / 2) - 1);
+
+            return medDelperioder(state, [
+                ...delperioder.slice(0, -1),
+                { ...siste, periode: { fraOgMed, tilOgMed: sisteDagIFørste } },
+                { ...siste, periode: { fraOgMed: nesteDag(sisteDagIFørste), tilOgMed } },
+            ]);
+        }
+
+        case 'fjernForlengelseDelperiode': {
+            const { index } = action.payload;
+            const { innvilgelse } = state;
+
+            if (!innvilgelse.harValgtPeriode) {
+                return state;
+            }
+
+            const delperioder = hentForlengelseAntallDager(innvilgelse);
+            const fjernet = delperioder.at(index);
+
+            if (!fjernet || delperioder.length < 2) {
+                return state;
+            }
+
+            // Delperioden som fjernes, slås sammen med den foregående, eller med den neste hvis det er den første.
+            const gjenværende = delperioder.toSpliced(index, 1);
+            const utvidet =
+                index === 0
+                    ? gjenværende.with(0, {
+                          ...gjenværende.atNonNull(0),
+                          periode: {
+                              ...gjenværende.atNonNull(0).periode,
+                              fraOgMed: fjernet.periode.fraOgMed,
+                          },
+                      })
+                    : gjenværende.with(index - 1, {
+                          ...gjenværende.atNonNull(index - 1),
+                          periode: {
+                              ...gjenværende.atNonNull(index - 1).periode,
+                              tilOgMed: fjernet.periode.tilOgMed,
+                          },
+                      });
+
+            return medDelperioder(state, utvidet);
         }
 
         case 'settHarValgtBarnetillegg': {
@@ -218,10 +331,10 @@ const hentLagretForlengelse = (
 export const hentForlengelseTilOgMed = (state: RevurderingForlengelseState): Dato | undefined =>
     state.tilOgMed;
 
-// En forlengelse har én innvilgelsesperiode, og dermed ett antall dager per meldeperiode.
-export const hentForlengelseAntallDager = (innvilgelse: InnvilgelseMedPerioderState): number =>
-    innvilgelse.innvilgelsesperioder.antallDagerPerMeldeperiode.atNonNull(0)
-        .antallDagerPerMeldeperiode;
+// En forlengelse gjelder ett tiltak, og delperiodene med antall dager per meldeperiode dekker hele forlengelsen uten hull.
+export const hentForlengelseAntallDager = (
+    innvilgelse: InnvilgelseMedPerioderState,
+): AntallDagerForPeriode[] => innvilgelse.innvilgelsesperioder.antallDagerPerMeldeperiode;
 
 export const hentForlengelseTiltaksdeltakelse = (
     state: RevurderingForlengelseState,
@@ -252,7 +365,7 @@ export const visesUtledetBarnetillegg = (
 
 const medInnvilgelsesperiode = (
     state: RevurderingForlengelseState,
-    valgt: { tilOgMed?: Dato; internDeltakelseId?: string; antallDager?: number },
+    valgt: { tilOgMed?: Dato; internDeltakelseId?: string; antallDager?: AntallDagerForPeriode[] },
     behandling: RevurderingForlengelse,
     sak: SakProps,
 ): RevurderingForlengelseState => {
@@ -273,17 +386,23 @@ const medInnvilgelsesperiode = (
     const periode: Periode = { fraOgMed: state.forlengesFraOgMed, tilOgMed };
     const forrige = state.innvilgelse;
 
-    const innvilgelsesperioder: Innvilgelsesperioder = {
-        tiltak: [{ internDeltakelseId, erReversertOpphør: false, perioder: [{ periode }] }],
-        antallDagerPerMeldeperiode: [
-            {
-                periode,
-                antallDagerPerMeldeperiode:
-                    antallDager ??
-                    hentAntallDagerPerMeldeperiode(internDeltakelseId, behandling, sak),
-            },
-        ],
-    };
+    // Delperiodene saksbehandler har valgt, tilpasses den nye til og med-datoen.
+    const tilpassetAntallDager = antallDager ? utvidPeriodisering(antallDager, periode) : [];
+    const innvilgelsesperioder = tilInnvilgelsesperioder(
+        internDeltakelseId,
+        tilpassetAntallDager.length > 0
+            ? tilpassetAntallDager
+            : [
+                  {
+                      periode,
+                      antallDagerPerMeldeperiode: hentAntallDagerPerMeldeperiode(
+                          internDeltakelseId,
+                          behandling,
+                          sak,
+                      ),
+                  },
+              ],
+    );
 
     // Barnetillegg saksbehandler har valgt, tilpasses den nye perioden.
     // Ellers tas det alltid utgangspunkt i det lagrede, slik at en periode som endres frem og tilbake ikke mister informasjon.
@@ -304,6 +423,41 @@ const medInnvilgelsesperiode = (
         tilOgMed,
         internDeltakelseId,
         innvilgelse: { harValgtPeriode: true, innvilgelsesperioder, ...barnetillegg },
+    };
+};
+
+// Tiltaket innvilges for de samme delperiodene som antall dager, slik backend returnerer det.
+const tilInnvilgelsesperioder = (
+    internDeltakelseId: string,
+    antallDagerPerMeldeperiode: AntallDagerForPeriode[],
+): Innvilgelsesperioder => ({
+    tiltak: [
+        {
+            internDeltakelseId,
+            erReversertOpphør: false,
+            perioder: antallDagerPerMeldeperiode.map(({ periode }) => ({ periode })),
+        },
+    ],
+    antallDagerPerMeldeperiode,
+});
+
+// Delperiodene endres innenfor forlengelsen, så barnetillegget gjelder fortsatt for hele perioden.
+const medDelperioder = (
+    state: RevurderingForlengelseState,
+    delperioder: AntallDagerForPeriode[],
+): RevurderingForlengelseState => {
+    const { innvilgelse, internDeltakelseId } = state;
+
+    if (!innvilgelse.harValgtPeriode || !internDeltakelseId) {
+        return state;
+    }
+
+    return {
+        ...state,
+        innvilgelse: {
+            ...innvilgelse,
+            innvilgelsesperioder: tilInnvilgelsesperioder(internDeltakelseId, delperioder),
+        },
     };
 };
 

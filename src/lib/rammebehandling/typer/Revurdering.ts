@@ -7,6 +7,7 @@ import {
 import { Nullable } from '~/types/UtilTypes';
 import { Omgjøringsgrad, VedtakId } from './Rammevedtak';
 import {
+    AntallDagerForPeriode,
     Innvilgelsesperioder,
     LagredeInnvilgelsesperioder,
 } from '~/lib/rammebehandling/typer/Innvilgelsesperiode';
@@ -172,7 +173,8 @@ export type OppdaterRevurderingForlengelseDTO = OppdaterBehandlingBaseDTO & {
     resultat: RevurderingResultat.FORLENGELSE;
     tilOgMed: Dato;
     internDeltakelseId: string;
-    antallDagerPerMeldeperiode: number;
+    // Delperiodene må dekke hele forlengelsen uten hull.
+    antallDagerPerMeldeperiode: AntallDagerForPeriode[];
     // Null betyr at barnetillegget utledes fra vedtaket som forlenges.
     barnetillegg: Nullable<OppdaterBarnetilleggDTO>;
     skalSendeVedtaksbrev: boolean;
