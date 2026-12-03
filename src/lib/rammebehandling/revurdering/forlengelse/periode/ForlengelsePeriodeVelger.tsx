@@ -50,6 +50,7 @@ export const ForlengelsePeriodeVelger = () => {
                         defaultSelected={tilOgMed}
                         selected={tilOgMed}
                         readOnly={skjema.erReadonly}
+                        disabled={tiltaksdeltakelserSomKanForlenges.length === 0}
                         onDateChange={(valgtDato) => {
                             if (!valgtDato) {
                                 return;
