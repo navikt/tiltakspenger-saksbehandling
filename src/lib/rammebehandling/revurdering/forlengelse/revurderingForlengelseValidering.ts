@@ -3,7 +3,11 @@ import { RevurderingForlengelse } from '~/lib/rammebehandling/typer/Revurdering'
 import { RevurderingForlengelseContext } from '~/lib/rammebehandling/context/revurdering/revurderingForlengelseSkjemaContext';
 import { SakProps } from '~/lib/sak/SakTyper';
 import { validerInnvilgelse } from '~/lib/rammebehandling/felles/validering/validerInnvilgelse';
-import { hentInnvilgedePerioder } from '~/lib/rammebehandling/typer/Innvilgelsesperiode';
+import {
+    hentInnvilgedePerioder,
+    Innvilgelsesperioder,
+} from '~/lib/rammebehandling/typer/Innvilgelsesperiode';
+import { erVidereførtFraVedtaket } from '~/lib/rammebehandling/felles/innvilgelsesperiode/innvilgelseForTiltakUtils';
 import { formaterDatotekst } from '~/utils/date';
 
 export const revurderingForlengelseValidering = (
@@ -50,6 +54,12 @@ export const revurderingForlengelseValidering = (
         errors.push('Forlengelsen kan ikke ha hull. Minst ett tiltak må dekke hver dag.');
     }
 
+    if (forlengerTiltakSomIkkeKanForlenges(behandling, innvilgelse.innvilgelsesperioder)) {
+        errors.push(
+            'Forlengelsen gjelder et tiltak som ikke varer lenger enn det er innvilget i vedtaket. Velg bort tiltaket, eller oppdater saksopplysningene.',
+        );
+    }
+
     // Barnetillegget saksbehandler ikke har valgt selv, utleder backend på nytt når behandlingen lagres.
     const validering = validerInnvilgelse(sak, behandling, skjema, {
         validerBarnetillegg: skjema.harEndretBarnetillegg,
@@ -57,3 +67,19 @@ export const revurderingForlengelseValidering = (
 
     return { ...validering, errors: [...errors, ...validering.errors] };
 };
+
+// Saksopplysningene kan ha endret seg etter at forlengelsen ble lagret.
+// Periodene som videreføres fra vedtaket, er ikke en forlengelse av tiltaket.
+export const forlengerTiltakSomIkkeKanForlenges = (
+    behandling: RevurderingForlengelse,
+    innvilgelsesperioder: Innvilgelsesperioder,
+): boolean =>
+    innvilgelsesperioder.tiltak.some(
+        (tiltak) =>
+            tiltak.perioder.some(
+                ({ periode }) => !erVidereførtFraVedtaket(behandling, tiltak, periode),
+            ) &&
+            !behandling.tiltaksdeltakelserIVedtaket.some(
+                (it) => it.internDeltakelseId === tiltak.internDeltakelseId && it.kanForlenges,
+            ),
+    );

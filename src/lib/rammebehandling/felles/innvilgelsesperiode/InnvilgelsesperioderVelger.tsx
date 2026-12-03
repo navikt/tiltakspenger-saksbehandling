@@ -256,9 +256,11 @@ const TiltakValg = ({
         erFullstendigPeriode(vedtaksperiode) &&
         perioder.some(({ periode }) => !inneholderHelePerioden(vedtaksperiode, periode));
 
-    const ugyldigeTiltaksdeltakelser = perioder
-        .map(({ periode }) => finnUgyldigTiltaksdeltakelse(behandling, tiltak, periode))
-        .filter((it) => it !== null);
+    const ugyldigeTiltaksdeltakelser = valgt
+        ? perioder
+              .map(({ periode }) => finnUgyldigTiltaksdeltakelse(behandling, valgt, periode))
+              .filter((it) => it !== null)
+        : [];
 
     const harFeil =
         !!valgt &&

@@ -1,28 +1,58 @@
 import { rammebehandlingMedInnvilgelseEllerNull } from '~/lib/rammebehandling/rammebehandlingUtils';
 import { Rammebehandling } from '~/lib/rammebehandling/typer/Rammebehandling';
-import { UgyldigTiltaksdeltakelse } from '~/lib/rammebehandling/typer/Innvilgelsesperiode';
 import {
-    erSammeTiltak,
-    TiltakNøkkel,
-} from '~/lib/rammebehandling/felles/innvilgelsesperiode/innvilgelseForTiltakUtils';
+    InnvilgelseForTiltak,
+    UgyldigTiltaksdeltakelse,
+} from '~/lib/rammebehandling/typer/Innvilgelsesperiode';
+import { erSammeTiltak } from '~/lib/rammebehandling/felles/innvilgelsesperiode/innvilgelseForTiltakUtils';
 import { Periode } from '~/types/Periode';
-import { perioderErLike } from '~/utils/periode';
+import { perioderErLike, perioderOverlapper, slåSammenPerioder } from '~/utils/periode';
 import { Nullable } from '~/types/UtilTypes';
 import { formaterPeriode } from '~/utils/date';
 
 // Tiltaksdeltakelsen valideres av backend for de lagrede innvilgelsesperiodene.
 // Perioder som er endret i skjemaet, valideres først når de lagres.
+// Er de lagrede periodene for tiltaket bare delt opp i skjemaet, som ved forlengelse, gjelder feilen fortsatt for delene.
 // Endres bare valget av reversert opphør, er perioden også endret, siden reversert opphør ikke valideres mot tiltaksdeltakelsen.
 export const finnUgyldigTiltaksdeltakelse = (
     behandling: Rammebehandling,
-    tiltak: TiltakNøkkel,
+    tiltak: InnvilgelseForTiltak,
     periode: Periode,
 ): Nullable<UgyldigTiltaksdeltakelse> => {
-    const lagret = rammebehandlingMedInnvilgelseEllerNull(behandling)
-        ?.innvilgelsesperioder?.tiltak.find((it) => erSammeTiltak(it, tiltak))
-        ?.perioder.find((it) => perioderErLike(it.periode, periode));
+    const lagret =
+        rammebehandlingMedInnvilgelseEllerNull(behandling)?.innvilgelsesperioder?.tiltak.find(
+            (it) => erSammeTiltak(it, tiltak),
+        )?.perioder ?? [];
 
-    return lagret?.ugyldigTiltaksdeltakelse ?? null;
+    const likPeriode = lagret.find((it) => perioderErLike(it.periode, periode));
+
+    if (likPeriode) {
+        return likPeriode.ugyldigTiltaksdeltakelse ?? null;
+    }
+
+    const erBareDeltOpp = erSammePerioderSammenslått(
+        lagret.map((it) => it.periode),
+        tiltak.perioder.map((it) => it.periode),
+    );
+
+    if (!erBareDeltOpp) {
+        return null;
+    }
+
+    return (
+        lagret.find((it) => it.ugyldigTiltaksdeltakelse && perioderOverlapper(it.periode, periode))
+            ?.ugyldigTiltaksdeltakelse ?? null
+    );
+};
+
+const erSammePerioderSammenslått = (a: Periode[], b: Periode[]): boolean => {
+    const sammenslåttA = slåSammenPerioder(a);
+    const sammenslåttB = slåSammenPerioder(b);
+
+    return (
+        sammenslåttA.length === sammenslåttB.length &&
+        sammenslåttA.every((it, index) => perioderErLike(it, sammenslåttB.atNonNull(index)))
+    );
 };
 
 export const ugyldigTiltaksdeltakelseTekst = (ugyldig: UgyldigTiltaksdeltakelse): string => {

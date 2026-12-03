@@ -1,4 +1,4 @@
-import { BodyLong } from '@navikt/ds-react';
+import { BodyLong, VStack } from '@navikt/ds-react';
 import { VedtakSeksjon } from '~/lib/rammebehandling/felles/layout/seksjon/VedtakSeksjon';
 import { Infokort } from '~/lib/_felles/infokort/Infokort';
 import { InternLenke } from '~/lib/_felles/intern-lenke/InternLenke';
@@ -46,19 +46,22 @@ export const ForlengelsePeriodeVelger = () => {
         </BodyLong>
     );
 
-    if (antallSomKanForlenges === 0) {
+    const ingenKanForlenges = antallSomKanForlenges === 0 && (
+        <Infokort variant={'advarsel'} size={'small'}>
+            {'Ingen av tiltakene i vedtaket varer lenger enn de er innvilget i vedtaket.'}
+            {
+                ' Oppdater saksopplysningene dersom tiltaksdeltakelsen er forlenget, eller avbryt forlengelsen.'
+            }
+        </Infokort>
+    );
+
+    // Har saksopplysningene endret seg etter at forlengelsen ble lagret, vises de lagrede periodene fortsatt, så de kan velges bort.
+    if (ingenKanForlenges && !innvilgelse.harValgtPeriode) {
         return (
             <VedtakSeksjon>
                 <VedtakSeksjon.FullBredde gap={'space-16'}>
                     {intro}
-                    <Infokort variant={'advarsel'} size={'small'}>
-                        {
-                            'Ingen av tiltakene i vedtaket varer lenger enn de er innvilget i vedtaket.'
-                        }
-                        {
-                            ' Oppdater saksopplysningene dersom tiltaksdeltakelsen er forlenget, eller avbryt forlengelsen.'
-                        }
-                    </Infokort>
+                    {ingenKanForlenges}
                 </VedtakSeksjon.FullBredde>
             </VedtakSeksjon>
         );
@@ -66,7 +69,16 @@ export const ForlengelsePeriodeVelger = () => {
 
     return (
         <InnvilgelsesperioderVelger
-            intro={intro}
+            intro={
+                ingenKanForlenges ? (
+                    <VStack gap={'space-16'}>
+                        {intro}
+                        {ingenKanForlenges}
+                    </VStack>
+                ) : (
+                    intro
+                )
+            }
             tittel={
                 antallSomKanForlenges > 1 && !skjema.erReadonly
                     ? 'Velg tiltak vedtaket skal forlenges for'
