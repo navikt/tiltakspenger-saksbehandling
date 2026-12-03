@@ -5,7 +5,7 @@ import { RammebehandlingVedtaksbrev } from '~/lib/rammebehandling/felles/vedtaks
 import { RevurderingResultat } from '~/lib/rammebehandling/typer/Revurdering';
 import {
     hentForlengelseAntallDager,
-    hentForlengelseTilOgMed,
+    hentForlengedeTiltaksdeltakelser,
     RevurderingForlengelseContext,
     useForlengelseBehandling,
     useRevurderingForlengelseSkjema,
@@ -13,7 +13,6 @@ import {
 import { revurderingForlengelseValidering } from '~/lib/rammebehandling/revurdering/forlengelse/revurderingForlengelseValidering';
 import { useSak } from '~/lib/sak/SakContext';
 import { RevurderingBrevHjelpetekst } from '~/lib/rammebehandling/revurdering/felles/RevurderingBrevHjelpetekst';
-import { nonNullish } from '~/utils/object';
 
 export const RevurderingForlengelseBrev = () => {
     const behandling = useForlengelseBehandling();
@@ -37,15 +36,13 @@ const tilForhåndsvisningDTO = (
     const { innvilgelse, textAreas, harEndretBarnetillegg } = skjema;
 
     if (!innvilgelse.harValgtPeriode) {
-        throw Error('Kan ikke forhåndsvise brev før til og med-dato og tiltak er valgt');
+        throw Error('Kan ikke forhåndsvise brev før tiltak og til og med-dato er valgt');
     }
 
     return {
         resultat: RevurderingResultat.FORLENGELSE,
         fritekst: textAreas.brevtekst.getValue(),
-        tilOgMed: nonNullish(hentForlengelseTilOgMed(skjema)),
-        internDeltakelseId:
-            innvilgelse.innvilgelsesperioder.tiltak.atNonNull(-1).internDeltakelseId,
+        tiltaksdeltakelser: hentForlengedeTiltaksdeltakelser(skjema),
         antallDagerPerMeldeperiode: hentForlengelseAntallDager(innvilgelse),
         barnetillegg: harEndretBarnetillegg
             ? tilOppdaterBarnetilleggDTO(innvilgelse, textAreas.barnetilleggBegrunnelse.getValue())

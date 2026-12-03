@@ -1,11 +1,11 @@
 import {
     BodyLong,
+    BodyShort,
     Button,
+    Checkbox,
     Heading,
     HGrid,
     HStack,
-    Radio,
-    RadioGroup,
     VStack,
 } from '@navikt/ds-react';
 import { PlusIcon, TrashIcon } from '@navikt/aksel-icons';
@@ -22,14 +22,14 @@ import {
     hentTiltaksdeltakelser,
 } from '~/lib/rammebehandling/rammebehandlingUtils';
 import {
+    AntallDagerForDelperioder,
     AntallDagerVelger,
     TiltaksdeltakelseOpplysninger,
 } from '~/lib/rammebehandling/felles/innvilgelsesperiode/InnvilgelsesperioderVelger';
 import { InnvilgbarTiltaksperiode } from '~/lib/rammebehandling/typer/Tiltaksdeltakelse';
 import {
+    ForlengetTiltaksdeltakelseSkjema,
     hentForlengelseAntallDager,
-    hentForlengelseTilOgMed,
-    hentForlengelseTiltaksdeltakelse,
     useForlengelseBehandling,
     useRevurderingForlengelseSkjema,
     useRevurderingForlengelseSkjemaDispatch,
@@ -43,7 +43,6 @@ export const ForlengelsePeriodeVelger = () => {
     const { sak } = useSak();
     const behandling = useForlengelseBehandling();
     const skjema = useRevurderingForlengelseSkjema();
-    const dispatch = useRevurderingForlengelseSkjemaDispatch();
 
     const vedtak = hentRammevedtak(sak, behandling.forlengerRammevedtakId);
     const innvilgbarePerioder = hentInnvilgbarePerioder(behandling);
@@ -51,14 +50,8 @@ export const ForlengelsePeriodeVelger = () => {
         .map((id) => innvilgbarePerioder.find((t) => t.internDeltakelseId === id))
         .filter((t) => t !== undefined);
     const erFlereTiltak = tiltaksdeltakelserSomKanForlenges.length > 1;
-
-    const tiltak = tiltaksdeltakelserSomKanForlenges.map((tiltaksdeltakelse) => (
-        <ForlengelseTiltak
-            tiltaksdeltakelse={tiltaksdeltakelse}
-            visRadio={erFlereTiltak}
-            key={tiltaksdeltakelse.internDeltakelseId}
-        />
-    ));
+    // Ved flere valgte tiltak deles forlengelsen opp der et tiltak slutter, og antall dager velges for hver delperiode under tiltakene.
+    const erFlereValgt = skjema.tiltaksdeltakelser.length > 1;
 
     return (
         <VedtakSeksjon>
@@ -77,30 +70,47 @@ export const ForlengelsePeriodeVelger = () => {
                         </InternLenke>
                     </BodyLong>
 
-                    {tiltaksdeltakelserSomKanForlenges.length === 0 ? (
+                    {tiltaksdeltakelserSomKanForlenges.length === 0 && (
                         <Infokort variant={'advarsel'} size={'small'}>
                             {'Ingen av tiltakene i vedtaket varer lenger enn vedtaket.'}
                             {
                                 ' Oppdater saksopplysningene dersom tiltaksdeltakelsen er forlenget, eller avbryt forlengelsen.'
                             }
                         </Infokort>
-                    ) : erFlereTiltak ? (
-                        <RadioGroup
-                            legend={'Hvilket tiltak skal vedtaket forlenges for?'}
-                            size={'small'}
-                            value={hentForlengelseTiltaksdeltakelse(skjema) ?? null}
-                            readOnly={skjema.erReadonly}
-                            onChange={(internDeltakelseId: string) => {
-                                dispatch({
-                                    type: 'settForlengelseTiltaksdeltakelse',
-                                    payload: { internDeltakelseId, behandling, sak },
-                                });
-                            }}
-                        >
-                            <VStack gap={'space-16'}>{tiltak}</VStack>
-                        </RadioGroup>
-                    ) : (
-                        tiltak
+                    )}
+
+                    {erFlereTiltak && !skjema.erReadonly && (
+                        <BodyShort size={'small'} weight={'semibold'}>
+                            {'Hvilke tiltak skal vedtaket forlenges for?'}
+                        </BodyShort>
+                    )}
+
+                    {tiltaksdeltakelserSomKanForlenges.map((tiltaksdeltakelse) => (
+                        <ForlengelseTiltak
+                            tiltaksdeltakelse={tiltaksdeltakelse}
+                            valgt={skjema.tiltaksdeltakelser.find(
+                                (it) =>
+                                    it.internDeltakelseId === tiltaksdeltakelse.internDeltakelseId,
+                            )}
+                            visCheckbox={erFlereTiltak}
+                            visDelperioder={!erFlereValgt}
+                            key={tiltaksdeltakelse.internDeltakelseId}
+                        />
+                    ))}
+
+                    {erFlereValgt && skjema.innvilgelse.harValgtPeriode && (
+                        <AntallDagerForDelperioder
+                            innvilgelsesperioder={skjema.innvilgelse.innvilgelsesperioder}
+                            tiltakSomKanVelges={tiltaksdeltakelserSomKanForlenges.map(
+                                ({ internDeltakelseId, typeNavn, periode }) => ({
+                                    internDeltakelseId,
+                                    erReversertOpphør: false,
+                                    typeNavn,
+                                    innvilgbarePerioder: [periode],
+                                    erGyldig: true,
+                                }),
+                            )}
+                        />
                     )}
                 </VStack>
             </VedtakSeksjon.FullBredde>
@@ -110,16 +120,26 @@ export const ForlengelsePeriodeVelger = () => {
 
 type ForlengelseTiltakProps = {
     tiltaksdeltakelse: InnvilgbarTiltaksperiode;
-    // Ved flere tiltak velges tiltaket som skal forlenges med en radioknapp i boksen.
-    visRadio: boolean;
+    valgt: ForlengetTiltaksdeltakelseSkjema | undefined;
+    // Ved flere tiltak velges tiltakene som skal forlenges med en checkbox i boksen.
+    visCheckbox: boolean;
+    // Ved ett valgt tiltak velges antall dager for delperioder av forlengelsen i boksen.
+    visDelperioder: boolean;
 };
 
-const ForlengelseTiltak = ({ tiltaksdeltakelse, visRadio }: ForlengelseTiltakProps) => {
+const ForlengelseTiltak = ({
+    tiltaksdeltakelse,
+    valgt,
+    visCheckbox,
+    visDelperioder,
+}: ForlengelseTiltakProps) => {
+    const { sak } = useSak();
     const behandling = useForlengelseBehandling();
     const skjema = useRevurderingForlengelseSkjema();
+    const dispatch = useRevurderingForlengelseSkjemaDispatch();
 
     const { internDeltakelseId, typeNavn } = tiltaksdeltakelse;
-    const erValgt = hentForlengelseTiltaksdeltakelse(skjema) === internDeltakelseId;
+    const sisteMuligeDato = tiltaksdeltakelse.periode.tilOgMed;
     const deltakelse = hentTiltaksdeltakelser(behandling).find(
         (it) => it.internDeltakelseId === internDeltakelseId,
     );
@@ -133,34 +153,91 @@ const ForlengelseTiltak = ({ tiltaksdeltakelse, visRadio }: ForlengelseTiltakPro
             aria-label={typeNavn}
         >
             <VStack gap={'space-8'}>
-                {visRadio ? (
-                    <Radio value={internDeltakelseId}>{typeNavn}</Radio>
-                ) : (
+                <HStack gap={'space-8'} align={'center'} wrap={false}>
+                    {visCheckbox && (
+                        <Checkbox
+                            size={'small'}
+                            hideLabel={true}
+                            checked={!!valgt}
+                            readOnly={skjema.erReadonly}
+                            onChange={(event) =>
+                                dispatch({
+                                    type: 'velgForlengelseTiltaksdeltakelse',
+                                    payload: {
+                                        internDeltakelseId,
+                                        valgt: event.target.checked,
+                                        behandling,
+                                        sak,
+                                    },
+                                })
+                            }
+                        >
+                            {typeNavn}
+                        </Checkbox>
+                    )}
                     <Heading size={'xsmall'} level={'3'}>
                         {typeNavn}
                     </Heading>
-                )}
+                </HStack>
                 {deltakelse && (
-                    <VStack gap={'space-8'} className={classNames(visRadio && style.detaljer)}>
+                    <VStack gap={'space-8'} className={classNames(visCheckbox && style.detaljer)}>
                         <TiltaksdeltakelseOpplysninger deltakelse={deltakelse} />
                     </VStack>
                 )}
             </VStack>
 
-            {erValgt && (
-                <ForlengelseDelperioder sisteMuligeDato={tiltaksdeltakelse.periode.tilOgMed} />
-            )}
+            {valgt &&
+                (visDelperioder ? (
+                    <ForlengelseDelperioder
+                        internDeltakelseId={internDeltakelseId}
+                        tilOgMed={valgt.tilOgMed}
+                        sisteMuligeDato={sisteMuligeDato}
+                    />
+                ) : (
+                    <Datovelger
+                        label={'Til og med'}
+                        size={'small'}
+                        minDate={skjema.forlengesFraOgMed}
+                        maxDate={sisteMuligeDato}
+                        defaultMonth={new Date(valgt.tilOgMed ?? skjema.forlengesFraOgMed)}
+                        defaultSelected={valgt.tilOgMed}
+                        selected={valgt.tilOgMed}
+                        readOnly={skjema.erReadonly}
+                        onDateChange={(valgtDato) => {
+                            if (valgtDato) {
+                                dispatch({
+                                    type: 'settForlengelseTilOgMed',
+                                    payload: {
+                                        internDeltakelseId,
+                                        tilOgMed: dateTilISOTekst(valgtDato),
+                                        behandling,
+                                        sak,
+                                    },
+                                });
+                            }
+                        }}
+                    />
+                ))}
         </HGrid>
     );
 };
 
-const ForlengelseDelperioder = ({ sisteMuligeDato }: { sisteMuligeDato: Dato }) => {
+type ForlengelseDelperioderProps = {
+    internDeltakelseId: string;
+    tilOgMed: Dato | undefined;
+    sisteMuligeDato: Dato;
+};
+
+const ForlengelseDelperioder = ({
+    internDeltakelseId,
+    tilOgMed,
+    sisteMuligeDato,
+}: ForlengelseDelperioderProps) => {
     const { sak } = useSak();
     const behandling = useForlengelseBehandling();
     const skjema = useRevurderingForlengelseSkjema();
     const dispatch = useRevurderingForlengelseSkjemaDispatch();
 
-    const tilOgMed = hentForlengelseTilOgMed(skjema);
     const delperioder = skjema.innvilgelse.harValgtPeriode
         ? hentForlengelseAntallDager(skjema.innvilgelse)
         : [];
@@ -176,7 +253,12 @@ const ForlengelseDelperioder = ({ sisteMuligeDato }: { sisteMuligeDato: Dato }) 
 
         dispatch({
             type: 'settForlengelseTilOgMed',
-            payload: { tilOgMed: dateTilISOTekst(valgtDato), behandling, sak },
+            payload: {
+                internDeltakelseId,
+                tilOgMed: dateTilISOTekst(valgtDato),
+                behandling,
+                sak,
+            },
         });
     };
 

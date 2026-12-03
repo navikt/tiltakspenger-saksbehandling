@@ -5,6 +5,7 @@ import {
     SøknadsbehandlingResultat,
 } from '~/lib/rammebehandling/typer/Søknadsbehandling';
 import {
+    ForlengetTiltaksdeltakelseDTO,
     HjemmelForOpphør,
     HjemmelForStans,
     RevurderingResultat,
@@ -58,8 +59,7 @@ export type RevurderingInnvilgelseBrevForhåndsvisningDTO = {
 export type RevurderingForlengelseBrevForhåndsvisningDTO = {
     resultat: RevurderingResultat.FORLENGELSE;
     fritekst: Nullable<string>;
-    tilOgMed: Dato;
-    internDeltakelseId: string;
+    tiltaksdeltakelser: ForlengetTiltaksdeltakelseDTO[];
     // Delperiodene må dekke hele forlengelsen uten hull.
     antallDagerPerMeldeperiode: AntallDagerForPeriode[];
     // Null betyr at barnetillegget utledes fra vedtaket som forlenges.

@@ -169,10 +169,16 @@ export type OppdaterRevurderingInnvilgelseDTO = OppdaterBehandlingBaseDTO & {
     skalSendeVedtaksbrev: boolean;
 };
 
+// Tiltaket forlenges fra dagen etter vedtaket som forlenges slutter, til og med tilOgMed.
+// Forlengelsen varer til den seneste datoen.
+export type ForlengetTiltaksdeltakelseDTO = {
+    internDeltakelseId: string;
+    tilOgMed: Dato;
+};
+
 export type OppdaterRevurderingForlengelseDTO = OppdaterBehandlingBaseDTO & {
     resultat: RevurderingResultat.FORLENGELSE;
-    tilOgMed: Dato;
-    internDeltakelseId: string;
+    tiltaksdeltakelser: ForlengetTiltaksdeltakelseDTO[];
     // Delperiodene må dekke hele forlengelsen uten hull.
     antallDagerPerMeldeperiode: AntallDagerForPeriode[];
     // Null betyr at barnetillegget utledes fra vedtaket som forlenges.

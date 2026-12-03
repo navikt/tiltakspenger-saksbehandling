@@ -1,6 +1,7 @@
 import { Dato } from '~/types/DatoTid';
 import { Reducer } from 'react';
 import {
+    ForlengetTiltaksdeltakelseDTO,
     RevurderingForlengelse,
     RevurderingResultat,
 } from '~/lib/rammebehandling/typer/Revurdering';
@@ -24,7 +25,9 @@ import {
 } from '~/lib/rammebehandling/typer/Innvilgelsesperiode';
 import {
     antallDagerForTiltakene,
+    TiltakNøkkel,
     tilInnvilgelsesperioderSkjema,
+    tilpassAntallDager,
 } from '~/lib/rammebehandling/felles/innvilgelsesperiode/innvilgelseForTiltakUtils';
 import { Nullable } from '~/types/UtilTypes';
 import { hentRammevedtak } from '~/lib/sak/sakUtils';
@@ -34,38 +37,44 @@ import {
     tilpassBarnTilInnvilgelsesperiodene,
 } from '~/lib/rammebehandling/felles/barnetillegg/utils/barnetilleggSkjemaUtils';
 import { erDatoIPeriode, utvidPeriodisering } from '~/utils/periode';
-import { Periode } from '~/types/Periode';
 import { leggTilDager, nesteDag } from '~/utils/date';
 import dayjs from 'dayjs';
 import { useRevurderingBehandling } from '~/lib/rammebehandling/context/BehandlingContext';
 
-// Innvilgelsen holdes synkron med valgt til og med-dato og tiltaksdeltakelse, slik at felles komponenter for barnetillegg,
-// validering og forhåndsvisning kan gjenbrukes. Backend utleder selv innvilgelsesperioden fra disse.
-// Inntil begge er valgt, er ingen tiltak valgt i innvilgelsen.
+// Innvilgelsen holdes synkron med valgte tiltaksdeltakelser og til og med-datoene deres, slik at felles komponenter for barnetillegg,
+// validering og forhåndsvisning kan gjenbrukes. Backend utleder selv innvilgelsesperiodene fra disse.
+// Inntil minst ett valgt tiltak har en til og med-dato, er ingen tiltak valgt i innvilgelsen.
 export type RevurderingForlengelseState = {
     resultat: RevurderingResultat.FORLENGELSE;
     forlengesFraOgMed: Dato;
-    tilOgMed?: Dato;
-    internDeltakelseId?: string;
+    // Hvert valgt tiltak forlenges fra forlengesFraOgMed til sin egen til og med-dato, i samme rekkefølge som tiltaksdeltakelserSomKanForlenges.
+    tiltaksdeltakelser: ForlengetTiltaksdeltakelseSkjema[];
     // Om saksbehandler har valgt barnetillegget selv.
     // Ellers utleder og lagrer backend barnetillegget fra vedtaket som forlenges hver gang behandlingen lagres.
     harEndretBarnetillegg: boolean;
     innvilgelse: InnvilgelseState;
 };
 
+export type ForlengetTiltaksdeltakelseSkjema = {
+    internDeltakelseId: string;
+    tilOgMed?: Dato;
+};
+
 type ForlengelseActions =
     | {
-          type: 'settForlengelseTilOgMed';
+          type: 'velgForlengelseTiltaksdeltakelse';
           payload: {
-              tilOgMed: Dato;
+              internDeltakelseId: string;
+              valgt: boolean;
               behandling: RevurderingForlengelse;
               sak: SakProps;
           };
       }
     | {
-          type: 'settForlengelseTiltaksdeltakelse';
+          type: 'settForlengelseTilOgMed';
           payload: {
               internDeltakelseId: string;
+              tilOgMed: Dato;
               behandling: RevurderingForlengelse;
               sak: SakProps;
           };
@@ -100,31 +109,36 @@ export const revurderingForlengelseReducer: Reducer<
     RevurderingForlengelseActions
 > = (state, action) => {
     switch (action.type) {
-        case 'settForlengelseTilOgMed': {
-            const { tilOgMed, behandling, sak } = action.payload;
-            const { innvilgelse, internDeltakelseId } = state;
+        case 'velgForlengelseTiltaksdeltakelse': {
+            const { internDeltakelseId, valgt, behandling, sak } = action.payload;
+            const andre = state.tiltaksdeltakelser.filter(
+                (it) => it.internDeltakelseId !== internDeltakelseId,
+            );
 
-            // Antall dager saksbehandler har valgt for tiltaket, beholdes når bare datoen endres.
-            return medInnvilgelsesperiode(
+            return medTiltaksdeltakelser(
                 state,
-                {
-                    tilOgMed,
-                    internDeltakelseId,
-                    antallDager: innvilgelse.harValgtPeriode
-                        ? hentForlengelseAntallDager(innvilgelse)
-                        : undefined,
-                },
+                valgt
+                    ? sorterTiltaksdeltakelser([...andre, { internDeltakelseId }], behandling)
+                    : andre,
                 behandling,
                 sak,
             );
         }
 
-        case 'settForlengelseTiltaksdeltakelse': {
-            const { internDeltakelseId, behandling, sak } = action.payload;
+        case 'settForlengelseTilOgMed': {
+            const { internDeltakelseId, tilOgMed, behandling, sak } = action.payload;
 
-            return medInnvilgelsesperiode(
+            if (
+                !state.tiltaksdeltakelser.some((it) => it.internDeltakelseId === internDeltakelseId)
+            ) {
+                return state;
+            }
+
+            return medTiltaksdeltakelser(
                 state,
-                { tilOgMed: state.tilOgMed, internDeltakelseId },
+                state.tiltaksdeltakelser.map((it) =>
+                    it.internDeltakelseId === internDeltakelseId ? { ...it, tilOgMed } : it,
+                ),
                 behandling,
                 sak,
             );
@@ -228,9 +242,9 @@ export const revurderingForlengelseReducer: Reducer<
 
         case 'settHarValgtBarnetillegg': {
             const { harEndretBarnetillegg, behandling } = action.payload;
-            const { innvilgelse, tilOgMed } = state;
+            const { innvilgelse } = state;
 
-            if (harEndretBarnetillegg || !innvilgelse.harValgtPeriode || !tilOgMed) {
+            if (harEndretBarnetillegg || !innvilgelse.harValgtPeriode) {
                 return { ...state, harEndretBarnetillegg };
             }
 
@@ -287,27 +301,25 @@ export const forlengelseInitialState = (
             forlengesFraOgMed,
             harEndretBarnetillegg,
             // Saksbehandler må velge selv når vedtaket kan forlenges for flere tiltak.
-            internDeltakelseId:
+            tiltaksdeltakelser:
                 tiltaksdeltakelserSomKanForlenges.length === 1
-                    ? tiltaksdeltakelserSomKanForlenges[0]
-                    : undefined,
-            innvilgelse: {
-                harValgtPeriode: false,
-                innvilgelsesperioder: { tiltak: [], antallDagerPerMeldeperiode: [] },
-            },
+                    ? [{ internDeltakelseId: tiltaksdeltakelserSomKanForlenges[0] }]
+                    : [],
+            innvilgelse: ingenValgtPeriode,
         };
     }
 
     // Det lagrede barnetillegget er enten valgt av saksbehandler eller utledet av backend.
     const skjemaperioder = tilInnvilgelsesperioderSkjema(innvilgelsesperioder);
-    const lagret = hentLagretForlengelse(innvilgelsesperioder);
 
     return {
         resultat: RevurderingResultat.FORLENGELSE,
         forlengesFraOgMed,
         harEndretBarnetillegg,
-        tilOgMed: lagret?.tilOgMed,
-        internDeltakelseId: lagret?.internDeltakelseId,
+        tiltaksdeltakelser: sorterTiltaksdeltakelser(
+            hentLagredeTiltaksdeltakelser(innvilgelsesperioder),
+            behandling,
+        ),
         innvilgelse: {
             harValgtPeriode: true,
             innvilgelsesperioder: skjemaperioder,
@@ -316,40 +328,64 @@ export const forlengelseInitialState = (
     };
 };
 
-// En forlengelse innvilges for ett tiltak, fra dagen etter vedtaket som forlenges slutter
-const hentLagretForlengelse = (
-    innvilgelsesperioder: Nullable<Innvilgelsesperioder>,
-): { tilOgMed: Dato; internDeltakelseId: string } | undefined => {
-    const tiltak = innvilgelsesperioder?.tiltak.at(0);
-    const sistePeriode = tiltak?.perioder.at(-1);
-
-    return tiltak && sistePeriode
-        ? { tilOgMed: sistePeriode.periode.tilOgMed, internDeltakelseId: tiltak.internDeltakelseId }
-        : undefined;
+const ingenValgtPeriode: InnvilgelseState = {
+    harValgtPeriode: false,
+    innvilgelsesperioder: { tiltak: [], antallDagerPerMeldeperiode: [] },
 };
 
-export const hentForlengelseTilOgMed = (state: RevurderingForlengelseState): Dato | undefined =>
-    state.tilOgMed;
+// Hvert tiltak i en forlengelse innvilges fra dagen etter vedtaket som forlenges slutter, til og med slutten av den siste perioden for tiltaket.
+const hentLagredeTiltaksdeltakelser = (
+    innvilgelsesperioder: Nullable<Innvilgelsesperioder>,
+): ForlengetTiltaksdeltakelseDTO[] =>
+    (innvilgelsesperioder?.tiltak ?? []).flatMap(({ internDeltakelseId, perioder }) => {
+        const tilOgMed = perioder.at(-1)?.periode.tilOgMed;
+        return tilOgMed ? [{ internDeltakelseId, tilOgMed }] : [];
+    });
 
-// En forlengelse gjelder ett tiltak, og delperiodene med antall dager per meldeperiode dekker hele forlengelsen uten hull.
+// Tiltakene holdes i samme rekkefølge som backend gir tiltaksdeltakelsene som kan forlenges, der den første bestemmer tiltakstypen i overlappende perioder.
+const sorterTiltaksdeltakelser = <T extends ForlengetTiltaksdeltakelseSkjema>(
+    tiltaksdeltakelser: T[],
+    behandling: RevurderingForlengelse,
+): T[] => {
+    const rekkefølge = behandling.tiltaksdeltakelserSomKanForlenges;
+    const indeks = ({ internDeltakelseId }: T) => {
+        const i = rekkefølge.indexOf(internDeltakelseId);
+        return i === -1 ? rekkefølge.length : i;
+    };
+
+    return tiltaksdeltakelser.toSorted((a, b) => indeks(a) - indeks(b));
+};
+
+const harTilOgMed = (
+    tiltaksdeltakelse: ForlengetTiltaksdeltakelseSkjema,
+): tiltaksdeltakelse is ForlengetTiltaksdeltakelseDTO => tiltaksdeltakelse.tilOgMed !== undefined;
+
+// Tiltakene som forlenges, med til og med-datoen som er valgt for dem.
+// Valgte tiltak uten til og med-dato er ikke med.
+export const hentForlengedeTiltaksdeltakelser = (
+    state: RevurderingForlengelseState,
+): ForlengetTiltaksdeltakelseDTO[] => state.tiltaksdeltakelser.filter(harTilOgMed);
+
+// Delperiodene med antall dager per meldeperiode dekker hele forlengelsen uten hull.
+// Ved flere tiltak deles de opp der et tiltak slutter.
 export const hentForlengelseAntallDager = (
     innvilgelse: InnvilgelseMedPerioderState,
 ): AntallDagerForPeriode[] => innvilgelse.innvilgelsesperioder.antallDagerPerMeldeperiode;
 
-export const hentForlengelseTiltaksdeltakelse = (
-    state: RevurderingForlengelseState,
-): string | undefined => state.internDeltakelseId;
-
-// Det lagrede barnetillegget gjelder bare så lenge verken til og med-datoen eller tiltaksdeltakelsen er endret siden behandlingen ble lagret.
+// Det lagrede barnetillegget gjelder bare så lenge verken tiltakene eller til og med-datoene er endret siden behandlingen ble lagret.
 const erLagretMedSammePeriodeOgTiltak = (
     state: RevurderingForlengelseState,
     behandling: RevurderingForlengelse,
 ): boolean => {
-    const lagret = hentLagretForlengelse(behandling.innvilgelsesperioder);
+    const lagret = hentLagredeTiltaksdeltakelser(behandling.innvilgelsesperioder);
     return (
-        state.tilOgMed !== undefined &&
-        state.tilOgMed === lagret?.tilOgMed &&
-        state.internDeltakelseId === lagret.internDeltakelseId
+        lagret.length > 0 &&
+        state.tiltaksdeltakelser.length === lagret.length &&
+        state.tiltaksdeltakelser.every((it) =>
+            lagret.some(
+                (l) => l.internDeltakelseId === it.internDeltakelseId && l.tilOgMed === it.tilOgMed,
+            ),
+        )
     );
 };
 
@@ -363,46 +399,58 @@ export const visesUtledetBarnetillegg = (
     !behandling.harEndretBarnetillegg &&
     erLagretMedSammePeriodeOgTiltak(state, behandling);
 
-const medInnvilgelsesperiode = (
+const medTiltaksdeltakelser = (
     state: RevurderingForlengelseState,
-    valgt: { tilOgMed?: Dato; internDeltakelseId?: string; antallDager?: AntallDagerForPeriode[] },
+    tiltaksdeltakelser: ForlengetTiltaksdeltakelseSkjema[],
     behandling: RevurderingForlengelse,
     sak: SakProps,
 ): RevurderingForlengelseState => {
-    const { tilOgMed, internDeltakelseId, antallDager } = valgt;
+    const forlengede = tiltaksdeltakelser.filter(harTilOgMed);
 
-    if (!tilOgMed || !internDeltakelseId) {
-        return {
-            ...state,
-            tilOgMed,
-            internDeltakelseId,
-            innvilgelse: {
-                harValgtPeriode: false,
-                innvilgelsesperioder: { tiltak: [], antallDagerPerMeldeperiode: [] },
-            },
-        };
+    if (forlengede.length === 0) {
+        return { ...state, tiltaksdeltakelser, innvilgelse: ingenValgtPeriode };
     }
 
-    const periode: Periode = { fraOgMed: state.forlengesFraOgMed, tilOgMed };
     const forrige = state.innvilgelse;
+    const forrigePerioder = forrige.innvilgelsesperioder;
+    const standardAntallDager = (tiltak: TiltakNøkkel[]) =>
+        hentAntallDagerPerMeldeperiode(
+            tiltak.map((it) => it.internDeltakelseId),
+            behandling,
+            sak,
+        );
 
-    // Delperiodene saksbehandler har valgt, tilpasses den nye til og med-datoen.
-    const tilpassetAntallDager = antallDager ? utvidPeriodisering(antallDager, periode) : [];
-    const innvilgelsesperioder = tilInnvilgelsesperioder(
-        internDeltakelseId,
-        tilpassetAntallDager.length > 0
-            ? tilpassetAntallDager
-            : [
-                  {
-                      periode,
-                      antallDagerPerMeldeperiode: hentAntallDagerPerMeldeperiode(
-                          internDeltakelseId,
-                          behandling,
-                          sak,
-                      ),
-                  },
-              ],
-    );
+    // Ved ett tiltak beholdes delperiodene saksbehandler har valgt for det, tilpasset den nye til og med-datoen.
+    // Ellers deles forlengelsen opp der et tiltak slutter, og delperiodene beholder antall dager fra de forrige med de samme tiltakene.
+    const ettTiltak = tiltaksdeltakelser.length === 1 ? forlengede.at(0) : undefined;
+    const forrigeVarSammeTiltak =
+        ettTiltak !== undefined &&
+        forrige.harValgtPeriode &&
+        forrigePerioder.tiltak.length === 1 &&
+        forrigePerioder.tiltak[0].internDeltakelseId === ettTiltak.internDeltakelseId;
+    const beholdteDelperioder =
+        ettTiltak && forrigeVarSammeTiltak
+            ? utvidPeriodisering(forrigePerioder.antallDagerPerMeldeperiode, {
+                  fraOgMed: state.forlengesFraOgMed,
+                  tilOgMed: ettTiltak.tilOgMed,
+              })
+            : [];
+    const antallDager =
+        beholdteDelperioder.length > 0
+            ? beholdteDelperioder
+            : tilpassAntallDager(
+                  behandling,
+                  forlengede.map(({ internDeltakelseId, tilOgMed }) => ({
+                      internDeltakelseId,
+                      erReversertOpphør: false,
+                      perioder: [{ periode: { fraOgMed: state.forlengesFraOgMed, tilOgMed } }],
+                  })),
+                  forrigePerioder,
+                  sak.kanSendeInnHelgForMeldekort,
+                  undefined,
+                  standardAntallDager,
+              );
+    const innvilgelsesperioder = tilInnvilgelsesperioder(forlengede, antallDager);
 
     // Barnetillegg saksbehandler har valgt, tilpasses den nye perioden.
     // Ellers tas det alltid utgangspunkt i det lagrede, slik at en periode som endres frem og tilbake ikke mister informasjon.
@@ -420,24 +468,23 @@ const medInnvilgelsesperiode = (
 
     return {
         ...state,
-        tilOgMed,
-        internDeltakelseId,
+        tiltaksdeltakelser,
         innvilgelse: { harValgtPeriode: true, innvilgelsesperioder, ...barnetillegg },
     };
 };
 
-// Tiltaket innvilges for de samme delperiodene som antall dager, slik backend returnerer det.
+// Hvert tiltak innvilges for delperiodene til og med sin til og med-dato, slik backend returnerer det.
 const tilInnvilgelsesperioder = (
-    internDeltakelseId: string,
+    tiltaksdeltakelser: ForlengetTiltaksdeltakelseDTO[],
     antallDagerPerMeldeperiode: AntallDagerForPeriode[],
 ): Innvilgelsesperioder => ({
-    tiltak: [
-        {
-            internDeltakelseId,
-            erReversertOpphør: false,
-            perioder: antallDagerPerMeldeperiode.map(({ periode }) => ({ periode })),
-        },
-    ],
+    tiltak: tiltaksdeltakelser.map(({ internDeltakelseId, tilOgMed }) => ({
+        internDeltakelseId,
+        erReversertOpphør: false,
+        perioder: antallDagerPerMeldeperiode
+            .filter(({ periode }) => periode.tilOgMed <= tilOgMed)
+            .map(({ periode }) => ({ periode })),
+    })),
     antallDagerPerMeldeperiode,
 });
 
@@ -446,9 +493,10 @@ const medDelperioder = (
     state: RevurderingForlengelseState,
     delperioder: AntallDagerForPeriode[],
 ): RevurderingForlengelseState => {
-    const { innvilgelse, internDeltakelseId } = state;
+    const { innvilgelse } = state;
+    const forlengede = hentForlengedeTiltaksdeltakelser(state);
 
-    if (!innvilgelse.harValgtPeriode || !internDeltakelseId) {
+    if (!innvilgelse.harValgtPeriode || forlengede.length === 0) {
         return state;
     }
 
@@ -456,21 +504,21 @@ const medDelperioder = (
         ...state,
         innvilgelse: {
             ...innvilgelse,
-            innvilgelsesperioder: tilInnvilgelsesperioder(internDeltakelseId, delperioder),
+            innvilgelsesperioder: tilInnvilgelsesperioder(forlengede, delperioder),
         },
     };
 };
 
-// Antall dager forhåndsutfylles fra den siste perioden vedtaket som forlenges innvilget for tiltaksdeltakelsen.
-// Antall dager er felles for tiltakene i en periode, så var tiltaket innvilget sammen med andre, utledes det i stedet fra tiltaksdeltakelsen.
+// Antall dager forhåndsutfylles fra den siste perioden vedtaket som forlenges innvilget for tiltaksdeltakelsene.
+// Antall dager er felles for tiltakene i en periode, så var tiltakene innvilget sammen med andre, eller ikke sammen, utledes det i stedet fra tiltaksdeltakelsene.
 const hentAntallDagerPerMeldeperiode = (
-    internDeltakelseId: string,
+    internDeltakelseIder: string[],
     behandling: RevurderingForlengelse,
     sak: SakProps,
 ): number => {
     const antallDagerForSistePeriode = (innvilgelsesperioder: Nullable<Innvilgelsesperioder>) => {
         const sisteDag = innvilgelsesperioder?.tiltak
-            .filter((it) => it.internDeltakelseId === internDeltakelseId)
+            .filter((it) => internDeltakelseIder.includes(it.internDeltakelseId))
             .flatMap((it) => it.perioder.map(({ periode }) => periode.tilOgMed))
             .toSorted()
             .at(-1);
@@ -479,11 +527,14 @@ const hentAntallDagerPerMeldeperiode = (
             return undefined;
         }
 
-        const antallTiltakSisteDag = innvilgelsesperioder.tiltak.filter((it) =>
-            it.perioder.some(({ periode }) => erDatoIPeriode(sisteDag, periode)),
-        ).length;
+        const tiltakSisteDag = innvilgelsesperioder.tiltak
+            .filter((it) => it.perioder.some(({ periode }) => erDatoIPeriode(sisteDag, periode)))
+            .map((it) => it.internDeltakelseId);
+        const erSammeTiltak =
+            tiltakSisteDag.length === internDeltakelseIder.length &&
+            internDeltakelseIder.every((it) => tiltakSisteDag.includes(it));
 
-        return antallTiltakSisteDag === 1
+        return erSammeTiltak
             ? innvilgelsesperioder.antallDagerPerMeldeperiode.find((it) =>
                   erDatoIPeriode(sisteDag, it.periode),
               )?.antallDagerPerMeldeperiode
@@ -496,7 +547,10 @@ const hentAntallDagerPerMeldeperiode = (
         ) ??
         antallDagerForTiltakene(
             behandling,
-            [{ internDeltakelseId, erReversertOpphør: false }],
+            internDeltakelseIder.map((internDeltakelseId) => ({
+                internDeltakelseId,
+                erReversertOpphør: false,
+            })),
             sak.kanSendeInnHelgForMeldekort,
         )
     );

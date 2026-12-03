@@ -328,8 +328,8 @@ const antallDagerOverlapp = (a: Periode, b: Periode): number => {
  * En delperiode beholder antall dager fra den overlappende delperioden i [forrige] med de samme tiltakene som overlapper mest.
  * Er en periode for et tiltak endret, foretrekkes delperiodene som overlappet perioden før den ble endret, se [redigert].
  * Slik beholder perioden som endres sitt antall dager, også når den utvides inn i en annen periode.
- * Ellers forhåndsutfylles den med summen av antall dager fra tiltaksdeltakelsene i saksopplysningene,
- * maks 14, eller 10 dersom det ikke kan meldes for helg.
+ * Ellers forhåndsutfylles den med [standardAntallDager] for tiltakene i delperioden.
+ * Uten den brukes summen av antall dager fra tiltaksdeltakelsene i saksopplysningene, maks 14, eller 10 dersom det ikke kan meldes for helg.
  */
 export const tilpassAntallDager = (
     behandling: Rammebehandling,
@@ -337,6 +337,8 @@ export const tilpassAntallDager = (
     forrige: Innvilgelsesperioder,
     kanMeldeHelg: boolean,
     redigert?: RedigertPeriode,
+    standardAntallDager: (tiltak: TiltakNøkkel[]) => number = (tiltak) =>
+        antallDagerForTiltakene(behandling, tiltak, kanMeldeHelg),
 ): AntallDagerForPeriode[] => {
     const forrigeAntallDager = tilInnvilgelsesperioderSkjema(forrige).antallDagerPerMeldeperiode;
     const forrigeDelperioder = hentDelperioder(forrige.tiltak).map((delperiode, index) => ({
@@ -370,7 +372,7 @@ export const tilpassAntallDager = (
             periode,
             antallDagerPerMeldeperiode:
                 mestOverlappende?.antallDagerPerMeldeperiode ??
-                antallDagerForTiltakene(behandling, tiltakIPerioden, kanMeldeHelg),
+                standardAntallDager(tiltakIPerioden),
         };
     });
 };

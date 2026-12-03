@@ -392,7 +392,7 @@ type AntallDagerForDelperioderProps = {
 };
 
 // Periodene for de valgte tiltakene deles opp der tiltakene starter eller slutter, og hver delperiode får sitt eget antall dager
-const AntallDagerForDelperioder = ({
+export const AntallDagerForDelperioder = ({
     innvilgelsesperioder,
     tiltakSomKanVelges,
 }: AntallDagerForDelperioderProps) => {
