@@ -24,17 +24,27 @@ import {
 import {
     antallDagerForTiltakene,
     erSammeTiltak,
+    hentForlengesFraOgMedForTiltak,
+    hentTiltakSomKanVelges,
+    sorterTiltak,
     TiltakNøkkel,
     tilInnvilgelsesperioderSkjema,
+    tilpassAntallDager,
 } from '~/lib/rammebehandling/felles/innvilgelsesperiode/innvilgelseForTiltakUtils';
 import { StandardAntallDager } from '~/lib/rammebehandling/context/innvilgelse/slices/innvilgelsesperiodeContext';
 import { Nullable } from '~/types/UtilTypes';
 import { hentRammevedtak } from '~/lib/sak/sakUtils';
-import { lagBarnetilleggSkjemaState } from '~/lib/rammebehandling/felles/barnetillegg/utils/barnetilleggSkjemaUtils';
+import {
+    lagBarnetilleggSkjemaState,
+    tilpassBarnTilInnvilgelsesperiodene,
+} from '~/lib/rammebehandling/felles/barnetillegg/utils/barnetilleggSkjemaUtils';
+import { Rammebehandling } from '~/lib/rammebehandling/typer/Rammebehandling';
+import { datoMax, datoMin, forrigeDag } from '~/utils/date';
 import { erDatoIPeriode, perioderErLike } from '~/utils/periode';
 import { useRevurderingBehandling } from '~/lib/rammebehandling/context/BehandlingContext';
 
-// Tiltakene og periodene velges som ved innvilgelse, men bare for tiltakene vedtaket kan forlenges for, fra og med forlengesFraOgMed.
+// Tiltakene og periodene velges som ved innvilgelse, men bare for tiltakene i vedtaket, fra og med dagen hvert av dem kan forlenges fra.
+// forlengesFraOgMed er dagen etter vedtaket, og forlengelsen starter senest da.
 export type RevurderingForlengelseState = {
     resultat: RevurderingResultat.FORLENGELSE;
     forlengesFraOgMed: Dato;
@@ -99,28 +109,27 @@ export const revurderingForlengelseReducer: Reducer<
             return { ...state, innvilgelse: innvilgelseReducer(state.innvilgelse, action) };
         }
 
-        case 'velgTiltak':
+        case 'velgTiltak': {
+            // Et tiltak med bare videreførte perioder er ikke valgt, så de fjernes før tiltaket velges eller velges bort.
+            const utenVidereførte = utenVidereførteTiltaksperioder(
+                state.innvilgelse,
+                tilForlengelse(action.payload.behandling),
+            );
+
+            return medVidereførtInnvilgelse(
+                state,
+                innvilgelseReducer(utenVidereførte, action),
+                state.innvilgelse,
+                action.payload,
+            );
+        }
+
+        // Indeksene til periodene inkluderer de videreførte periodene.
         case 'oppdaterTiltakPeriode':
         case 'leggTilTiltakPeriode':
         case 'fjernTiltakPeriode': {
             const innvilgelse = innvilgelseReducer(state.innvilgelse, action);
-
-            // Barnetillegg saksbehandler har valgt, tilpasses de nye periodene.
-            // Ellers tas det alltid utgangspunkt i det lagrede, slik at perioder som endres frem og tilbake ikke mister informasjon.
-            if (state.harEndretBarnetillegg || !innvilgelse.harValgtPeriode) {
-                return { ...state, innvilgelse };
-            }
-
-            return {
-                ...state,
-                innvilgelse: {
-                    ...innvilgelse,
-                    ...lagBarnetilleggSkjemaState(
-                        action.payload.behandling,
-                        innvilgelse.innvilgelsesperioder,
-                    ),
-                },
-            };
+            return medVidereførtInnvilgelse(state, innvilgelse, innvilgelse, action.payload);
         }
     }
 
@@ -132,29 +141,194 @@ export const forlengelseInitialState = (
 ): RevurderingForlengelseState => {
     const { innvilgelsesperioder, forlengesFraOgMed, harEndretBarnetillegg } = behandling;
 
+    const state: RevurderingForlengelseState = {
+        resultat: RevurderingResultat.FORLENGELSE,
+        forlengesFraOgMed,
+        harEndretBarnetillegg,
+        innvilgelse: utenPerioder,
+    };
+
     if (!innvilgelsesperioder) {
-        return {
-            resultat: RevurderingResultat.FORLENGELSE,
-            forlengesFraOgMed,
-            harEndretBarnetillegg,
-            innvilgelse: {
-                harValgtPeriode: false,
-                innvilgelsesperioder: { tiltak: [], antallDagerPerMeldeperiode: [] },
-            },
-        };
+        return state;
     }
 
     // Det lagrede barnetillegget er enten valgt av saksbehandler eller utledet av backend.
     const skjemaperioder = tilInnvilgelsesperioderSkjema(innvilgelsesperioder);
+    const lagret: InnvilgelseState = {
+        harValgtPeriode: true,
+        innvilgelsesperioder: skjemaperioder,
+        ...lagBarnetilleggSkjemaState(behandling, skjemaperioder),
+    };
 
+    // Lagrede perioder som går over dagen et tiltak kan forlenges fra, deles der, og beholder antall dager og barnetillegget.
+    // Alle delperiodene finnes i de lagrede periodene, så antall dager forhåndsutfylles aldri.
+    const { innvilgelse } = medVidereførtInnvilgelse(
+        { ...state, harEndretBarnetillegg: true },
+        lagret,
+        lagret,
+        { behandling, kanSendeInnHelgForMeldekort: false },
+    );
+
+    return { ...state, innvilgelse };
+};
+
+const utenPerioder: InnvilgelseState = {
+    harValgtPeriode: false,
+    innvilgelsesperioder: { tiltak: [], antallDagerPerMeldeperiode: [] },
+};
+
+const tilForlengelse = (behandling: Rammebehandling): RevurderingForlengelse => {
+    if (behandling.resultat !== RevurderingResultat.FORLENGELSE) {
+        throw Error(`Behandlingen er ikke en forlengelse: ${behandling.resultat}`);
+    }
+    return behandling;
+};
+
+// Periodene for hvert tiltak fra og med dagen det kan forlenges fra, uten periodene som videreføres fra vedtaket.
+const hentPerioderSomForlenges = (
+    tiltak: InnvilgelseForTiltak[],
+    behandling: RevurderingForlengelse,
+): InnvilgelseForTiltak[] =>
+    tiltak
+        .map((it) => {
+            const forlengesFraOgMed = hentForlengesFraOgMedForTiltak(behandling, it);
+
+            if (!forlengesFraOgMed) {
+                return it;
+            }
+
+            return {
+                ...it,
+                perioder: it.perioder
+                    .filter(({ periode }) => periode.tilOgMed >= forlengesFraOgMed)
+                    .map((periode) => ({
+                        ...periode,
+                        periode: {
+                            fraOgMed: datoMax(periode.periode.fraOgMed, forlengesFraOgMed),
+                            tilOgMed: periode.periode.tilOgMed,
+                        },
+                    })),
+            };
+        })
+        .filter((it) => it.perioder.length > 0);
+
+const utenVidereførteTiltaksperioder = (
+    innvilgelse: InnvilgelseState,
+    behandling: RevurderingForlengelse,
+): InnvilgelseState => {
+    if (!innvilgelse.harValgtPeriode) {
+        return innvilgelse;
+    }
+
+    const tiltak = hentPerioderSomForlenges(innvilgelse.innvilgelsesperioder.tiltak, behandling);
+
+    return tiltak.length > 0
+        ? {
+              ...innvilgelse,
+              innvilgelsesperioder: { ...innvilgelse.innvilgelsesperioder, tiltak },
+          }
+        : utenPerioder;
+};
+
+/**
+ * Forlengelsen starter den første dagen et tiltak forlenges fra, og senest dagen etter vedtaket.
+ * Starter den inne i vedtaket, videreføres tiltakene som er innvilget i vedtaket fra og med samme dag, og de periodene kan ikke endres.
+ */
+const medVidereførteTiltaksperioder = (
+    tiltak: InnvilgelseForTiltak[],
+    behandling: RevurderingForlengelse,
+): InnvilgelseForTiltak[] => {
+    const start = datoMin(
+        behandling.forlengesFraOgMed,
+        ...tiltak.flatMap((it) => it.perioder.map(({ periode }) => periode.fraOgMed)),
+    );
+
+    const videreførte: InnvilgelseForTiltak[] = behandling.tiltaksdeltakelserIVedtaket.map(
+        ({ internDeltakelseId, innvilgetIVedtaket, forlengesFraOgMed }) => ({
+            internDeltakelseId,
+            erReversertOpphør: false,
+            perioder: innvilgetIVedtaket
+                .filter((it) => it.tilOgMed >= start && it.fraOgMed < forlengesFraOgMed)
+                .map((it) => ({
+                    periode: {
+                        fraOgMed: datoMax(it.fraOgMed, start),
+                        tilOgMed: datoMin(it.tilOgMed, forrigeDag(forlengesFraOgMed)),
+                    },
+                })),
+        }),
+    );
+
+    const alle = [...videreførte, ...tiltak]
+        .filter((it, index, array) => array.findIndex((a) => erSammeTiltak(a, it)) === index)
+        .map((it) => ({
+            ...it,
+            perioder: [...videreførte, ...tiltak]
+                .filter((annet) => erSammeTiltak(annet, it))
+                .flatMap((annet) => annet.perioder),
+        }))
+        .filter((it) => it.perioder.length > 0);
+
+    return sorterTiltak(alle, hentTiltakSomKanVelges(behandling, alle));
+};
+
+type NormaliseringPayload = {
+    behandling: Rammebehandling;
+    kanSendeInnHelgForMeldekort: boolean;
+    standardAntallDager?: StandardAntallDager;
+};
+
+/**
+ * Tiltakene etter en endring, med periodene som videreføres fra vedtaket, se medVidereførteTiltaksperioder.
+ * Antall dager tilpasses [forrige], og barnetillegget tilpasses de nye periodene.
+ */
+const medVidereførtInnvilgelse = (
+    state: RevurderingForlengelseState,
+    innvilgelse: InnvilgelseState,
+    forrige: InnvilgelseState,
+    {
+        behandling: rammebehandling,
+        kanSendeInnHelgForMeldekort,
+        standardAntallDager,
+    }: NormaliseringPayload,
+): RevurderingForlengelseState => {
+    const behandling = tilForlengelse(rammebehandling);
+    const somForlenges = utenVidereførteTiltaksperioder(innvilgelse, behandling);
+
+    if (!somForlenges.harValgtPeriode) {
+        return { ...state, innvilgelse: utenPerioder };
+    }
+
+    const tiltak = medVidereførteTiltaksperioder(
+        somForlenges.innvilgelsesperioder.tiltak,
+        behandling,
+    );
+    const innvilgelsesperioder: Innvilgelsesperioder = {
+        tiltak,
+        antallDagerPerMeldeperiode: tilpassAntallDager(
+            behandling,
+            tiltak,
+            forrige.innvilgelsesperioder,
+            kanSendeInnHelgForMeldekort,
+            undefined,
+            standardAntallDager,
+        ),
+    };
+
+    // Barnetillegg saksbehandler har valgt, tilpasses de nye periodene.
+    // Ellers tas det alltid utgangspunkt i det lagrede, slik at perioder som endres frem og tilbake ikke mister informasjon.
     return {
-        resultat: RevurderingResultat.FORLENGELSE,
-        forlengesFraOgMed,
-        harEndretBarnetillegg,
+        ...state,
         innvilgelse: {
-            harValgtPeriode: true,
-            innvilgelsesperioder: skjemaperioder,
-            ...lagBarnetilleggSkjemaState(behandling, skjemaperioder),
+            ...somForlenges,
+            innvilgelsesperioder,
+            ...(state.harEndretBarnetillegg
+                ? {
+                      valgteBarn: tilpassBarnTilInnvilgelsesperiodene(
+                          somForlenges.valgteBarn,
+                          innvilgelsesperioder,
+                      ),
+                  }
+                : lagBarnetilleggSkjemaState(behandling, innvilgelsesperioder)),
         },
     };
 };

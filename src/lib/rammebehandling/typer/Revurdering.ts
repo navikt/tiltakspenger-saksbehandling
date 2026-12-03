@@ -71,7 +71,19 @@ export type RevurderingInnvilgelse = RevurderingBase & {
     barnetillegg: Nullable<Barnetillegg>;
 };
 
-// Forlenger et innvilget vedtak fra dagen etter det slutter.
+// En tiltaksdeltakelse i vedtaket som forlenges.
+// Den kan forlenges fra dagen etter at den sist var innvilget i vedtaket, også om det er før vedtaket slutter.
+export type TiltaksdeltakelseIForlengetVedtak = {
+    internDeltakelseId: string;
+    // Periodene tiltaksdeltakelsen er innvilget i vedtaket.
+    innvilgetIVedtaket: Periode[];
+    forlengesFraOgMed: Dato;
+    // Om tiltaksdeltakelsen i saksopplysningene varer lenger enn den er innvilget i vedtaket.
+    kanForlenges: boolean;
+};
+
+// Forlenger et innvilget vedtak, fra dagen etter det slutter eller fra dagen etter et tiltak sluttet tidligere i vedtaket.
+// Starter forlengelsen inne i vedtaket, videreføres tiltakene som er innvilget i vedtaket fra og med samme dag.
 // Saksbehandler velger tiltakene og periodene for dem, som ved innvilgelse.
 // Innvilgelsesperiodene og barnetillegget er null til tiltakene er valgt.
 export type RevurderingForlengelse = RevurderingBase & {
@@ -82,8 +94,8 @@ export type RevurderingForlengelse = RevurderingBase & {
     harEndretBarnetillegg: boolean;
     // Om barnetillegget ikke kunne utledes fra vedtaket som forlenges. Da er harEndretBarnetillegg alltid true.
     kanIkkeUtledeBarnetillegg: boolean;
-    // Intern-id til tiltaksdeltakelsene vedtaket kan forlenges for. Deltakelsen fra slutten av vedtaket kommer først.
-    tiltaksdeltakelserSomKanForlenges: string[];
+    // Tiltaksdeltakelsene i vedtaket. Deltakelsen fra slutten av vedtaket kommer først.
+    tiltaksdeltakelserIVedtaket: TiltaksdeltakelseIForlengetVedtak[];
     innvilgelsesperioder: Nullable<LagredeInnvilgelsesperioder>;
     barnetillegg: Nullable<Barnetillegg>;
 };
@@ -171,7 +183,7 @@ export type OppdaterRevurderingInnvilgelseDTO = OppdaterBehandlingBaseDTO & {
 
 export type OppdaterRevurderingForlengelseDTO = OppdaterBehandlingBaseDTO & {
     resultat: RevurderingResultat.FORLENGELSE;
-    // Forlengelsen må starte dagen etter vedtaket som forlenges, og kan ikke ha hull.
+    // Forlengelsen må starte første dag som forlenges, videreføre tiltakene i vedtaket fra og med samme dag, og kan ikke ha hull.
     innvilgelsesperioder: Innvilgelsesperioder;
     // Null betyr at barnetillegget utledes fra vedtaket som forlenges.
     barnetillegg: Nullable<OppdaterBarnetilleggDTO>;

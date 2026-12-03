@@ -4,6 +4,8 @@ import {
     innvilgelsesperioder,
     omgjøringIkkeValgt,
     periode,
+    revurderingForlengelse,
+    standardTiltaksdeltakelse,
     søknadsbehandlingIkkeValgt,
     tiltaksdeltakelse,
 } from '~test/rammebehandling';
@@ -17,6 +19,7 @@ import {
 import { InnvilgelseForTiltak } from '~/lib/rammebehandling/typer/Innvilgelsesperiode';
 import { Periode } from '~/types/Periode';
 import { Søknadsbehandling } from '~/lib/rammebehandling/typer/Søknadsbehandling';
+import { tilDato } from '~/types/DatoTid';
 
 const tiltak = (internDeltakelseId: string, ...perioder: Periode[]): InnvilgelseForTiltak => ({
     internDeltakelseId,
@@ -235,6 +238,64 @@ describe('hentTiltakSomKanVelges', () => {
             internDeltakelseId: 'deltakelse_borte',
             innvilgbarePerioder: [],
             erGyldig: false,
+        });
+    });
+});
+
+describe('hentTiltakSomKanVelges ved forlengelse', () => {
+    const behandling = revurderingForlengelse({
+        tiltaksdeltakelserIVedtaket: [
+            {
+                internDeltakelseId: 'deltakelse_1',
+                innvilgetIVedtaket: [periode('2025-01-01', '2025-03-31')],
+                forlengesFraOgMed: tilDato('2025-04-01'),
+                kanForlenges: true,
+            },
+            {
+                internDeltakelseId: 'deltakelse_sluttet_tidligere',
+                innvilgetIVedtaket: [periode('2025-01-01', '2025-02-28')],
+                forlengesFraOgMed: tilDato('2025-03-01'),
+                kanForlenges: true,
+            },
+            {
+                internDeltakelseId: 'deltakelse_avsluttet',
+                innvilgetIVedtaket: [periode('2025-01-01', '2025-03-31')],
+                forlengesFraOgMed: tilDato('2025-04-01'),
+                kanForlenges: false,
+            },
+        ],
+        innvilgbarePerioder: [
+            { internDeltakelseId: 'deltakelse_1', periode: standardTiltaksdeltakelse.periode },
+            {
+                internDeltakelseId: 'deltakelse_sluttet_tidligere',
+                periode: periode('2025-01-01', '2025-05-31'),
+            },
+            {
+                internDeltakelseId: 'deltakelse_avsluttet',
+                periode: periode('2025-01-01', '2025-03-31'),
+            },
+        ],
+    });
+
+    test('hvert tiltak kan velges fra dagen etter det sist var innvilget i vedtaket', () => {
+        expect(
+            hentTiltakSomKanVelges(behandling, []).map((it) => [
+                it.internDeltakelseId,
+                it.innvilgbarePerioder,
+            ]),
+        ).toEqual([
+            ['deltakelse_1', [periode('2025-04-01', '2025-06-30')]],
+            ['deltakelse_sluttet_tidligere', [periode('2025-03-01', '2025-05-31')]],
+        ]);
+    });
+
+    test('et tiltak som ikke kan forlenges, tas med uten perioder når det har perioder som videreføres', () => {
+        expect(
+            hentTiltakSomKanVelges(behandling, [tiltakNøkkel('deltakelse_avsluttet')]).at(-1),
+        ).toMatchObject({
+            internDeltakelseId: 'deltakelse_avsluttet',
+            innvilgbarePerioder: [],
+            erGyldig: true,
         });
     });
 });

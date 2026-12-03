@@ -15,3 +15,9 @@
 .leggTilKnapp {
     align-self: flex-start;
 }
+
+.videreført {
+    display: flex;
+    align-items: center;
+    min-height: 2rem;
+}

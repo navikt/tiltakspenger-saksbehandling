@@ -5,6 +5,7 @@ import { InternLenke } from '~/lib/_felles/intern-lenke/InternLenke';
 import { behandlingUrl } from '~/utils/urls';
 import { formaterDatotekst, formaterPeriode } from '~/utils/date';
 import { useSak } from '~/lib/sak/SakContext';
+import { hentInnvilgedePerioder } from '~/lib/rammebehandling/typer/Innvilgelsesperiode';
 import { hentRammevedtak } from '~/lib/sak/sakUtils';
 import { InnvilgelsesperioderVelger } from '~/lib/rammebehandling/felles/innvilgelsesperiode/InnvilgelsesperioderVelger';
 import {
@@ -12,19 +13,28 @@ import {
     useRevurderingForlengelseSkjema,
 } from '~/lib/rammebehandling/context/revurdering/revurderingForlengelseSkjemaContext';
 
-// Tiltakene og periodene velges som ved innvilgelse, avgrenset til tiltakene vedtaket kan forlenges for.
+// Tiltakene og periodene velges som ved innvilgelse, avgrenset til tiltakene i vedtaket.
 export const ForlengelsePeriodeVelger = () => {
     const { sak } = useSak();
     const behandling = useForlengelseBehandling();
     const skjema = useRevurderingForlengelseSkjema();
 
     const vedtak = hentRammevedtak(sak, behandling.forlengerRammevedtakId);
-    const { tiltaksdeltakelserSomKanForlenges } = behandling;
+    const antallSomKanForlenges = behandling.tiltaksdeltakelserIVedtaket.filter(
+        (it) => it.kanForlenges,
+    ).length;
+
+    const { innvilgelse, forlengesFraOgMed } = skjema;
+    const fraOgMed =
+        hentInnvilgedePerioder(innvilgelse.innvilgelsesperioder).at(0)?.periode.fraOgMed ??
+        forlengesFraOgMed;
 
     const intro = (
         <BodyLong size={'small'}>
             {`Forlenger vedtaket med innvilgelse ${formaterPeriode(vedtak.opprinneligVedtaksperiode)}. `}
-            {`Forlengelsen gjelder fra og med ${formaterDatotekst(skjema.forlengesFraOgMed)}. `}
+            {`Forlengelsen gjelder fra og med ${formaterDatotekst(fraOgMed)}. `}
+            {fraOgMed < forlengesFraOgMed &&
+                `Tiltakene som er innvilget i vedtaket fra og med ${formaterDatotekst(fraOgMed)}, videreføres. `}
             <InternLenke
                 href={behandlingUrl({
                     saksnummer: sak.saksnummer,
@@ -36,13 +46,15 @@ export const ForlengelsePeriodeVelger = () => {
         </BodyLong>
     );
 
-    if (tiltaksdeltakelserSomKanForlenges.length === 0) {
+    if (antallSomKanForlenges === 0) {
         return (
             <VedtakSeksjon>
                 <VedtakSeksjon.FullBredde gap={'space-16'}>
                     {intro}
                     <Infokort variant={'advarsel'} size={'small'}>
-                        {'Ingen av tiltakene i vedtaket varer lenger enn vedtaket.'}
+                        {
+                            'Ingen av tiltakene i vedtaket varer lenger enn de er innvilget i vedtaket.'
+                        }
                         {
                             ' Oppdater saksopplysningene dersom tiltaksdeltakelsen er forlenget, eller avbryt forlengelsen.'
                         }
@@ -56,7 +68,7 @@ export const ForlengelsePeriodeVelger = () => {
         <InnvilgelsesperioderVelger
             intro={intro}
             tittel={
-                tiltaksdeltakelserSomKanForlenges.length > 1 && !skjema.erReadonly
+                antallSomKanForlenges > 1 && !skjema.erReadonly
                     ? 'Velg tiltak vedtaket skal forlenges for'
                     : null
             }

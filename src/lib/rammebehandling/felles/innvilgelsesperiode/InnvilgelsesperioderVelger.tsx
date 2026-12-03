@@ -52,6 +52,7 @@ import {
 } from '~/lib/rammebehandling/felles/innvilgelsesperiode/reversertOpphør/ReversertOpphørMerking';
 import {
     erSammeTiltak,
+    erVidereførtFraVedtaket,
     hentAvgrensningForNyttTiltak,
     hentDelperioder,
     hentTiltakSomKanVelges,
@@ -241,6 +242,13 @@ const TiltakValg = ({
 
     const perioder = valgt?.perioder ?? [];
 
+    // Ved forlengelse er tiltaket valgt når det forlenges, og periodene som videreføres fra vedtaket kan ikke endres.
+    const erVidereført = (periode: Periode) => erVidereførtFraVedtaket(behandling, tiltak, periode);
+    const antallPerioderSomKanEndres = perioder.filter(
+        ({ periode }) => !erVidereført(periode),
+    ).length;
+    const erValgt = antallPerioderSomKanEndres > 0;
+
     const navn = erReversertOpphør ? `${typeNavn} – reversert opphør` : typeNavn;
 
     const harPeriodeUtenforVedtaksperioden =
@@ -270,9 +278,9 @@ const TiltakValg = ({
                         <Checkbox
                             size={'small'}
                             hideLabel={true}
-                            checked={!!valgt}
+                            checked={erValgt}
                             readOnly={erReadonly}
-                            disabled={!valgt && !erGyldig}
+                            disabled={!erValgt && (!erGyldig || innvilgbarePerioder.length === 0)}
                             onChange={(event) =>
                                 dispatch({
                                     type: 'velgTiltak',
@@ -340,12 +348,18 @@ const TiltakValg = ({
                 <VStack gap={'space-8'}>
                     {perioder.map(({ periode }, index) => (
                         <HStack key={index} gap={'space-16'} align={'end'}>
-                            <PeriodeDatovelgere
-                                tiltak={tiltak}
-                                periode={periode}
-                                index={index}
-                                innvilgbarePerioder={innvilgbarePerioder}
-                            />
+                            {erVidereført(periode) ? (
+                                <BodyShort size={'small'} className={style.videreført}>
+                                    {`${formaterPeriode(periode)} videreføres fra vedtaket`}
+                                </BodyShort>
+                            ) : (
+                                <PeriodeDatovelgere
+                                    tiltak={tiltak}
+                                    periode={periode}
+                                    index={index}
+                                    innvilgbarePerioder={innvilgbarePerioder}
+                                />
+                            )}
                             {antallDager && (
                                 <AntallDagerVelger
                                     label={'Dager per meldeperiode'}
@@ -355,30 +369,32 @@ const TiltakValg = ({
                                     antallDager={antallDager}
                                 />
                             )}
-                            {!erReadonly && perioder.length > 1 && (
-                                <Button
-                                    type={'button'}
-                                    variant={'tertiary'}
-                                    size={'small'}
-                                    icon={<TrashIcon title={'Fjern periode'} />}
-                                    onClick={() =>
-                                        dispatch({
-                                            type: 'fjernTiltakPeriode',
-                                            payload: {
-                                                tiltak,
-                                                index,
-                                                behandling,
-                                                kanSendeInnHelgForMeldekort,
-                                                standardAntallDager,
-                                            },
-                                        })
-                                    }
-                                />
-                            )}
+                            {!erReadonly &&
+                                !erVidereført(periode) &&
+                                antallPerioderSomKanEndres > 1 && (
+                                    <Button
+                                        type={'button'}
+                                        variant={'tertiary'}
+                                        size={'small'}
+                                        icon={<TrashIcon title={'Fjern periode'} />}
+                                        onClick={() =>
+                                            dispatch({
+                                                type: 'fjernTiltakPeriode',
+                                                payload: {
+                                                    tiltak,
+                                                    index,
+                                                    behandling,
+                                                    kanSendeInnHelgForMeldekort,
+                                                    standardAntallDager,
+                                                },
+                                            })
+                                        }
+                                    />
+                                )}
                         </HStack>
                     ))}
 
-                    {!erReadonly && erGyldig && (
+                    {!erReadonly && erGyldig && erValgt && (
                         <Button
                             type={'button'}
                             variant={'secondary'}

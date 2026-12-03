@@ -500,7 +500,14 @@ export const revurderingForlengelse = (
     forlengesFraOgMed: tilDato('2025-04-01'),
     harEndretBarnetillegg: false,
     kanIkkeUtledeBarnetillegg: false,
-    tiltaksdeltakelserSomKanForlenges: [standardTiltaksdeltakelse.internDeltakelseId],
+    tiltaksdeltakelserIVedtaket: [
+        {
+            internDeltakelseId: standardTiltaksdeltakelse.internDeltakelseId,
+            innvilgetIVedtaket: [periode('2025-01-01', '2025-03-31')],
+            forlengesFraOgMed: tilDato('2025-04-01'),
+            kanForlenges: true,
+        },
+    ],
     innvilgelsesperioder: null,
     barnetillegg: null,
     ...overstyringer,

@@ -24,22 +24,25 @@ export const revurderingForlengelseValidering = (
         innvilgelse.innvilgelsesperioder.tiltak.some(
             (it) =>
                 it.erReversertOpphør ||
-                !behandling.tiltaksdeltakelserSomKanForlenges.includes(it.internDeltakelseId),
+                !behandling.tiltaksdeltakelserIVedtaket.some(
+                    (iVedtaket) => iVedtaket.internDeltakelseId === it.internDeltakelseId,
+                ),
         )
     ) {
         return {
-            errors: ['Vedtaket kan bare forlenges for tiltakene som varer lenger enn vedtaket.'],
+            errors: ['Vedtaket kan bare forlenges for tiltakene i vedtaket.'],
             warnings: [],
         };
     }
 
-    // Hvert tiltak kan ha hull, men forlengelsen samlet må være sammenhengende fra dagen etter vedtaket.
+    // Hvert tiltak kan ha hull, men forlengelsen samlet må være sammenhengende, og starte senest dagen etter vedtaket.
+    // Starter den tidligere, videreføres tiltakene i vedtaket fra samme dag, se medVidereførteTiltaksperioder.
     const innvilgedePerioder = hentInnvilgedePerioder(innvilgelse.innvilgelsesperioder);
     const errors: string[] = [];
 
-    if (innvilgedePerioder.at(0)?.periode.fraOgMed !== forlengesFraOgMed) {
+    if ((innvilgedePerioder.at(0)?.periode.fraOgMed ?? forlengesFraOgMed) > forlengesFraOgMed) {
         errors.push(
-            `Forlengelsen må starte ${formaterDatotekst(forlengesFraOgMed)}, dagen etter vedtaket som forlenges.`,
+            `Forlengelsen må starte senest ${formaterDatotekst(forlengesFraOgMed)}, dagen etter vedtaket som forlenges.`,
         );
     }
 
