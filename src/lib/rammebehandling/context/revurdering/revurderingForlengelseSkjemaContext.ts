@@ -19,6 +19,7 @@ import { BehandlingSkjemaType } from '~/lib/rammebehandling/context/behandlingSk
 import { SakProps } from '~/lib/sak/SakTyper';
 import {
     InnvilgelseForTiltak,
+    InnvilgelsesperiodeForTiltak,
     Innvilgelsesperioder,
 } from '~/lib/rammebehandling/typer/Innvilgelsesperiode';
 import {
@@ -39,11 +40,18 @@ import {
     tilpassBarnTilInnvilgelsesperiodene,
 } from '~/lib/rammebehandling/felles/barnetillegg/utils/barnetilleggSkjemaUtils';
 import { Rammebehandling } from '~/lib/rammebehandling/typer/Rammebehandling';
-import { datoMax, datoMin, forrigeDag } from '~/utils/date';
-import { erDatoIPeriode, perioderErLike, slåSammenPerioder } from '~/utils/periode';
+import { datoMax, datoMin, forrigeDag, leggTilDager, nesteDag } from '~/utils/date';
+import dayjs from 'dayjs';
+import { Periode } from '~/types/Periode';
+import {
+    erDatoIPeriode,
+    perioderErLike,
+    slåSammenPerioder,
+    sorterPeriodisering,
+} from '~/utils/periode';
 import { useRevurderingBehandling } from '~/lib/rammebehandling/context/BehandlingContext';
 
-// Tiltakene og periodene velges som ved innvilgelse, men bare for tiltakene i vedtaket, fra og med dagen hvert av dem kan forlenges fra.
+// Tiltakene og periodene velges som ved innvilgelse, men bare for tiltakene i vedtaket, og hvert av dem forlenges sammenhengende fra dagen det kan forlenges fra.
 // forlengesFraOgMed er dagen etter vedtaket, og forlengelsen starter senest da.
 export type RevurderingForlengelseState = {
     resultat: RevurderingResultat.FORLENGELSE;
@@ -124,9 +132,15 @@ export const revurderingForlengelseReducer: Reducer<
             );
         }
 
+        case 'leggTilTiltakPeriode': {
+            const innvilgelse =
+                medSistePeriodeDelt(state.innvilgelse, action.payload) ??
+                innvilgelseReducer(state.innvilgelse, action);
+            return medVidereførtInnvilgelse(state, innvilgelse, innvilgelse, action.payload);
+        }
+
         // Indeksene til periodene inkluderer de videreførte periodene.
         case 'oppdaterTiltakPeriode':
-        case 'leggTilTiltakPeriode':
         case 'fjernTiltakPeriode': {
             const innvilgelse = innvilgelseReducer(state.innvilgelse, action);
             return medVidereførtInnvilgelse(state, innvilgelse, innvilgelse, action.payload);
@@ -184,7 +198,11 @@ const tilForlengelse = (behandling: Rammebehandling): RevurderingForlengelse => 
     return behandling;
 };
 
-// Periodene for hvert tiltak fra og med dagen det kan forlenges fra, uten periodene som videreføres fra vedtaket.
+/**
+ * Periodene for hvert tiltak fra og med dagen det kan forlenges fra, uten periodene som videreføres fra vedtaket.
+ * Et tiltak forlenges sammenhengende fra den dagen, så hver periode starter dagen etter den forrige, og bare til og med-datoene kan velges.
+ * Flere perioder deler forlengelsen opp, slik at antall dager kan endres.
+ */
 const hentPerioderSomForlenges = (
     tiltak: InnvilgelseForTiltak[],
     behandling: RevurderingForlengelse,
@@ -200,17 +218,88 @@ const hentPerioderSomForlenges = (
             return {
                 ...it,
                 perioder: it.perioder
-                    .filter(({ periode }) => periode.tilOgMed >= forlengesFraOgMed)
-                    .map((periode) => ({
-                        ...periode,
-                        periode: {
-                            fraOgMed: datoMax(periode.periode.fraOgMed, forlengesFraOgMed),
-                            tilOgMed: periode.periode.tilOgMed,
-                        },
-                    })),
+                    .toSorted(sorterPeriodisering())
+                    .reduce<InnvilgelsesperiodeForTiltak[]>((acc, periode) => {
+                        const forrige = acc.at(-1);
+                        const fraOgMed = forrige
+                            ? nesteDag(forrige.periode.tilOgMed)
+                            : forlengesFraOgMed;
+
+                        return periode.periode.tilOgMed >= fraOgMed
+                            ? [
+                                  ...acc,
+                                  {
+                                      ...periode,
+                                      periode: { fraOgMed, tilOgMed: periode.periode.tilOgMed },
+                                  },
+                              ]
+                            : acc;
+                    }, []),
             };
         })
         .filter((it) => it.perioder.length > 0);
+
+/**
+ * Tiltaket forlenges ofte til deltakelsen slutter, så det er ingenting igjen å legge til etter den siste perioden.
+ * Da deles den siste perioden i to i stedet, slik at antall dager kan endres for den siste delen.
+ */
+const medSistePeriodeDelt = (
+    innvilgelse: InnvilgelseState,
+    payload: {
+        tiltak: TiltakNøkkel;
+        behandling: Rammebehandling;
+        vedtaksperiode?: Partial<Periode>;
+    },
+): InnvilgelseState | null => {
+    if (!innvilgelse.harValgtPeriode) {
+        return null;
+    }
+
+    const { tiltak, behandling, vedtaksperiode } = payload;
+    const forlengesFraOgMed = hentForlengesFraOgMedForTiltak(behandling, tiltak);
+    const perioder = innvilgelse.innvilgelsesperioder.tiltak.find((it) =>
+        erSammeTiltak(it, tiltak),
+    )?.perioder;
+    const siste = perioder?.at(-1);
+    const sisteInnvilgbare = hentTiltakSomKanVelges(behandling, [tiltak], vedtaksperiode)
+        .find((it) => erSammeTiltak(it, tiltak))
+        ?.innvilgbarePerioder.at(-1);
+
+    if (
+        !forlengesFraOgMed ||
+        !perioder ||
+        !siste ||
+        !sisteInnvilgbare ||
+        siste.periode.fraOgMed < forlengesFraOgMed ||
+        siste.periode.fraOgMed === siste.periode.tilOgMed ||
+        siste.periode.tilOgMed < sisteInnvilgbare.tilOgMed
+    ) {
+        return null;
+    }
+
+    const { fraOgMed, tilOgMed } = siste.periode;
+    const antallDager = dayjs(tilOgMed).diff(fraOgMed, 'day') + 1;
+    const førsteDelSlutter = leggTilDager(fraOgMed, Math.floor(antallDager / 2) - 1);
+
+    return {
+        ...innvilgelse,
+        innvilgelsesperioder: {
+            ...innvilgelse.innvilgelsesperioder,
+            tiltak: innvilgelse.innvilgelsesperioder.tiltak.map((it) =>
+                erSammeTiltak(it, tiltak)
+                    ? {
+                          ...it,
+                          perioder: [
+                              ...perioder.slice(0, -1),
+                              { ...siste, periode: { fraOgMed, tilOgMed: førsteDelSlutter } },
+                              { periode: { fraOgMed: nesteDag(førsteDelSlutter), tilOgMed } },
+                          ],
+                      }
+                    : it,
+            ),
+        },
+    };
+};
 
 const utenVidereførteTiltaksperioder = (
     innvilgelse: InnvilgelseState,

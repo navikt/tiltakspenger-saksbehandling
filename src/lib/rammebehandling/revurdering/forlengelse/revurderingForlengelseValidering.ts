@@ -47,7 +47,8 @@ export const revurderingForlengelseValidering = (
         };
     }
 
-    // Hvert tiltak kan ha hull, men forlengelsen samlet må være sammenhengende, og starte senest dagen etter vedtaket.
+    // Hvert tiltak forlenges sammenhengende fra dagen etter at det sist var innvilget, se hentPerioderSomForlenges.
+    // Forlengelsen samlet må også være sammenhengende, og starte senest dagen etter vedtaket.
     // Starter den tidligere, videreføres tiltakene i vedtaket fra samme dag, se medVidereførteTiltaksperioder.
     const innvilgedePerioder = hentInnvilgedePerioder(innvilgelse.innvilgelsesperioder);
     const errors: string[] = [];

@@ -224,6 +224,67 @@ describe('valg av tiltak ved forlengelse', () => {
     });
 });
 
+describe('perioder for et tiltak ved forlengelse', () => {
+    const leggTilPeriode: RevurderingForlengelseActions = {
+        superType,
+        type: 'leggTilTiltakPeriode',
+        payload: {
+            tiltak: { internDeltakelseId: DELTAKELSE, erReversertOpphør: false },
+            behandling: nyBehandling,
+            kanSendeInnHelgForMeldekort: sak.kanSendeInnHelgForMeldekort,
+            standardAntallDager: standardAntallDagerForForlengelse(nyBehandling, sak),
+        },
+    };
+
+    const fjernFørstePeriode: RevurderingForlengelseActions = {
+        superType,
+        type: 'fjernTiltakPeriode',
+        payload: {
+            tiltak: { internDeltakelseId: DELTAKELSE, erReversertOpphør: false },
+            index: 0,
+            behandling: nyBehandling,
+            kanSendeInnHelgForMeldekort: sak.kanSendeInnHelgForMeldekort,
+            standardAntallDager: standardAntallDagerForForlengelse(nyBehandling, sak),
+        },
+    };
+
+    const perioderForDeltakelsen = (state: RevurderingForlengelseState) =>
+        state.innvilgelse.innvilgelsesperioder.tiltak
+            .find((it) => it.internDeltakelseId === DELTAKELSE)
+            ?.perioder.map((it) => it.periode);
+
+    const valgt = reduser(forlengelseInitialState(nyBehandling), velgTiltak(DELTAKELSE, true));
+    const delt = reduser(valgt, leggTilPeriode);
+
+    test('forlenges tiltaket til deltakelsen slutter, deles den siste perioden i to når en periode legges til', () => {
+        expect(perioderForDeltakelsen(delt)).toEqual([
+            periode('2025-04-01', '2025-05-15'),
+            periode('2025-05-16', '2025-06-30'),
+        ]);
+    });
+
+    test('ellers legges en periode til etter den siste, til deltakelsen slutter', () => {
+        const state = reduser(valgt, settTilOgMed('2025-04-30', nyBehandling), leggTilPeriode);
+
+        expect(perioderForDeltakelsen(state)).toEqual([
+            periode('2025-04-01', '2025-04-30'),
+            periode('2025-05-01', '2025-06-30'),
+        ]);
+    });
+
+    test('den neste perioden starter dagen etter den forrige når til og med endres, så tiltaket forlenges sammenhengende', () => {
+        expect(
+            perioderForDeltakelsen(reduser(delt, settTilOgMed('2025-04-30', nyBehandling))),
+        ).toEqual([periode('2025-04-01', '2025-04-30'), periode('2025-05-01', '2025-06-30')]);
+    });
+
+    test('når den første perioden fjernes, starter den neste fra dagen tiltaket forlenges fra', () => {
+        expect(perioderForDeltakelsen(reduser(delt, fjernFørstePeriode))).toEqual([
+            periode('2025-04-01', '2025-06-30'),
+        ]);
+    });
+});
+
 describe('barnetillegg ved forlengelse', () => {
     test('barna fra vedtaket som forlenges forhåndsvelges med hele innvilgelsesperioden', () => {
         // Backend gir barna fra vedtaket uten periodene som ble valgt der
@@ -519,7 +580,7 @@ describe('tiltak som sluttet tidligere i vedtaket ved forlengelse', () => {
         expect(reduser(valgt, velg(DELTAKELSE, false))).toEqual(valgt);
     });
 
-    test('starter forlengelsen senere, videreføres tiltakene i vedtaket fra den dagen', () => {
+    test('et tiltak forlenges alltid fra dagen etter det sist var innvilget', () => {
         const state = reduser(forlengelseInitialState(behandling), velg(SLUTTET_TIDLIGERE, true), {
             superType,
             type: 'oppdaterTiltakPeriode',
@@ -533,12 +594,8 @@ describe('tiltak som sluttet tidligere i vedtaket ved forlengelse', () => {
         });
 
         expect(state.innvilgelse.innvilgelsesperioder.tiltak).toEqual([
-            innvilgelsesperiode(periode('2025-03-15', '2025-03-31'), {
-                internDeltakelseId: DELTAKELSE,
-            }),
-            innvilgelsesperiode(periode('2025-03-15', '2025-05-31'), {
-                internDeltakelseId: SLUTTET_TIDLIGERE,
-            }),
+            videreført,
+            forlengetFraMars,
         ]);
     });
 

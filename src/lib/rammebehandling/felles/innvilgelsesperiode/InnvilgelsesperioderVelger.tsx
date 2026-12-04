@@ -7,6 +7,7 @@ import {
     HGrid,
     HStack,
     InlineMessage,
+    Label,
     Select,
     Table,
     VStack,
@@ -55,6 +56,7 @@ import {
     erVidereførtFraVedtaket,
     hentAvgrensningForNyttTiltak,
     hentDelperioder,
+    hentForlengesFraOgMedForTiltak,
     hentTiltakSomKanVelges,
     MAKS_ANTALL_DAGER_PER_MELDEPERIODE,
     TiltakNøkkel,
@@ -581,21 +583,36 @@ const PeriodeDatovelgere = ({
         disabledPerioder: finnPeriodiseringHull(medPerioder),
     } as const;
 
+    // Ved forlengelse forlenges tiltaket sammenhengende, så hver periode starter dagen etter den forrige.
+    const erForlengelse = hentForlengesFraOgMedForTiltak(behandling, tiltak) !== null;
+
     return (
         <>
+            {erForlengelse ? (
+                <VStack gap={'space-8'}>
+                    <Label size={'small'} as={'span'}>
+                        {'Fra og med'}
+                    </Label>
+                    <BodyShort size={'small'} className={style.videreført}>
+                        {formaterDatotekst(periode.fraOgMed)}
+                    </BodyShort>
+                </VStack>
+            ) : (
+                <Datovelger
+                    {...felles}
+                    label={'Fra og med'}
+                    selected={periode.fraOgMed}
+                    value={datoTilDatoInputText(periode.fraOgMed)}
+                    onDateChange={(dato) => {
+                        if (dato) {
+                            oppdater({ fraOgMed: dateTilISOTekst(dato) });
+                        }
+                    }}
+                />
+            )}
             <Datovelger
                 {...felles}
-                label={'Fra og med'}
-                selected={periode.fraOgMed}
-                value={datoTilDatoInputText(periode.fraOgMed)}
-                onDateChange={(dato) => {
-                    if (dato) {
-                        oppdater({ fraOgMed: dateTilISOTekst(dato) });
-                    }
-                }}
-            />
-            <Datovelger
-                {...felles}
+                minDate={erForlengelse ? periode.fraOgMed : felles.minDate}
                 label={'Til og med'}
                 selected={periode.tilOgMed}
                 value={datoTilDatoInputText(periode.tilOgMed)}
