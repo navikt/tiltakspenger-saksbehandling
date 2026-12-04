@@ -19,6 +19,8 @@ import { erSladdet } from '~/utils/sladdetVerdi';
 import { hentInnvilgedePerioder } from '~/lib/rammebehandling/typer/Innvilgelsesperiode';
 import { RettMerknad } from '~/lib/rammebehandling/felles/barnetillegg/barn/BarnetilleggBarnValg';
 
+import style from './ForlengelseBarnetillegg.module.css';
+
 export const ForlengelseBarnetillegg = () => {
     const behandling = useForlengelseBehandling();
     const skjema = useRevurderingForlengelseSkjema();
@@ -109,12 +111,14 @@ export const ForlengelseBarnetillegg = () => {
                                                             : ': Gir ikke barnetillegg i forlengelsen'}
                                                     </span>
                                                     {!erSladdet(barn.fødselsdato) && (
-                                                        <RettMerknad
-                                                            fødselsdato={barn.fødselsdato.verdi}
-                                                            innvilgelsesperioder={
-                                                                innvilgelsesperioder
-                                                            }
-                                                        />
+                                                        <div className={style.merknad}>
+                                                            <RettMerknad
+                                                                fødselsdato={barn.fødselsdato.verdi}
+                                                                innvilgelsesperioder={
+                                                                    innvilgelsesperioder
+                                                                }
+                                                            />
+                                                        </div>
                                                     )}
                                                 </VStack>
                                             </List.Item>
