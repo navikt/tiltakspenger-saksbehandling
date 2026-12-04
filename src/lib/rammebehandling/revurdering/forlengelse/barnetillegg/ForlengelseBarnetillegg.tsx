@@ -118,6 +118,9 @@ export const ForlengelseBarnetillegg = () => {
                     {'Barnetillegget videreføres for barna i vedtaket som forlenges.'}
                     {' Barn som fyller 16 år i forlengelsen faller bort fra og med fødselsdagen.'}
                     {
+                        ' Starter forlengelsen før vedtaket slutter, videreføres barnetillegget i vedtaket uendret frem til dagen etter vedtaket.'
+                    }
+                    {
                         ' Er barnetillegget i vedtaket som forlenges registrert som antall barn per periode, utledes det fra søknaden. Endringer gjort i forhold til søknaden må da videreføres manuelt.'
                     }
                 </VedtakHjelpetekst>

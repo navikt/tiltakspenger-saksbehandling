@@ -8,7 +8,15 @@ import {
     Innvilgelsesperioder,
 } from '~/lib/rammebehandling/typer/Innvilgelsesperiode';
 import { erVidereførtFraVedtaket } from '~/lib/rammebehandling/felles/innvilgelsesperiode/innvilgelseForTiltakUtils';
-import { formaterDatotekst } from '~/utils/date';
+import { formaterDatotekst, formaterPeriode, forrigeDag, nesteDag } from '~/utils/date';
+import { hentLagretV1SomIkkeKanEndres } from '~/lib/rammebehandling/felles/barnetillegg/utils/barnetilleggSkjemaUtils';
+import { periodiserBarnetilleggFraBarn } from '~/lib/rammebehandling/felles/barnetillegg/utils/barnetilleggBarnUtils';
+import { barnetilleggFørBehandlingIPeriode } from '~/lib/rammebehandling/felles/barnetillegg/utils/hentBarnetilleggFraVedtakTidslinje';
+import { BarnetilleggPeriode } from '~/lib/rammebehandling/typer/Barnetillegg';
+import { erDatoIPeriode } from '~/utils/periode';
+import { MedPeriode, Periode } from '~/types/Periode';
+import { Dato } from '~/types/DatoTid';
+import { Nullable } from '~/types/UtilTypes';
 
 export const revurderingForlengelseValidering = (
     behandling: RevurderingForlengelse,
@@ -60,12 +68,68 @@ export const revurderingForlengelseValidering = (
         );
     }
 
+    const videreførtPeriode = hentVidereførtPeriode(innvilgedePerioder, forlengesFraOgMed);
+
+    if (
+        skjema.harEndretBarnetillegg &&
+        videreførtPeriode &&
+        !hentLagretV1SomIkkeKanEndres(behandling, skjema.erReadonly) &&
+        !erLiktVedtaket(
+            innvilgelse.harBarnetillegg
+                ? periodiserBarnetilleggFraBarn(
+                      innvilgelse.valgteBarn,
+                      innvilgedePerioder.map((it) => it.periode),
+                  )
+                : [],
+            barnetilleggFørBehandlingIPeriode(sak, behandling, videreførtPeriode),
+            videreførtPeriode,
+        )
+    ) {
+        errors.push(
+            `Barnetillegget i ${formaterPeriode(videreførtPeriode)} videreføres fra vedtaket som forlenges, og kan ikke endres.`,
+        );
+    }
+
     // Barnetillegget saksbehandler ikke har valgt selv, utleder backend på nytt når behandlingen lagres.
     const validering = validerInnvilgelse(sak, behandling, skjema, {
         validerBarnetillegg: skjema.harEndretBarnetillegg,
     });
 
     return { ...validering, errors: [...errors, ...validering.errors] };
+};
+
+// Delen av forlengelsen før dagen etter vedtaket, der vedtaket videreføres.
+const hentVidereførtPeriode = (
+    innvilgedePerioder: MedPeriode[],
+    forlengesFraOgMed: Dato,
+): Nullable<Periode> => {
+    const fraOgMed = innvilgedePerioder.at(0)?.periode.fraOgMed;
+
+    return fraOgMed && fraOgMed < forlengesFraOgMed
+        ? { fraOgMed, tilOgMed: forrigeDag(forlengesFraOgMed) }
+        : null;
+};
+
+/**
+ * Om antall barn er likt barnetillegget i vedtaket på hver dag i perioden, der dager uten barnetillegg regnes som 0 barn.
+ * Tilsvarer valideringen i backend.
+ */
+export const erLiktVedtaket = (
+    barnetillegg: BarnetilleggPeriode[],
+    vedtaketsBarnetillegg: BarnetilleggPeriode[],
+    periode: Periode,
+): boolean => {
+    const antallBarn = (periodisering: BarnetilleggPeriode[], dato: Dato) =>
+        periodisering.find((it) => erDatoIPeriode(dato, it.periode))?.antallBarn ?? 0;
+
+    // Antall barn endrer seg bare fra en periode starter eller dagen etter den slutter.
+    return [...barnetillegg, ...vedtaketsBarnetillegg]
+        .flatMap(({ periode }) => [periode.fraOgMed, nesteDag(periode.tilOgMed)])
+        .concat(periode.fraOgMed)
+        .filter((dato) => erDatoIPeriode(dato, periode))
+        .every(
+            (dato) => antallBarn(barnetillegg, dato) === antallBarn(vedtaketsBarnetillegg, dato),
+        );
 };
 
 // Saksopplysningene kan ha endret seg etter at forlengelsen ble lagret.

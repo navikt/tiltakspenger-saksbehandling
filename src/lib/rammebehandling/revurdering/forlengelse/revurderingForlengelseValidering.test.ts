@@ -6,7 +6,10 @@ import {
     periode,
     revurderingForlengelse,
 } from '~test/rammebehandling';
-import { forlengerTiltakSomIkkeKanForlenges } from '~/lib/rammebehandling/revurdering/forlengelse/revurderingForlengelseValidering';
+import {
+    erLiktVedtaket,
+    forlengerTiltakSomIkkeKanForlenges,
+} from '~/lib/rammebehandling/revurdering/forlengelse/revurderingForlengelseValidering';
 
 const KAN_FORLENGES = 'deltakelse_kan_forlenges';
 const KAN_IKKE_FORLENGES = 'deltakelse_kan_ikke_forlenges';
@@ -76,6 +79,71 @@ describe('forlengerTiltakSomIkkeKanForlenges', () => {
                         internDeltakelseId: KAN_FORLENGES,
                     }),
                 ]),
+            ),
+        ).toBe(true);
+    });
+});
+
+describe('erLiktVedtaket', () => {
+    const videreført = periode('2025-03-01', '2025-03-31');
+
+    test('samme antall barn er likt, uavhengig av hvordan periodene er delt opp', () => {
+        expect(
+            erLiktVedtaket(
+                [{ antallBarn: 1, periode: periode('2025-03-01', '2025-05-31') }],
+                [
+                    { antallBarn: 1, periode: periode('2025-01-01', '2025-03-14') },
+                    { antallBarn: 1, periode: periode('2025-03-15', '2025-03-31') },
+                ],
+                videreført,
+            ),
+        ).toBe(true);
+    });
+
+    test('dager uten barnetillegg regnes som 0 barn', () => {
+        expect(
+            erLiktVedtaket(
+                [],
+                [{ antallBarn: 0, periode: periode('2025-01-01', '2025-03-31') }],
+                videreført,
+            ),
+        ).toBe(true);
+    });
+
+    test('barn som faller bort i perioden i vedtaket, må falle bort samme dag', () => {
+        const vedtaket = [
+            { antallBarn: 2, periode: periode('2025-01-01', '2025-03-14') },
+            { antallBarn: 1, periode: periode('2025-03-15', '2025-03-31') },
+        ];
+
+        expect(
+            erLiktVedtaket(
+                [{ antallBarn: 1, periode: periode('2025-03-01', '2025-05-31') }],
+                vedtaket,
+                videreført,
+            ),
+        ).toBe(false);
+        expect(
+            erLiktVedtaket(
+                [
+                    { antallBarn: 2, periode: periode('2025-03-01', '2025-03-15') },
+                    { antallBarn: 1, periode: periode('2025-03-16', '2025-05-31') },
+                ],
+                vedtaket,
+                videreført,
+            ),
+        ).toBe(false);
+    });
+
+    test('barnetillegget kan endres etter perioden', () => {
+        expect(
+            erLiktVedtaket(
+                [
+                    { antallBarn: 1, periode: periode('2025-03-01', '2025-03-31') },
+                    { antallBarn: 2, periode: periode('2025-04-01', '2025-05-31') },
+                ],
+                [{ antallBarn: 1, periode: periode('2025-01-01', '2025-03-31') }],
+                videreført,
             ),
         ).toBe(true);
     });
