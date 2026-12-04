@@ -33,8 +33,6 @@ export const ForlengelsePeriodeVelger = () => {
         <BodyLong size={'small'}>
             {`Forlenger vedtaket med innvilgelse ${formaterPeriode(vedtak.opprinneligVedtaksperiode)}. `}
             {`Forlengelsen gjelder fra og med ${formaterDatotekst(fraOgMed)}. `}
-            {fraOgMed < forlengesFraOgMed &&
-                `Tiltakene som er innvilget i vedtaket fra og med ${formaterDatotekst(fraOgMed)}, videreføres. `}
             <InternLenke
                 href={behandlingUrl({
                     saksnummer: sak.saksnummer,

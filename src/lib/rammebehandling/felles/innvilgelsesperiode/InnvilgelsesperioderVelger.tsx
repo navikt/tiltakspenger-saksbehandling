@@ -352,7 +352,7 @@ const TiltakValg = ({
                         <HStack key={index} gap={'space-16'} align={'end'}>
                             {erVidereført(periode) ? (
                                 <BodyShort size={'small'} className={style.videreført}>
-                                    {`${formaterPeriode(periode)} videreføres fra vedtaket`}
+                                    {`${formaterPeriode(periode)} videreføres fra forrige vedtak`}
                                 </BodyShort>
                             ) : (
                                 <PeriodeDatovelgere
