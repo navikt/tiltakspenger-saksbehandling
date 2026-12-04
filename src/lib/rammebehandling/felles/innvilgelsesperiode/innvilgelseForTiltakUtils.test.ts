@@ -5,11 +5,13 @@ import {
     omgjøringIkkeValgt,
     periode,
     revurderingForlengelse,
+    sakMedInnvilgetVedtak,
     standardTiltaksdeltakelse,
     søknadsbehandlingIkkeValgt,
     tiltaksdeltakelse,
 } from '~test/rammebehandling';
 import {
+    hentAntallDagerIForlengetVedtak,
     hentAvgrensningForNyttTiltak,
     hentDelperioder,
     hentTiltakSomKanVelges,
@@ -297,5 +299,65 @@ describe('hentTiltakSomKanVelges ved forlengelse', () => {
             innvilgbarePerioder: [],
             erGyldig: true,
         });
+    });
+});
+
+describe('hentAntallDagerIForlengetVedtak', () => {
+    const behandling = revurderingForlengelse({
+        tiltaksdeltakelserIVedtaket: [
+            {
+                internDeltakelseId: 'deltakelse_1',
+                innvilgetIVedtaket: [periode('2025-01-01', '2025-03-31')],
+                forlengesFraOgMed: tilDato('2025-04-01'),
+                kanForlenges: true,
+            },
+            {
+                internDeltakelseId: 'deltakelse_sluttet_tidligere',
+                innvilgetIVedtaket: [periode('2025-01-01', '2025-02-28')],
+                forlengesFraOgMed: tilDato('2025-03-01'),
+                kanForlenges: true,
+            },
+        ],
+    });
+
+    const sak = sakMedInnvilgetVedtak(periode('2025-01-01', '2025-03-31'), {
+        vedtak: {
+            innvilgelsesperioder: {
+                tiltak: [
+                    tiltak('deltakelse_1', periode('2025-01-01', '2025-03-31')),
+                    tiltak('deltakelse_sluttet_tidligere', periode('2025-01-01', '2025-02-28')),
+                ],
+                antallDagerPerMeldeperiode: [
+                    antallDager(periode('2025-01-01', '2025-02-28'), 8),
+                    antallDager(periode('2025-03-01', '2025-03-31'), 6),
+                ],
+            },
+        },
+    });
+
+    test('er antall dager den siste dagen tiltaket var innvilget i vedtaket', () => {
+        expect(hentAntallDagerIForlengetVedtak(behandling, tiltakNøkkel('deltakelse_1'), sak)).toBe(
+            6,
+        );
+        expect(
+            hentAntallDagerIForlengetVedtak(
+                behandling,
+                tiltakNøkkel('deltakelse_sluttet_tidligere'),
+                sak,
+            ),
+        ).toBe(8);
+    });
+
+    test('er null for tiltak som ikke er i vedtaket, og når behandlingen ikke er en forlengelse', () => {
+        expect(
+            hentAntallDagerIForlengetVedtak(behandling, tiltakNøkkel('deltakelse_ny'), sak),
+        ).toBeNull();
+        expect(
+            hentAntallDagerIForlengetVedtak(
+                søknadsbehandlingIkkeValgt(),
+                tiltakNøkkel('deltakelse_1'),
+                sak,
+            ),
+        ).toBeNull();
     });
 });

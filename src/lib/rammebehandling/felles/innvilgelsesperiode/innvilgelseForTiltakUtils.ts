@@ -15,7 +15,14 @@ import {
     hentPerioderForReversertOpphørForDeltakelse,
     hentPerioderForReversertOpphørIVedtaksperioden,
 } from '~/lib/rammebehandling/felles/innvilgelsesperiode/reversertOpphør/reversertOpphørUtils';
-import { erFullstendigPeriode, overlappendePeriode, perioderOverlapper } from '~/utils/periode';
+import {
+    erDatoIPeriode,
+    erFullstendigPeriode,
+    overlappendePeriode,
+    perioderOverlapper,
+} from '~/utils/periode';
+import { SakProps } from '~/lib/sak/SakTyper';
+import { hentRammevedtak } from '~/lib/sak/sakUtils';
 import { isNonNullish } from '~/utils/object';
 import { datoMax, forrigeDag, formaterPeriode, nesteDag } from '~/utils/date';
 import { removeDuplicatesFilter } from '~/utils/array';
@@ -204,6 +211,33 @@ export const hentForlengesFraOgMedForTiltak = (
               (it) => it.internDeltakelseId === tiltak.internDeltakelseId,
           )?.forlengesFraOgMed ?? null)
         : null;
+
+/**
+ * Antall dager per meldeperiode i vedtaket som forlenges, den siste dagen tiltaket var innvilget i det.
+ * Er null når behandlingen ikke er en forlengelse, eller tiltaket ikke er i vedtaket.
+ */
+export const hentAntallDagerIForlengetVedtak = (
+    behandling: Rammebehandling,
+    tiltak: TiltakNøkkel,
+    sak: SakProps,
+): number | null => {
+    const forlengesFraOgMed = hentForlengesFraOgMedForTiltak(behandling, tiltak);
+
+    if (behandling.resultat !== RevurderingResultat.FORLENGELSE || forlengesFraOgMed === null) {
+        return null;
+    }
+
+    const sisteDag = forrigeDag(forlengesFraOgMed);
+
+    return (
+        hentRammevedtak(
+            sak,
+            behandling.forlengerRammevedtakId,
+        ).innvilgelsesperioder?.antallDagerPerMeldeperiode.find((it) =>
+            erDatoIPeriode(sisteDag, it.periode),
+        )?.antallDagerPerMeldeperiode ?? null
+    );
+};
 
 /**
  * Ved forlengelse videreføres periodene tiltaket er innvilget i vedtaket før dagen det kan forlenges fra.

@@ -54,6 +54,7 @@ import {
 import {
     erSammeTiltak,
     erVidereførtFraVedtaket,
+    hentAntallDagerIForlengetVedtak,
     hentAvgrensningForNyttTiltak,
     hentDelperioder,
     hentForlengesFraOgMedForTiltak,
@@ -230,7 +231,8 @@ const TiltakValg = ({
     vedtaksperiode,
 }: TiltakValgProps) => {
     const { behandling } = useBehandling();
-    const { kanSendeInnHelgForMeldekort } = useSak().sak;
+    const { sak } = useSak();
+    const { kanSendeInnHelgForMeldekort } = sak;
     const { erReadonly } = useBehandlingInnvilgelseSkjema();
     const dispatch = useBehandlingInnvilgelseSkjemaDispatch();
     const standardAntallDager = useStandardAntallDager();
@@ -241,6 +243,8 @@ const TiltakValg = ({
     const deltakelse = hentTiltaksdeltakelser(behandling).find(
         (it) => it.internDeltakelseId === internDeltakelseId,
     );
+
+    const antallDagerIForrigeVedtak = hentAntallDagerIForlengetVedtak(behandling, tiltak, sak);
 
     const perioder = valgt?.perioder ?? [];
 
@@ -315,6 +319,13 @@ const TiltakValg = ({
 
                 <VStack gap={'space-8'} className={classNames(visCheckbox && style.detaljer)}>
                     {deltakelse && <TiltaksdeltakelseOpplysninger deltakelse={deltakelse} />}
+
+                    {antallDagerIForrigeVedtak !== null && (
+                        <Opplysning
+                            navn={'Dager per meldeperiode i forrige vedtak'}
+                            verdi={antallDagerIForrigeVedtak.toString()}
+                        />
+                    )}
 
                     {!erGyldig && (
                         <InlineMessage status={'error'} size={'small'}>
