@@ -135,6 +135,7 @@ export const Personoversikt = () => {
                         sakId={sakId}
                         saksnummer={saksnummer}
                         behandlinger={rammebehandlinger}
+                        rammevedtak={alleRammevedtak}
                         className={classNames(styles.opprettBehandling, styles.tab)}
                     />
                 </Tabs.List>

@@ -1,6 +1,6 @@
 import { RevurderingResultat } from '~/lib/rammebehandling/typer/Revurdering';
 import { Infokort } from '~/lib/_felles/infokort/Infokort';
-import { CalendarIcon } from '@navikt/aksel-icons';
+import { ArrowRightIcon } from '@navikt/aksel-icons';
 import { ActionMenu, Loader } from '@navikt/ds-react';
 import { RammevedtakMedBehandling } from '~/lib/rammebehandling/typer/Rammevedtak';
 import { useStartRevurdering } from '~/lib/personoversikt/opprett-behandling/opprett-revurdering/useStartRevurdering';
@@ -42,7 +42,11 @@ export const ForlengVedtakMenyvalg = ({ sakId, vedtak }: Props) => {
                     });
                 }}
                 icon={
-                    startRevurderingLaster ? <Loader size="xsmall" /> : <CalendarIcon aria-hidden />
+                    startRevurderingLaster ? (
+                        <Loader size="xsmall" />
+                    ) : (
+                        <ArrowRightIcon aria-hidden />
+                    )
                 }
                 disabled={startRevurderingLaster}
             >

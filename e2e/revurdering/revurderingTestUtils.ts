@@ -7,6 +7,7 @@ import {
     innvilgelsesperioder,
     innvilgedePerioderFraDTO,
     periode,
+    revurderingForlengelse,
     revurderingInnvilgelse,
     revurderingStans,
     sakMedInnvilgetVedtak,
@@ -36,7 +37,7 @@ import type { SakId, SakProps } from '~/lib/sak/SakTyper';
 import type { Periode } from '~/types/Periode';
 import type { InnvilgbarSøknad, Spørsmålsbesvarelser } from '~/lib/søknad/søknadTyper';
 import { BESLUTTER_IDENT, http, HttpResponse, SAKSBEHANDLER_IDENT } from '../felles/e2eFelles';
-import { Tidspunkt, tilTidspunkt } from '~/types/DatoTid';
+import { Tidspunkt, tilDato, tilTidspunkt } from '~/types/DatoTid';
 
 export const SAKSNUMMER = '202501011001';
 export const SAK_ID: SakId = 'sak_1';
@@ -45,6 +46,7 @@ export const REVURDERING_ID: RammebehandlingId = 'beh_revurdering';
 
 /** Det innvilgede vedtaket på saken. Tiltaksdeltakelsen i saksopplysningene varer til 2025-06-30. */
 export const VEDTAKSPERIODE: Periode = periode('2025-01-01', '2025-03-31');
+export const FORLENGES_FRA_OG_MED = tilDato('2025-04-01');
 export const FØRSTE_DAG_SOM_GIR_RETT = VEDTAKSPERIODE.fraOgMed;
 export const SISTE_DAG_SOM_GIR_RETT = VEDTAKSPERIODE.tilOgMed;
 
@@ -74,7 +76,7 @@ const søknadMedSvar = (): InnvilgbarSøknad => ({
     } satisfies Spørsmålsbesvarelser,
 });
 
-/** Sak med ett innvilget vedtak, som kan omgjøres, og eventuelt en revurdering. */
+/** Sak med ett innvilget vedtak, som kan omgjøres og forlenges, og eventuelt en revurdering. */
 export const lagSak = (revurdering: Revurdering | null): SakProps => {
     const sak = sakMedInnvilgetVedtak(VEDTAKSPERIODE, {
         søknadsbehandling: søknadsbehandlingInnvilgelse({
@@ -90,6 +92,10 @@ export const lagSak = (revurdering: Revurdering | null): SakProps => {
                 OMGJØR: {
                     type: RammevedtakKommandoType.OMGJØR,
                     perioderSomKanOmgjøres: [VEDTAKSPERIODE],
+                },
+                FORLENG: {
+                    type: RammevedtakKommandoType.FORLENG,
+                    forlengesFraOgMed: FORLENGES_FRA_OG_MED,
                 },
             },
         },
@@ -129,6 +135,12 @@ export const lagStartetRevurdering = (body: StartRevurderingDTO): Revurdering =>
             return revurderingStans(felles);
         case RevurderingResultat.INNVILGELSE:
             return revurderingInnvilgelse(felles);
+        case RevurderingResultat.FORLENGELSE:
+            return revurderingForlengelse({
+                ...felles,
+                forlengerRammevedtakId: body.rammevedtakIdSomForlenges ?? VEDTAK_ID,
+                forlengesFraOgMed: FORLENGES_FRA_OG_MED,
+            });
         case RevurderingResultat.OMGJØRING:
             return omgjøringIkkeValgt({
                 ...felles,
