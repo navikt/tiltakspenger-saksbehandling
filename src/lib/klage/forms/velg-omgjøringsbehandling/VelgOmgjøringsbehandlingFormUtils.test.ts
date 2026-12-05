@@ -37,17 +37,6 @@ describe('velgOmgjøringsbehandlingFormValidation', () => {
         expect(Object.keys(resultat.errors)).toEqual([feltnavn]);
     });
 
-    test('revurdering til innvilgelse krever ingen flere valg', () => {
-        const data = skjema({
-            behandlingstype: VelgOmgjøringsbehandlingTyper.REVURDERING_INNVILGELSE,
-            søknadId: '',
-            vedtakSomSkalOmgjøres: '',
-            kjedeId: '',
-        });
-
-        expect(velgOmgjøringsbehandlingFormValidation(data)).toEqual({ values: data, errors: {} });
-    });
-
     test('felter som hører til en annen behandlingstype valideres ikke', () => {
         const resultat = velgOmgjøringsbehandlingFormValidation(
             skjema({
@@ -85,19 +74,6 @@ describe('velgOmgjøringsbehandlingFormDataTilOpprettBehandlingRequest', () => {
             type: 'REVURDERING_OMGJØRING',
             søknadId: null,
             vedtakIdSomSkalOmgjøres: 'vedtak_1',
-            kjedeId: null,
-        });
-    });
-
-    test('revurdering til innvilgelse sender verken søknad eller vedtak', () => {
-        expect(
-            velgOmgjøringsbehandlingFormDataTilOpprettBehandlingRequest(
-                skjema({ behandlingstype: VelgOmgjøringsbehandlingTyper.REVURDERING_INNVILGELSE }),
-            ),
-        ).toEqual({
-            type: 'REVURDERING_INNVILGELSE',
-            søknadId: null,
-            vedtakIdSomSkalOmgjøres: null,
             kjedeId: null,
         });
     });

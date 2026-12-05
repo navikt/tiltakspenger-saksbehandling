@@ -7,8 +7,6 @@ import {
     RevurderingResultat,
 } from '~/lib/rammebehandling/typer/Revurdering';
 import {
-    hentForlengelseAntallDager,
-    hentForlengelseTilOgMed,
     RevurderingForlengelseContext,
     useForlengelseBehandling,
     useRevurderingForlengelseSkjema,
@@ -36,18 +34,14 @@ const tilDTO = (
     skjema: RevurderingForlengelseContext,
 ): Nullable<OppdaterRevurderingForlengelseDTO> => {
     const { innvilgelse, harEndretBarnetillegg } = skjema;
-    const tilOgMed = hentForlengelseTilOgMed(skjema);
 
-    if (!innvilgelse.harValgtPeriode || !tilOgMed) {
+    if (!innvilgelse.harValgtPeriode) {
         return null;
     }
 
     return {
         resultat: RevurderingResultat.FORLENGELSE,
-        tilOgMed,
-        internDeltakelseId:
-            innvilgelse.innvilgelsesperioder.tiltak.atNonNull(-1).internDeltakelseId,
-        antallDagerPerMeldeperiode: hentForlengelseAntallDager(innvilgelse),
+        innvilgelsesperioder: innvilgelse.innvilgelsesperioder,
         begrunnelseVilkårsvurdering: skjema.textAreas.begrunnelse.getValue(),
         fritekstTilVedtaksbrev: skjema.textAreas.brevtekst.getValue(),
         skalJournalføreNotat: tilSkalJournalføreNotatDTO(skjema),

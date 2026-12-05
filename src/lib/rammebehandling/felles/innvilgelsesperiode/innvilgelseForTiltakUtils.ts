@@ -15,12 +15,23 @@ import {
     hentPerioderForReversertOpphørForDeltakelse,
     hentPerioderForReversertOpphørIVedtaksperioden,
 } from '~/lib/rammebehandling/felles/innvilgelsesperiode/reversertOpphør/reversertOpphørUtils';
-import { erFullstendigPeriode, overlappendePeriode, perioderOverlapper } from '~/utils/periode';
+import {
+    erDatoIPeriode,
+    erFullstendigPeriode,
+    overlappendePeriode,
+    perioderOverlapper,
+} from '~/utils/periode';
+import { SakProps } from '~/lib/sak/SakTyper';
+import { hentRammevedtak } from '~/lib/sak/sakUtils';
 import { isNonNullish } from '~/utils/object';
-import { forrigeDag, formaterPeriode, nesteDag } from '~/utils/date';
+import { datoMax, forrigeDag, formaterPeriode, nesteDag } from '~/utils/date';
 import { removeDuplicatesFilter } from '~/utils/array';
 import { Dato } from '~/types/DatoTid';
 import { delOppTiltaksdeltakelser } from '~/lib/rammebehandling/saksopplysninger/tiltak/tiltaksdeltakelseVisning';
+import {
+    RevurderingForlengelse,
+    RevurderingResultat,
+} from '~/lib/rammebehandling/typer/Revurdering';
 
 export const ANTALL_DAGER_DEFAULT = 10;
 export const MAKS_ANTALL_DAGER_PER_MELDEPERIODE = 14;
@@ -50,33 +61,17 @@ export type TiltakSomKanVelges = TiltakNøkkel & {
  * Tiltakene saksbehandler kan velge å innvilge for, i fast rekkefølge.
  * Vanlige tiltak kommer først, i samme rekkefølge som i saksopplysningene, deretter reverserte opphør, og til slutt valgte tiltak som ikke lenger kan innvilges.
  * Reversert opphør kan bare velges ved omgjøring, for perioder innenfor vedtaksperioden.
+ * Ved forlengelse kan bare tiltakene i vedtaket velges, se hentTiltakSomKanForlenges.
  */
 export const hentTiltakSomKanVelges = (
     behandling: Rammebehandling,
     valgte: TiltakNøkkel[],
     vedtaksperiode?: Partial<Periode>,
 ): TiltakSomKanVelges[] => {
-    const innvilgbare = hentInnvilgbarePerioder(behandling);
-
-    const { aktuelle, historiske } = delOppTiltaksdeltakelser(
-        hentTiltaksdeltakelser(behandling),
-        behandling.saksopplysninger.periode,
-    );
-    const rekkefølge = [...aktuelle, ...historiske].map((it) => it.internDeltakelseId);
-    const indeks = (internDeltakelseId: string) => {
-        const i = rekkefølge.indexOf(internDeltakelseId);
-        return i === -1 ? rekkefølge.length : i;
-    };
-
-    const vanlige: TiltakSomKanVelges[] = innvilgbare
-        .toSorted((a, b) => indeks(a.internDeltakelseId) - indeks(b.internDeltakelseId))
-        .map((it) => ({
-            internDeltakelseId: it.internDeltakelseId,
-            erReversertOpphør: false,
-            typeNavn: tiltakVisningsnavn(it.typeNavn, it.periode, innvilgbare),
-            innvilgbarePerioder: [it.periode],
-            erGyldig: true,
-        }));
+    const vanlige =
+        behandling.resultat === RevurderingResultat.FORLENGELSE
+            ? hentTiltakSomKanForlenges(behandling, valgte)
+            : hentVanligeTiltak(behandling);
 
     const reversertOpphørIder = [
         ...(vedtaksperiode
@@ -119,6 +114,142 @@ export const hentTiltakSomKanVelges = (
         }));
 
     return [...gyldige, ...ugyldige];
+};
+
+const hentVanligeTiltak = (behandling: Rammebehandling): TiltakSomKanVelges[] => {
+    const innvilgbare = hentInnvilgbarePerioder(behandling);
+
+    const { aktuelle, historiske } = delOppTiltaksdeltakelser(
+        hentTiltaksdeltakelser(behandling),
+        behandling.saksopplysninger.periode,
+    );
+    const rekkefølge = [...aktuelle, ...historiske].map((it) => it.internDeltakelseId);
+    const indeks = (internDeltakelseId: string) => {
+        const i = rekkefølge.indexOf(internDeltakelseId);
+        return i === -1 ? rekkefølge.length : i;
+    };
+
+    return innvilgbare
+        .toSorted((a, b) => indeks(a.internDeltakelseId) - indeks(b.internDeltakelseId))
+        .map((it) => ({
+            internDeltakelseId: it.internDeltakelseId,
+            erReversertOpphør: false,
+            typeNavn: tiltakVisningsnavn(it.typeNavn, it.periode, innvilgbare),
+            innvilgbarePerioder: [it.periode],
+            erGyldig: true,
+        }));
+};
+
+/**
+ * Tiltakene i vedtaket som forlenges, i samme rekkefølge som backend gir dem.
+ * Hvert tiltak kan forlenges fra og med dagen etter at det sist var innvilget i vedtaket.
+ * Et valgt tiltak som ikke kan forlenges, tas med uten perioder det kan innvilges for, siden det har perioder som videreføres fra vedtaket.
+ */
+const hentTiltakSomKanForlenges = (
+    behandling: RevurderingForlengelse,
+    valgte: TiltakNøkkel[],
+): TiltakSomKanVelges[] => {
+    const innvilgbare = hentInnvilgbarePerioder(behandling);
+    const tiltaksdeltakelser = hentTiltaksdeltakelser(behandling);
+
+    const tiltak = behandling.tiltaksdeltakelserIVedtaket.flatMap(
+        ({ internDeltakelseId, forlengesFraOgMed, kanForlenges }) => {
+            const perioder = innvilgbare.filter(
+                (it) => it.internDeltakelseId === internDeltakelseId,
+            );
+            const forlengbarePerioder = kanForlenges
+                ? perioder
+                      .filter((it) => it.periode.tilOgMed >= forlengesFraOgMed)
+                      .map((it) => ({
+                          fraOgMed: datoMax(it.periode.fraOgMed, forlengesFraOgMed),
+                          tilOgMed: it.periode.tilOgMed,
+                      }))
+                : [];
+            const erValgt = valgte.some(
+                (it) => !it.erReversertOpphør && it.internDeltakelseId === internDeltakelseId,
+            );
+
+            if (forlengbarePerioder.length === 0 && !erValgt) {
+                return [];
+            }
+
+            return [
+                {
+                    internDeltakelseId,
+                    typeNavn:
+                        perioder.at(0)?.typeNavn ??
+                        tiltaksdeltakelser.find(
+                            (it) => it.internDeltakelseId === internDeltakelseId,
+                        )?.typeNavn ??
+                        `Tiltak med id ${internDeltakelseId}`,
+                    periode: forlengbarePerioder.at(0) ?? perioder.at(0)?.periode,
+                    innvilgbarePerioder: forlengbarePerioder,
+                },
+            ];
+        },
+    );
+
+    return tiltak.map((it) => ({
+        internDeltakelseId: it.internDeltakelseId,
+        erReversertOpphør: false,
+        typeNavn: it.periode ? tiltakVisningsnavn(it.typeNavn, it.periode, tiltak) : it.typeNavn,
+        innvilgbarePerioder: it.innvilgbarePerioder,
+        erGyldig: true,
+    }));
+};
+
+/**
+ * Dagen tiltaket kan forlenges fra ved forlengelse, som er dagen etter at det sist var innvilget i vedtaket som forlenges.
+ * Er null når behandlingen ikke er en forlengelse, eller tiltaket ikke er i vedtaket.
+ */
+export const hentForlengesFraOgMedForTiltak = (
+    behandling: Rammebehandling,
+    tiltak: TiltakNøkkel,
+): Dato | null =>
+    behandling.resultat === RevurderingResultat.FORLENGELSE && !tiltak.erReversertOpphør
+        ? (behandling.tiltaksdeltakelserIVedtaket.find(
+              (it) => it.internDeltakelseId === tiltak.internDeltakelseId,
+          )?.forlengesFraOgMed ?? null)
+        : null;
+
+/**
+ * Antall dager per meldeperiode i vedtaket som forlenges, den siste dagen tiltaket var innvilget i det.
+ * Er null når behandlingen ikke er en forlengelse, eller tiltaket ikke er i vedtaket.
+ */
+export const hentAntallDagerIForlengetVedtak = (
+    behandling: Rammebehandling,
+    tiltak: TiltakNøkkel,
+    sak: SakProps,
+): number | null => {
+    const forlengesFraOgMed = hentForlengesFraOgMedForTiltak(behandling, tiltak);
+
+    if (behandling.resultat !== RevurderingResultat.FORLENGELSE || forlengesFraOgMed === null) {
+        return null;
+    }
+
+    const sisteDag = forrigeDag(forlengesFraOgMed);
+
+    return (
+        hentRammevedtak(
+            sak,
+            behandling.forlengerRammevedtakId,
+        ).innvilgelsesperioder?.antallDagerPerMeldeperiode.find((it) =>
+            erDatoIPeriode(sisteDag, it.periode),
+        )?.antallDagerPerMeldeperiode ?? null
+    );
+};
+
+/**
+ * Ved forlengelse videreføres periodene tiltaket er innvilget i vedtaket før dagen det kan forlenges fra.
+ * De kan ikke endres i forlengelsen.
+ */
+export const erVidereførtFraVedtaket = (
+    behandling: Rammebehandling,
+    tiltak: TiltakNøkkel,
+    periode: Periode,
+): boolean => {
+    const forlengesFraOgMed = hentForlengesFraOgMedForTiltak(behandling, tiltak);
+    return forlengesFraOgMed !== null && periode.fraOgMed < forlengesFraOgMed;
 };
 
 // Skiller tiltak av samme type med periodene deres
@@ -328,8 +459,8 @@ const antallDagerOverlapp = (a: Periode, b: Periode): number => {
  * En delperiode beholder antall dager fra den overlappende delperioden i [forrige] med de samme tiltakene som overlapper mest.
  * Er en periode for et tiltak endret, foretrekkes delperiodene som overlappet perioden før den ble endret, se [redigert].
  * Slik beholder perioden som endres sitt antall dager, også når den utvides inn i en annen periode.
- * Ellers forhåndsutfylles den med summen av antall dager fra tiltaksdeltakelsene i saksopplysningene,
- * maks 14, eller 10 dersom det ikke kan meldes for helg.
+ * Ellers forhåndsutfylles den med [standardAntallDager] for tiltakene i delperioden.
+ * Uten den brukes summen av antall dager fra tiltaksdeltakelsene i saksopplysningene, maks 14, eller 10 dersom det ikke kan meldes for helg.
  */
 export const tilpassAntallDager = (
     behandling: Rammebehandling,
@@ -337,6 +468,8 @@ export const tilpassAntallDager = (
     forrige: Innvilgelsesperioder,
     kanMeldeHelg: boolean,
     redigert?: RedigertPeriode,
+    standardAntallDager: (tiltak: TiltakNøkkel[]) => number = (tiltak) =>
+        antallDagerForTiltakene(behandling, tiltak, kanMeldeHelg),
 ): AntallDagerForPeriode[] => {
     const forrigeAntallDager = tilInnvilgelsesperioderSkjema(forrige).antallDagerPerMeldeperiode;
     const forrigeDelperioder = hentDelperioder(forrige.tiltak).map((delperiode, index) => ({
@@ -370,7 +503,7 @@ export const tilpassAntallDager = (
             periode,
             antallDagerPerMeldeperiode:
                 mestOverlappende?.antallDagerPerMeldeperiode ??
-                antallDagerForTiltakene(behandling, tiltakIPerioden, kanMeldeHelg),
+                standardAntallDager(tiltakIPerioden),
         };
     });
 };

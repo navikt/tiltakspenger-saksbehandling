@@ -1,4 +1,4 @@
-import { Fragment, useEffect } from 'react';
+import { Fragment, ReactNode, useEffect, useMemo } from 'react';
 import {
     BodyShort,
     Button,
@@ -7,6 +7,7 @@ import {
     HGrid,
     HStack,
     InlineMessage,
+    Label,
     Select,
     Table,
     VStack,
@@ -52,8 +53,11 @@ import {
 } from '~/lib/rammebehandling/felles/innvilgelsesperiode/reversertOpphør/ReversertOpphørMerking';
 import {
     erSammeTiltak,
+    erVidereførtFraVedtaket,
+    hentAntallDagerIForlengetVedtak,
     hentAvgrensningForNyttTiltak,
     hentDelperioder,
+    hentForlengesFraOgMedForTiltak,
     hentTiltakSomKanVelges,
     MAKS_ANTALL_DAGER_PER_MELDEPERIODE,
     TiltakNøkkel,
@@ -61,6 +65,7 @@ import {
     TiltakSomKanVelges,
 } from '~/lib/rammebehandling/felles/innvilgelsesperiode/innvilgelseForTiltakUtils';
 import { hentTiltaksdeltakelser } from '~/lib/rammebehandling/rammebehandlingUtils';
+import { Tiltaksdeltakelse } from '~/lib/rammebehandling/typer/Tiltaksdeltakelse';
 import { Datovelger } from '~/lib/_felles/datovelger/Datovelger';
 import { useSak } from '~/lib/sak/SakContext';
 import {
@@ -70,11 +75,22 @@ import {
     formaterPeriode,
 } from '~/utils/date';
 
+import { StandardAntallDager } from '~/lib/rammebehandling/context/innvilgelse/slices/innvilgelsesperiodeContext';
+import { standardAntallDagerForForlengelse } from '~/lib/rammebehandling/context/revurdering/revurderingForlengelseSkjemaContext';
+
 import style from './InnvilgelsesperioderVelger.module.css';
 
-export const InnvilgelsesperioderVelger = () => {
+type InnvilgelsesperioderVelgerProps = {
+    // Vises øverst i seksjonen.
+    intro?: ReactNode;
+    // Erstatter standardtittelen over tiltakene, og null skjuler den.
+    tittel?: string | null;
+};
+
+export const InnvilgelsesperioderVelger = ({ intro, tittel }: InnvilgelsesperioderVelgerProps) => {
     const { behandling } = useBehandling();
     const { kanSendeInnHelgForMeldekort } = useSak().sak;
+    const standardAntallDager = useStandardAntallDager();
 
     const skjema = useBehandlingInnvilgelseSkjema();
     const { innvilgelse, erReadonly } = skjema;
@@ -115,6 +131,7 @@ export const InnvilgelsesperioderVelger = () => {
                         ettTiltak,
                         vedtaksperiode,
                     ),
+                    standardAntallDager,
                 },
             });
         }
@@ -126,6 +143,7 @@ export const InnvilgelsesperioderVelger = () => {
         behandling,
         kanSendeInnHelgForMeldekort,
         vedtaksperiode,
+        standardAntallDager,
     ]);
 
     if (tiltakSomKanVelges.length === 0) {
@@ -142,19 +160,23 @@ export const InnvilgelsesperioderVelger = () => {
         <VedtakSeksjon>
             <VedtakSeksjon.FullBredde>
                 <VStack gap={'space-16'}>
+                    {intro}
                     {!erReadonly && (
                         <TiltaksdeltakelsenErEndretVarsel
                             behandling={behandling}
                             innvilgelsesperioder={innvilgelsesperioder.tiltak}
                         />
                     )}
-                    <BodyShort size={'medium'} weight={'semibold'}>
-                        {erReadonly
-                            ? 'Tiltak'
-                            : ettTiltak
-                              ? 'Innvilgelsesperioder'
-                              : 'Tiltak og innvilgelsesperioder'}
-                    </BodyShort>
+                    {tittel !== null && (
+                        <BodyShort size={'medium'} weight={'semibold'}>
+                            {tittel ??
+                                (erReadonly
+                                    ? 'Tiltak'
+                                    : ettTiltak
+                                      ? 'Innvilgelsesperioder'
+                                      : 'Tiltak og innvilgelsesperioder')}
+                        </BodyShort>
+                    )}
 
                     {tiltakSomKanVelges.map((tiltak) => (
                         <TiltakValg
@@ -209,9 +231,11 @@ const TiltakValg = ({
     vedtaksperiode,
 }: TiltakValgProps) => {
     const { behandling } = useBehandling();
-    const { kanSendeInnHelgForMeldekort } = useSak().sak;
+    const { sak } = useSak();
+    const { kanSendeInnHelgForMeldekort } = sak;
     const { erReadonly } = useBehandlingInnvilgelseSkjema();
     const dispatch = useBehandlingInnvilgelseSkjemaDispatch();
+    const standardAntallDager = useStandardAntallDager();
 
     const { internDeltakelseId, erReversertOpphør, typeNavn, innvilgbarePerioder, erGyldig } =
         tiltak;
@@ -220,7 +244,16 @@ const TiltakValg = ({
         (it) => it.internDeltakelseId === internDeltakelseId,
     );
 
+    const antallDagerIForrigeVedtak = hentAntallDagerIForlengetVedtak(behandling, tiltak, sak);
+
     const perioder = valgt?.perioder ?? [];
+
+    // Ved forlengelse er tiltaket valgt når det forlenges, og periodene som videreføres fra vedtaket kan ikke endres.
+    const erVidereført = (periode: Periode) => erVidereførtFraVedtaket(behandling, tiltak, periode);
+    const antallPerioderSomKanEndres = perioder.filter(
+        ({ periode }) => !erVidereført(periode),
+    ).length;
+    const erValgt = antallPerioderSomKanEndres > 0;
 
     const navn = erReversertOpphør ? `${typeNavn} – reversert opphør` : typeNavn;
 
@@ -229,9 +262,11 @@ const TiltakValg = ({
         erFullstendigPeriode(vedtaksperiode) &&
         perioder.some(({ periode }) => !inneholderHelePerioden(vedtaksperiode, periode));
 
-    const ugyldigeTiltaksdeltakelser = perioder
-        .map(({ periode }) => finnUgyldigTiltaksdeltakelse(behandling, tiltak, periode))
-        .filter((it) => it !== null);
+    const ugyldigeTiltaksdeltakelser = valgt
+        ? perioder
+              .map(({ periode }) => finnUgyldigTiltaksdeltakelse(behandling, valgt, periode))
+              .filter((it) => it !== null)
+        : [];
 
     const harFeil =
         !!valgt &&
@@ -251,9 +286,9 @@ const TiltakValg = ({
                         <Checkbox
                             size={'small'}
                             hideLabel={true}
-                            checked={!!valgt}
+                            checked={erValgt}
                             readOnly={erReadonly}
-                            disabled={!valgt && !erGyldig}
+                            disabled={!erValgt && (!erGyldig || innvilgbarePerioder.length === 0)}
                             onChange={(event) =>
                                 dispatch({
                                     type: 'velgTiltak',
@@ -268,6 +303,7 @@ const TiltakValg = ({
                                             tiltak,
                                             vedtaksperiode,
                                         ),
+                                        standardAntallDager,
                                     },
                                 })
                             }
@@ -282,17 +318,13 @@ const TiltakValg = ({
                 </HStack>
 
                 <VStack gap={'space-8'} className={classNames(visCheckbox && style.detaljer)}>
-                    {deltakelse && (
-                        <>
-                            <Opplysning
-                                navn={'Deltakelsesperiode'}
-                                verdi={formaterÅpenPeriode(deltakelse.periode)}
-                            />
-                            <Opplysning
-                                navn={'Antall dager per uke'}
-                                verdi={deltakelse.antallDagerPerUke?.toString() ?? 'Ikke oppgitt'}
-                            />
-                        </>
+                    {deltakelse && <TiltaksdeltakelseOpplysninger deltakelse={deltakelse} />}
+
+                    {antallDagerIForrigeVedtak !== null && (
+                        <Opplysning
+                            navn={'Dager per meldeperiode i forrige vedtak'}
+                            verdi={antallDagerIForrigeVedtak.toString()}
+                        />
                     )}
 
                     {!erGyldig && (
@@ -331,12 +363,18 @@ const TiltakValg = ({
                 <VStack gap={'space-8'}>
                     {perioder.map(({ periode }, index) => (
                         <HStack key={index} gap={'space-16'} align={'end'}>
-                            <PeriodeDatovelgere
-                                tiltak={tiltak}
-                                periode={periode}
-                                index={index}
-                                innvilgbarePerioder={innvilgbarePerioder}
-                            />
+                            {erVidereført(periode) ? (
+                                <BodyShort size={'small'} className={style.videreført}>
+                                    {`${formaterPeriode(periode)} videreføres fra forrige vedtak`}
+                                </BodyShort>
+                            ) : (
+                                <PeriodeDatovelgere
+                                    tiltak={tiltak}
+                                    periode={periode}
+                                    index={index}
+                                    innvilgbarePerioder={innvilgbarePerioder}
+                                />
+                            )}
                             {antallDager && (
                                 <AntallDagerVelger
                                     label={'Dager per meldeperiode'}
@@ -346,29 +384,32 @@ const TiltakValg = ({
                                     antallDager={antallDager}
                                 />
                             )}
-                            {!erReadonly && perioder.length > 1 && (
-                                <Button
-                                    type={'button'}
-                                    variant={'tertiary'}
-                                    size={'small'}
-                                    icon={<TrashIcon title={'Fjern periode'} />}
-                                    onClick={() =>
-                                        dispatch({
-                                            type: 'fjernTiltakPeriode',
-                                            payload: {
-                                                tiltak,
-                                                index,
-                                                behandling,
-                                                kanSendeInnHelgForMeldekort,
-                                            },
-                                        })
-                                    }
-                                />
-                            )}
+                            {!erReadonly &&
+                                !erVidereført(periode) &&
+                                antallPerioderSomKanEndres > 1 && (
+                                    <Button
+                                        type={'button'}
+                                        variant={'tertiary'}
+                                        size={'small'}
+                                        icon={<TrashIcon title={'Fjern periode'} />}
+                                        onClick={() =>
+                                            dispatch({
+                                                type: 'fjernTiltakPeriode',
+                                                payload: {
+                                                    tiltak,
+                                                    index,
+                                                    behandling,
+                                                    kanSendeInnHelgForMeldekort,
+                                                    standardAntallDager,
+                                                },
+                                            })
+                                        }
+                                    />
+                                )}
                         </HStack>
                     ))}
 
-                    {!erReadonly && erGyldig && (
+                    {!erReadonly && erGyldig && erValgt && (
                         <Button
                             type={'button'}
                             variant={'secondary'}
@@ -383,6 +424,7 @@ const TiltakValg = ({
                                         behandling,
                                         kanSendeInnHelgForMeldekort,
                                         vedtaksperiode,
+                                        standardAntallDager,
                                     },
                                 })
                             }
@@ -402,7 +444,7 @@ type AntallDagerForDelperioderProps = {
 };
 
 // Periodene for de valgte tiltakene deles opp der tiltakene starter eller slutter, og hver delperiode får sitt eget antall dager
-const AntallDagerForDelperioder = ({
+export const AntallDagerForDelperioder = ({
     innvilgelsesperioder,
     tiltakSomKanVelges,
 }: AntallDagerForDelperioderProps) => {
@@ -470,7 +512,12 @@ type AntallDagerVelgerProps = {
     antallDager: AntallDagerForPeriode[];
 };
 
-export const AntallDagerVelger = ({ label, hideLabel, index, antallDager }: AntallDagerVelgerProps) => {
+export const AntallDagerVelger = ({
+    label,
+    hideLabel,
+    index,
+    antallDager,
+}: AntallDagerVelgerProps) => {
     const { erReadonly } = useBehandlingInnvilgelseSkjema();
     const dispatch = useBehandlingInnvilgelseSkjemaDispatch();
 
@@ -520,6 +567,7 @@ const PeriodeDatovelgere = ({
     const { kanSendeInnHelgForMeldekort } = useSak().sak;
     const { erReadonly } = useBehandlingInnvilgelseSkjema();
     const dispatch = useBehandlingInnvilgelseSkjemaDispatch();
+    const standardAntallDager = useStandardAntallDager();
 
     const medPerioder = innvilgbarePerioder.map((it) => ({ periode: it }));
     const total = medPerioder.length > 0 ? periodiseringTotalPeriode(medPerioder) : undefined;
@@ -533,6 +581,7 @@ const PeriodeDatovelgere = ({
                 periodeOppdatering,
                 behandling,
                 kanSendeInnHelgForMeldekort,
+                standardAntallDager,
             },
         });
 
@@ -545,21 +594,36 @@ const PeriodeDatovelgere = ({
         disabledPerioder: finnPeriodiseringHull(medPerioder),
     } as const;
 
+    // Ved forlengelse forlenges tiltaket sammenhengende, så hver periode starter dagen etter den forrige.
+    const erForlengelse = hentForlengesFraOgMedForTiltak(behandling, tiltak) !== null;
+
     return (
         <>
+            {erForlengelse ? (
+                <VStack gap={'space-8'}>
+                    <Label size={'small'} as={'span'}>
+                        {'Fra og med'}
+                    </Label>
+                    <BodyShort size={'small'} className={style.videreført}>
+                        {formaterDatotekst(periode.fraOgMed)}
+                    </BodyShort>
+                </VStack>
+            ) : (
+                <Datovelger
+                    {...felles}
+                    label={'Fra og med'}
+                    selected={periode.fraOgMed}
+                    value={datoTilDatoInputText(periode.fraOgMed)}
+                    onDateChange={(dato) => {
+                        if (dato) {
+                            oppdater({ fraOgMed: dateTilISOTekst(dato) });
+                        }
+                    }}
+                />
+            )}
             <Datovelger
                 {...felles}
-                label={'Fra og med'}
-                selected={periode.fraOgMed}
-                value={datoTilDatoInputText(periode.fraOgMed)}
-                onDateChange={(dato) => {
-                    if (dato) {
-                        oppdater({ fraOgMed: dateTilISOTekst(dato) });
-                    }
-                }}
-            />
-            <Datovelger
-                {...felles}
+                minDate={erForlengelse ? periode.fraOgMed : felles.minDate}
                 label={'Til og med'}
                 selected={periode.tilOgMed}
                 value={datoTilDatoInputText(periode.tilOgMed)}
@@ -591,6 +655,20 @@ const InnvilgedePerioderVarsler = ({
     </VedtaksperioderUtenInnvilgelseVarsel>
 );
 
+export const TiltaksdeltakelseOpplysninger = ({
+    deltakelse,
+}: {
+    deltakelse: Pick<Tiltaksdeltakelse, 'periode' | 'antallDagerPerUke'>;
+}) => (
+    <>
+        <Opplysning navn={'Deltakelsesperiode'} verdi={formaterÅpenPeriode(deltakelse.periode)} />
+        <Opplysning
+            navn={'Antall dager per uke'}
+            verdi={deltakelse.antallDagerPerUke?.toString() ?? 'Ikke oppgitt'}
+        />
+    </>
+);
+
 // Samme formatering som saksopplysningene, med verdien i fet skrift
 const Opplysning = ({ navn, verdi }: { navn: string; verdi: string }) => (
     <BodyShort size={'small'}>
@@ -620,6 +698,20 @@ const TiltaksdeltakelsenErEndretVarsel = ({
         <Infokort variant={'advarsel'} size={'small'}>
             {'Tiltaksdeltakelsen er endret, og valgte innvilgelsesperioder er ikke lenger gyldige.'}
         </Infokort>
+    );
+};
+
+// Ved forlengelse forhåndsutfylles antall dager fra vedtaket som forlenges.
+const useStandardAntallDager = (): StandardAntallDager | undefined => {
+    const { behandling } = useBehandling();
+    const { sak } = useSak();
+
+    return useMemo(
+        () =>
+            behandling.resultat === RevurderingResultat.FORLENGELSE
+                ? standardAntallDagerForForlengelse(behandling, sak)
+                : undefined,
+        [behandling, sak],
     );
 };
 

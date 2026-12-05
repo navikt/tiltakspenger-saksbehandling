@@ -15,6 +15,11 @@ import { kunPerioderMedBarn } from '~/lib/rammebehandling/felles/barnetillegg/ut
 import { BarnetilleggVersjon } from '~/lib/rammebehandling/typer/Barnetillegg';
 import { formaterBarnNavn } from '~/lib/rammebehandling/felles/barnetillegg/utils/barnetilleggBarnUtils';
 import { formaterSladdbarDatotekst } from '~/utils/date';
+import { erSladdet } from '~/utils/sladdetVerdi';
+import { hentInnvilgedePerioder } from '~/lib/rammebehandling/typer/Innvilgelsesperiode';
+import { RettMerknad } from '~/lib/rammebehandling/felles/barnetillegg/barn/BarnetilleggBarnValg';
+
+import style from './ForlengelseBarnetillegg.module.css';
 
 export const ForlengelseBarnetillegg = () => {
     const behandling = useForlengelseBehandling();
@@ -42,6 +47,9 @@ export const ForlengelseBarnetillegg = () => {
     );
 
     const utledetBarnetillegg = behandling.barnetillegg;
+    const innvilgelsesperioder = innvilgelse.harValgtPeriode
+        ? hentInnvilgedePerioder(innvilgelse.innvilgelsesperioder).map((it) => it.periode)
+        : [];
     const utledetePerioderMedBarn = utledetBarnetillegg?.perioder.filter(kunPerioderMedBarn) ?? [];
 
     if (harEndretBarnetillegg) {
@@ -95,10 +103,24 @@ export const ForlengelseBarnetillegg = () => {
                                     <List>
                                         {utledetBarnetillegg.barn.map((barn, index) => (
                                             <List.Item key={index}>
-                                                {`${formaterBarnNavn(barn)} (født ${formaterSladdbarDatotekst(barn.fødselsdato)})`}
-                                                {barn.perioderMedBarnetillegg.length > 0
-                                                    ? `: ${barn.perioderMedBarnetillegg.map(formaterPeriode).join(', ')}`
-                                                    : ': Gir ikke barnetillegg i forlengelsen'}
+                                                <VStack gap={'space-4'} align={'start'}>
+                                                    <span>
+                                                        {`${formaterBarnNavn(barn)} (født ${formaterSladdbarDatotekst(barn.fødselsdato)})`}
+                                                        {barn.perioderMedBarnetillegg.length > 0
+                                                            ? `: ${barn.perioderMedBarnetillegg.map(formaterPeriode).join(', ')}`
+                                                            : ': Gir ikke barnetillegg i forlengelsen'}
+                                                    </span>
+                                                    {!erSladdet(barn.fødselsdato) && (
+                                                        <div className={style.merknad}>
+                                                            <RettMerknad
+                                                                fødselsdato={barn.fødselsdato.verdi}
+                                                                innvilgelsesperioder={
+                                                                    innvilgelsesperioder
+                                                                }
+                                                            />
+                                                        </div>
+                                                    )}
+                                                </VStack>
                                             </List.Item>
                                         ))}
                                     </List>
@@ -117,6 +139,9 @@ export const ForlengelseBarnetillegg = () => {
                 <VedtakHjelpetekst>
                     {'Barnetillegget videreføres for barna i vedtaket som forlenges.'}
                     {' Barn som fyller 16 år i forlengelsen faller bort fra og med fødselsdagen.'}
+                    {
+                        ' Starter forlengelsen før vedtaket slutter, videreføres barnetillegget i vedtaket uendret frem til dagen etter vedtaket.'
+                    }
                     {
                         ' Er barnetillegget i vedtaket som forlenges registrert som antall barn per periode, utledes det fra søknaden. Endringer gjort i forhold til søknaden må da videreføres manuelt.'
                     }

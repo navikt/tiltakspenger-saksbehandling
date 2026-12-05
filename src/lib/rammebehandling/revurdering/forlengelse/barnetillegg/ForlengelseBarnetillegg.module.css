@@ -1,0 +1,8 @@
+.merknad {
+    margin-bottom: 0.25rem;
+}
+
+/* RettMerknad viser ingenting når barnet har rett i hele perioden */
+.merknad:empty {
+    display: none;
+}

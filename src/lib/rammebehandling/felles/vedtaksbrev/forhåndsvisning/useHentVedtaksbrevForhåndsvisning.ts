@@ -55,9 +55,8 @@ export type RevurderingInnvilgelseBrevForhåndsvisningDTO = {
 export type RevurderingForlengelseBrevForhåndsvisningDTO = {
     resultat: RevurderingResultat.FORLENGELSE;
     fritekst: Nullable<string>;
-    tilOgMed: Dato;
-    internDeltakelseId: string;
-    antallDagerPerMeldeperiode: number;
+    // Forlengelsen må starte dagen etter vedtaket som forlenges, og kan ikke ha hull.
+    innvilgelsesperioder: Innvilgelsesperioder;
     // Null betyr at barnetillegget utledes fra vedtaket som forlenges.
     barnetillegg: Nullable<OppdaterBarnetilleggDTO>;
 };

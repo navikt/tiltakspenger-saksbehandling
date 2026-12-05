@@ -28,7 +28,11 @@ describe('finnUgyldigTiltaksdeltakelse', () => {
         expect(
             finnUgyldigTiltaksdeltakelse(
                 behandling,
-                { internDeltakelseId: 'deltakelse_1', erReversertOpphør: false },
+                {
+                    internDeltakelseId: 'deltakelse_1',
+                    erReversertOpphør: false,
+                    perioder: [{ periode: mars }],
+                },
                 mars,
             ),
         ).toEqual(ugyldig);
@@ -38,7 +42,11 @@ describe('finnUgyldigTiltaksdeltakelse', () => {
         expect(
             finnUgyldigTiltaksdeltakelse(
                 behandling,
-                { internDeltakelseId: 'deltakelse_1', erReversertOpphør: false },
+                {
+                    internDeltakelseId: 'deltakelse_1',
+                    erReversertOpphør: false,
+                    perioder: [{ periode: periode('2025-03-01', '2025-03-15') }],
+                },
                 periode('2025-03-01', '2025-03-15'),
             ),
         ).toBeNull();
@@ -48,9 +56,27 @@ describe('finnUgyldigTiltaksdeltakelse', () => {
         expect(
             finnUgyldigTiltaksdeltakelse(
                 behandling,
-                { internDeltakelseId: 'deltakelse_1', erReversertOpphør: true },
+                {
+                    internDeltakelseId: 'deltakelse_1',
+                    erReversertOpphør: true,
+                    perioder: [{ periode: mars }],
+                },
                 mars,
             ),
         ).toBeNull();
+    });
+
+    test('gir feilen fra backend når den lagrede perioden bare er delt opp i skjemaet', () => {
+        const førsteHalvdel = periode('2025-03-01', '2025-03-15');
+        const andreHalvdel = periode('2025-03-16', '2025-03-31');
+
+        const tiltak = {
+            internDeltakelseId: 'deltakelse_1',
+            erReversertOpphør: false,
+            perioder: [{ periode: førsteHalvdel }, { periode: andreHalvdel }],
+        };
+
+        expect(finnUgyldigTiltaksdeltakelse(behandling, tiltak, førsteHalvdel)).toEqual(ugyldig);
+        expect(finnUgyldigTiltaksdeltakelse(behandling, tiltak, andreHalvdel)).toEqual(ugyldig);
     });
 });

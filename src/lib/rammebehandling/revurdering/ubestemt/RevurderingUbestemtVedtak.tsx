@@ -20,7 +20,6 @@ import { useSak } from '~/lib/sak/SakContext';
 import { useNotification } from '~/lib/_felles/notifications/NotificationContext';
 import { PersonoversiktTab } from '~/lib/personoversikt/Personoversikt';
 import { personoversiktUrl } from '~/utils/urls';
-import { useFeatureToggles } from '~/lib/_felles/context/FeatureTogglesContext';
 
 /**
  * En ubestemt revurdering er opprettet av systemet fordi det ikke kunne utlede hvilken type revurdering en endring krever.
@@ -30,7 +29,6 @@ export const RevurderingUbestemtVedtak = () => {
     const { behandling } = useRevurderingBehandling();
     const { sak, setSak } = useSak();
     const { navigateWithNotification } = useNotification();
-    const { forlengelseToggle } = useFeatureToggles();
 
     const [konverterTil, setKonverterTil] = useState<KonverterRevurderingTil | null>(null);
     const [visAvslutt, setVisAvslutt] = useState(false);
@@ -77,10 +75,7 @@ export const RevurderingUbestemtVedtak = () => {
                         )}
 
                         <HStack gap={'space-8'}>
-                            {konverteringsalternativer(
-                                RevurderingResultat.UBESTEMT,
-                                forlengelseToggle,
-                            ).map((til) => (
+                            {konverteringsalternativer(RevurderingResultat.UBESTEMT).map((til) => (
                                 <Button
                                     key={til}
                                     variant={'secondary'}

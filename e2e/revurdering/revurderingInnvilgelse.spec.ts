@@ -3,13 +3,17 @@ import { Rammebehandlingsstatus } from '~/lib/rammebehandling/typer/Rammebehandl
 import {
     RevurderingResultat,
     type OppdaterRevurderingInnvilgelseDTO,
-    type StartRevurderingDTO,
 } from '~/lib/rammebehandling/typer/Revurdering';
-import { behandlingUrl, lagFalskBackend, personoversiktUrl } from './revurderingTestUtils';
+import {
+    behandlingUrl,
+    lagFalskBackend,
+    lagStartetRevurdering,
+    personoversiktUrl,
+} from './revurderingTestUtils';
 import { tilDato } from '~/types/DatoTid';
 
 test.describe('Revurdering av innvilgelse', () => {
-    test('saksbehandler forlenger innvilgelsen, lagrer og sender til beslutning', async ({
+    test('saksbehandler kan ikke starte en ny revurdering av innvilgelse', async ({
         page,
         msw,
     }) => {
@@ -19,22 +23,30 @@ test.describe('Revurdering av innvilgelse', () => {
         await page.goto(personoversiktUrl);
         await forventOverskrift(page, 'Personoversikt');
 
-        // 1. Start revurdering av innvilgelse fra «Opprett behandling»-menyen
         await page.getByRole('button', { name: 'Opprett behandling' }).click();
         await page.getByRole('menuitem', { name: 'Opprett revurdering' }).click();
 
         const modal = page.getByRole('dialog', { name: 'Start revurdering' });
-        await modal.getByRole('radio', { name: 'Innvilgelse' }).check();
-        await modal.getByRole('button', { name: 'Opprett revurdering (Innvilgelse)' }).click();
+        await expect(modal.getByRole('radio', { name: 'Stans' })).toBeVisible();
+        await expect(modal.getByRole('radio', { name: 'Omgjøring' })).toBeVisible();
+        await expect(modal.getByRole('radio', { name: 'Innvilgelse' })).toHaveCount(0);
+    });
 
-        await expect(page).toHaveURL(behandlingUrl, { timeout: 30_000 });
-        await forventOverskrift(page, 'Revurdering av innvilgelse');
-        expect(backend.tilstand.startBodies).toEqual([
-            {
+    test('saksbehandler forlenger innvilgelsen i en åpen revurdering, lagrer og sender til beslutning', async ({
+        page,
+        msw,
+    }) => {
+        // 1. Revurderingen ble opprettet før revurdering av innvilgelse ble faset ut, og kan fortsatt behandles
+        const backend = lagFalskBackend(
+            lagStartetRevurdering({
                 revurderingType: RevurderingResultat.INNVILGELSE,
                 rammevedtakIdSomOmgjøres: null,
-            } satisfies StartRevurderingDTO,
-        ]);
+            }),
+        );
+        msw.use(...fellesHandlere(), ...backend.handlere);
+
+        await page.goto(behandlingUrl);
+        await forventOverskrift(page, 'Revurdering av innvilgelse');
 
         // Det eneste tiltaket er forhåndsvalgt, uten checkbox
         const tiltak = page.getByRole('group', { name: 'Arbeidsmarkedsopplæring' });

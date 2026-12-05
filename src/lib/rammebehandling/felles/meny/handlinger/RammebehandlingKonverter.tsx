@@ -16,21 +16,18 @@ import { personoversiktUrl } from '~/utils/urls';
 /**
  * Typene en revurdering kan konverteres til.
  * Omgjøring konverteres alltid til en omgjøring uten valgt resultat, og resultatet velges i behandlingen etterpå.
+ * Revurdering til innvilgelse fases ut og kan ikke velges, men åpne revurderinger til innvilgelse kan konverteres til de andre typene.
  */
 export type KonverterRevurderingTil =
-    | RevurderingResultat.STANS
-    | RevurderingResultat.INNVILGELSE
-    | RevurderingResultat.FORLENGELSE
-    | RevurderingResultat.OMGJØRING;
+    RevurderingResultat.STANS | RevurderingResultat.FORLENGELSE | RevurderingResultat.OMGJØRING;
 
 export const konverterRevurderingTilTekst: Record<KonverterRevurderingTil, string> = {
     [RevurderingResultat.STANS]: 'Stans',
-    [RevurderingResultat.INNVILGELSE]: 'Innvilgelse',
     [RevurderingResultat.FORLENGELSE]: 'Forlengelse',
     [RevurderingResultat.OMGJØRING]: 'Omgjøring',
 };
 
-const tilType = (resultat: RevurderingResultat): KonverterRevurderingTil | null => {
+const tilType = (resultat: RevurderingResultat): RevurderingResultat | null => {
     switch (resultat) {
         case RevurderingResultat.OMGJØRING:
         case RevurderingResultat.OMGJØRING_OPPHØR:
@@ -46,16 +43,13 @@ const tilType = (resultat: RevurderingResultat): KonverterRevurderingTil | null 
 /**
  * Typene revurderingen kan konverteres til, altså alle bortsett fra den den allerede har.
  * Alle omgjøringsresultatene regnes som samme type, og en ubestemt revurdering kan konverteres til alle.
- * Forlengelse tilbys bare når forlengelse er skrudd på.
  */
 export const konverteringsalternativer = (
     resultat: RevurderingResultat,
-    medForlengelse: boolean,
 ): KonverterRevurderingTil[] => {
     const nåværende = tilType(resultat);
     return (Object.keys(konverterRevurderingTilTekst) as KonverterRevurderingTil[]).filter(
-        (type) =>
-            type !== nåværende && (medForlengelse || type !== RevurderingResultat.FORLENGELSE),
+        (type) => type !== nåværende,
     );
 };
 

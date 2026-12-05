@@ -182,7 +182,7 @@ const Opplysning = ({ navn, verdi }: { navn: string; verdi: string }) => (
     </BodyShort>
 );
 
-const RettMerknad = ({
+export const RettMerknad = ({
     fødselsdato,
     innvilgelsesperioder,
 }: {

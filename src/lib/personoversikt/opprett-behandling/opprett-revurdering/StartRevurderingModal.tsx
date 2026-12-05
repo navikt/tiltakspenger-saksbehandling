@@ -41,7 +41,6 @@ export const StartRevurderingModal = ({ sakId, åpen, setÅpen }: Props) => {
                                 setValgtType(type);
                             }}
                         >
-                            <Radio value={RevurderingResultat.INNVILGELSE}>{'Innvilgelse'}</Radio>
                             <Radio value={RevurderingResultat.STANS}>{'Stans'}</Radio>
                             <Radio value={RevurderingResultat.OMGJØRING}>{'Omgjøring'}</Radio>
                         </RadioGroup>
