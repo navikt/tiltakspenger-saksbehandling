@@ -2,18 +2,19 @@ import { ActionMenu, Button } from '@navikt/ds-react';
 import {
     ArrowsCirclepathIcon,
     ChevronDownIcon,
+    CircleSlashIcon,
     FilePlusIcon,
     TasklistSaveIcon,
 } from '@navikt/aksel-icons';
 import { useRouter } from 'next/router';
-import { useState } from 'react';
 import {
     Rammebehandling,
     Rammebehandlingsstatus,
     Rammebehandlingstype,
 } from '~/lib/rammebehandling/typer/Rammebehandling';
+import { RevurderingResultat } from '~/lib/rammebehandling/typer/Revurdering';
 import { SakId } from '~/lib/sak/SakTyper';
-import { StartRevurderingModal } from '~/lib/personoversikt/opprett-behandling/opprett-revurdering/StartRevurderingModal';
+import { OpprettRevurderingMenyvalg } from '~/lib/personoversikt/opprett-behandling/opprett-revurdering/OpprettRevurderingMenyvalg';
 import { useSaksbehandler } from '~/lib/saksbehandler/SaksbehandlerContext';
 import { opprettKlageUrl, registrerSoknadUrl } from '~/utils/urls';
 import { Saksnummer } from '~/lib/sak/Saksnummer';
@@ -29,56 +30,56 @@ export const OpprettBehandlingMeny = ({ sakId, saksnummer, behandlinger, classNa
     const router = useRouter();
     const { erSaksbehandler } = useSaksbehandler();
 
-    const [startRevurderingModalÅpen, setStartRevurderingModalÅpen] = useState(false);
-
     if (!erSaksbehandler) {
         return null;
     }
 
+    const kanRevurdere = harVedtattSøknadsbehandling(behandlinger);
+
     return (
-        <>
-            <ActionMenu>
-                <ActionMenu.Trigger>
-                    <Button
-                        variant={'tertiary'}
-                        icon={<ChevronDownIcon aria-hidden />}
-                        iconPosition={'right'}
-                        className={className}
-                    >
-                        {'Opprett behandling'}
-                    </Button>
-                </ActionMenu.Trigger>
-                <ActionMenu.Content>
-                    <ActionMenu.Item
-                        icon={<FilePlusIcon aria-hidden />}
-                        onSelect={() => router.push(opprettKlageUrl(saksnummer))}
-                    >
-                        {'Registrer klage'}
-                    </ActionMenu.Item>
+        <ActionMenu>
+            <ActionMenu.Trigger>
+                <Button
+                    variant={'tertiary'}
+                    icon={<ChevronDownIcon aria-hidden />}
+                    iconPosition={'right'}
+                    className={className}
+                >
+                    {'Opprett behandling'}
+                </Button>
+            </ActionMenu.Trigger>
+            <ActionMenu.Content>
+                <ActionMenu.Item
+                    icon={<FilePlusIcon aria-hidden />}
+                    onSelect={() => router.push(opprettKlageUrl(saksnummer))}
+                >
+                    {'Registrer klage'}
+                </ActionMenu.Item>
 
-                    <ActionMenu.Item
-                        icon={<TasklistSaveIcon aria-hidden />}
-                        onSelect={() => router.push(registrerSoknadUrl(saksnummer))}
-                    >
-                        {'Registrer søknad manuelt'}
-                    </ActionMenu.Item>
+                <ActionMenu.Item
+                    icon={<TasklistSaveIcon aria-hidden />}
+                    onSelect={() => router.push(registrerSoknadUrl(saksnummer))}
+                >
+                    {'Registrer søknad manuelt'}
+                </ActionMenu.Item>
 
-                    <ActionMenu.Item
-                        icon={<ArrowsCirclepathIcon aria-hidden />}
-                        onClick={() => setStartRevurderingModalÅpen(true)}
-                        disabled={!harVedtattSøknadsbehandling(behandlinger)}
-                    >
-                        {'Opprett revurdering'}
-                    </ActionMenu.Item>
-                </ActionMenu.Content>
-            </ActionMenu>
+                <OpprettRevurderingMenyvalg
+                    sakId={sakId}
+                    revurderingType={RevurderingResultat.STANS}
+                    behandlingsnavn={'stans'}
+                    icon={<CircleSlashIcon aria-hidden />}
+                    disabled={!kanRevurdere}
+                />
 
-            <StartRevurderingModal
-                sakId={sakId}
-                åpen={startRevurderingModalÅpen}
-                setÅpen={setStartRevurderingModalÅpen}
-            />
-        </>
+                <OpprettRevurderingMenyvalg
+                    sakId={sakId}
+                    revurderingType={RevurderingResultat.OMGJØRING}
+                    behandlingsnavn={'omgjøring'}
+                    icon={<ArrowsCirclepathIcon aria-hidden />}
+                    disabled={!kanRevurdere}
+                />
+            </ActionMenu.Content>
+        </ActionMenu>
     );
 };
 

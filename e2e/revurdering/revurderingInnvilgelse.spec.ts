@@ -24,12 +24,12 @@ test.describe('Revurdering av innvilgelse', () => {
         await forventOverskrift(page, 'Personoversikt');
 
         await page.getByRole('button', { name: 'Opprett behandling' }).click();
-        await page.getByRole('menuitem', { name: 'Opprett revurdering' }).click();
 
-        const modal = page.getByRole('dialog', { name: 'Start revurdering' });
-        await expect(modal.getByRole('radio', { name: 'Stans' })).toBeVisible();
-        await expect(modal.getByRole('radio', { name: 'Omgjøring' })).toBeVisible();
-        await expect(modal.getByRole('radio', { name: 'Innvilgelse' })).toHaveCount(0);
+        await expect(page.getByRole('menuitem', { name: 'Opprett stans' })).toBeVisible();
+        await expect(page.getByRole('menuitem', { name: 'Opprett omgjøring' })).toBeVisible();
+        await expect(page.getByRole('menuitem', { name: /revurdering|innvilgelse/i })).toHaveCount(
+            0,
+        );
     });
 
     test('saksbehandler forlenger innvilgelsen i en åpen revurdering, lagrer og sender til beslutning', async ({

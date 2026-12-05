@@ -22,15 +22,7 @@ test.describe('Revurdering til stans', () => {
 
         // 1. Start revurdering til stans fra «Opprett behandling»-menyen
         await page.getByRole('button', { name: 'Opprett behandling' }).click();
-        await page.getByRole('menuitem', { name: 'Opprett revurdering' }).click();
-
-        const modal = page.getByRole('dialog', { name: 'Start revurdering' });
-        const opprettKnapp = modal.getByRole('button', { name: /^Opprett revurdering/ });
-        await expect(opprettKnapp).toBeDisabled();
-
-        await modal.getByRole('radio', { name: 'Stans' }).check();
-        await expect(opprettKnapp).toHaveText('Opprett revurdering (Stans)');
-        await opprettKnapp.click();
+        await page.getByRole('menuitem', { name: 'Opprett stans' }).click();
 
         await expect(page).toHaveURL(behandlingUrl, { timeout: 30_000 });
         await forventOverskrift(page, 'Revurdering til stans av tiltakspenger');
@@ -104,9 +96,7 @@ test.describe('Revurdering til stans', () => {
         await forventOverskrift(page, 'Personoversikt');
 
         await page.getByRole('button', { name: 'Opprett behandling' }).click();
-        await page.getByRole('menuitem', { name: 'Opprett revurdering' }).click();
-        await page.getByRole('radio', { name: 'Stans' }).check();
-        await page.getByRole('button', { name: 'Opprett revurdering (Stans)' }).click();
+        await page.getByRole('menuitem', { name: 'Opprett stans' }).click();
         await forventOverskrift(page, 'Revurdering til stans av tiltakspenger');
 
         await page

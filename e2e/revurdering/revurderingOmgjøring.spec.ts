@@ -165,10 +165,7 @@ test.describe('Omgjøring', () => {
 
         // 1. Start omgjøring fra «Opprett behandling»-menyen, uten valgt vedtak
         await page.getByRole('button', { name: 'Opprett behandling' }).click();
-        await page.getByRole('menuitem', { name: 'Opprett revurdering' }).click();
-        const modal = page.getByRole('dialog', { name: 'Start revurdering' });
-        await modal.getByRole('radio', { name: 'Omgjøring' }).check();
-        await modal.getByRole('button', { name: 'Opprett revurdering (Omgjøring)' }).click();
+        await page.getByRole('menuitem', { name: 'Opprett omgjøring' }).click();
 
         await expect(page).toHaveURL(behandlingUrl, { timeout: 30_000 });
         await forventOverskrift(page, 'Omgjøring');
