@@ -29,9 +29,11 @@ export const Meldeperiodebehandlinger = () => {
     const { sak } = useSak();
 
     const harKjede = valgtKjede && meldeperioder.some((mp) => mp.kjedeId === valgtKjede);
+    const førsteKjede = meldeperioder.at(0)?.kjedeId;
 
-    if (!harKjede) {
-        setValgtKjede(meldeperioder.at(0)?.kjedeId);
+    // Setter bare state ved faktisk endring, ellers blir det uendelig re-rendring når listen er tom.
+    if (!harKjede && valgtKjede !== førsteKjede) {
+        setValgtKjede(førsteKjede);
     }
 
     return (
