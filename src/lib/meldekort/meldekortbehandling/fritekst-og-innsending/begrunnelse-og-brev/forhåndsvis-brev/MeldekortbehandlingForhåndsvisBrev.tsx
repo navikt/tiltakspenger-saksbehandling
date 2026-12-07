@@ -35,7 +35,7 @@ export const MeldekortbehandlingForhåndsvisBrev = () => {
                 variant={'secondary'}
                 icon={<EnvelopeOpenIcon />}
                 loading={isMutating}
-                disabled={!skalJournalføreVedtaksbrev}
+                disabled={!skalJournalføreVedtaksbrev || meldeperioder.length === 0}
                 className={style.knapp}
                 onClick={async () => {
                     return trigger({

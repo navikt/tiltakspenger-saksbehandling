@@ -58,6 +58,10 @@ export const formaterMeldeperioder = (meldekortbehandling: MeldekortbehandlingPr
     const { meldeperioder, periode } = meldekortbehandling;
     const antallPerioder = meldeperioder.length;
 
+    if (!periode) {
+        return 'Ingen meldeperioder';
+    }
+
     return antallPerioder > 1
         ? `${formaterPeriode(periode)} (${antallPerioder} meldeperioder, uke ${ukenummerFraPeriode(periode)})`
         : formaterMeldeperiode(periode);

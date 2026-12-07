@@ -160,10 +160,13 @@ export const meldekortbehandling = (
         begrunnelse: ikkeSladdet(null),
         attesteringer: [],
         utbetalingsstatus: Utbetalingsstatus.IKKE_GODKJENT,
-        periode: {
-            fraOgMed: meldeperioder.atNonNull(0).periode.fraOgMed,
-            tilOgMed: meldeperioder.atNonNull(-1).periode.tilOgMed,
-        },
+        periode:
+            meldeperioder.length === 0
+                ? null
+                : {
+                      fraOgMed: meldeperioder.atNonNull(0).periode.fraOgMed,
+                      tilOgMed: meldeperioder.atNonNull(-1).periode.tilOgMed,
+                  },
         meldeperioder,
         avbrutt: null,
         simulertBeregning: null,

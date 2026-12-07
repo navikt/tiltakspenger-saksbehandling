@@ -11,6 +11,10 @@ import { Infokort } from '~/lib/_felles/infokort/Infokort';
 export const MeldekortbehandlingBrukersMeldekort = () => {
     const { meldeperioder } = useMeldekortbehandling();
 
+    if (meldeperioder.length === 0) {
+        return null;
+    }
+
     return (
         <MeldekortbehandlingSeksjon>
             <MeldekortbehandlingSeksjon.Høyre gap={'space-12'}>

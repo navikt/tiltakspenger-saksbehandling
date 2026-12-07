@@ -117,7 +117,9 @@ const FormkravForm = (props: {
                             {vedtakstype === VedtakstypeFormkravFormData.MELDEKORTVEDTAK &&
                                 props.meldekortvedtakOgBehandlinger.map(
                                     ({ behandling, ...vedtak }) => {
-                                        const ukerString = `${ukenummerFraDatotekst(behandling.periode.fraOgMed)} og ${ukenummerFraDatotekst(behandling.periode.tilOgMed)}`;
+                                        const ukerString = behandling.periode
+                                            ? `${ukenummerFraDatotekst(behandling.periode.fraOgMed)} og ${ukenummerFraDatotekst(behandling.periode.tilOgMed)}`
+                                            : '';
 
                                         return (
                                             <option

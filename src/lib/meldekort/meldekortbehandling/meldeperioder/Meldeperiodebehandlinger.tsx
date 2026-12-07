@@ -1,4 +1,4 @@
-import { Heading, HStack, Tabs, VStack } from '@navikt/ds-react';
+import { BodyShort, Heading, HStack, Tabs, VStack } from '@navikt/ds-react';
 import {
     useMeldekortbehandling,
     useMeldekortbehandlingSkjema,
@@ -46,14 +46,24 @@ export const Meldeperiodebehandlinger = () => {
                         {!erReadonly && (
                             <>
                                 <MeldeperiodebehandlingLeggTil onLeggTil={setValgtKjede} />
-                                {meldeperioder.length > 1 && valgtKjede && (
-                                    <MeldeperiodebehandlingFjern kjedeId={valgtKjede} />
-                                )}
+                                {valgtKjede && <MeldeperiodebehandlingFjern kjedeId={valgtKjede} />}
                             </>
                         )}
                     </HStack>
                 </MeldekortbehandlingSeksjon.FullBredde>
             </MeldekortbehandlingSeksjon>
+
+            {meldeperioder.length === 0 && (
+                <MeldekortbehandlingSeksjon>
+                    <MeldekortbehandlingSeksjon.FullBredde>
+                        <BodyShort>
+                            {erReadonly
+                                ? 'Behandlingen har ingen meldeperioder.'
+                                : 'Behandlingen har ingen meldeperioder. Legg til meldeperiodene som skal behandles.'}
+                        </BodyShort>
+                    </MeldekortbehandlingSeksjon.FullBredde>
+                </MeldekortbehandlingSeksjon>
+            )}
 
             {meldeperioder.length > 0 && (
                 <Tabs
