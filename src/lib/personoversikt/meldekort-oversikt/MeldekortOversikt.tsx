@@ -33,9 +33,9 @@ export const MeldekortOversikt = () => {
     return (
         <VStack gap={'space-24'}>
             <VStack gap={'space-16'} className={style.toppSeksjon}>
-                <UbehandledeMeldekortVarsel meldeperiodekjeder={meldeperiodeKjeder} />
-
-                <OpprettForUbehandledeMeldekort />
+                <UbehandledeMeldekortVarsel meldeperiodekjeder={meldeperiodeKjeder}>
+                    <OpprettForUbehandledeMeldekort size={'small'} />
+                </UbehandledeMeldekortVarsel>
             </VStack>
 
             <ApneMeldekortbehandlingerOversikt
