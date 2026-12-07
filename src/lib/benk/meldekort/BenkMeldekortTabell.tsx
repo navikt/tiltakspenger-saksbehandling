@@ -4,7 +4,7 @@ import { BenkBehandlingstype } from '../typer/felles';
 import { BenkTab } from '../typer/tabs';
 import { benkMeldekortTypeTekst } from '../utils/benkTekster';
 import { InternLenkeKnapp } from '~/lib/_felles/intern-lenke/InternLenkeKnapp';
-import { meldekortbehandlingUrl, meldeperiodeUrl, personoversiktUrl } from '~/utils/urls';
+import { meldekortbehandlingUrl, personoversiktUrl } from '~/utils/urls';
 import { hentVerdi } from '~/utils/sladdetVerdi';
 import { BenkBehandlingMeny } from '../felles/BenkBehandlingMeny';
 import { BenkFaneTabellProps, BenkTabell } from '../felles/tabell/BenkTabell';
@@ -20,7 +20,6 @@ import {
 import { BenkTildelFlere } from '../felles/tildel-flere/BenkTildelFlere';
 import { BenkTildelCheckbox } from '../felles/tildel-flere/BenkTildelCheckbox';
 import { useBenkVisning } from '../felles/filter/BenkVisningContext';
-import { MeldeperiodekjedeTab } from '~/lib/meldekort/meldeperiodekjede/høyre-seksjon/MeldeperiodekjedeHøyreSeksjon';
 import { PersonoversiktTab } from '~/lib/personoversikt/Personoversikt';
 
 /** Innsendte og korrigerte meldekort er ikke behandlinger, og tildeles derfor ikke noen */
@@ -98,17 +97,7 @@ const Handlinger = ({ behandling }: { behandling: BenkMeldekortMedTilgang }) => 
         </HStack>
     ) : (
         <HStack gap={'space-8'} justify={'end'} align={'center'} wrap={false}>
-            <InternLenkeKnapp
-                href={
-                    behandling.meldeperioder.length > 1
-                        ? personoversiktUrl(saksnummer, PersonoversiktTab.Meldekort)
-                        : meldeperiodeUrl(
-                              saksnummer,
-                              behandling.meldeperioder[0],
-                              MeldeperiodekjedeTab.BrukersMeldekort,
-                          )
-                }
-            >
+            <InternLenkeKnapp href={personoversiktUrl(saksnummer, PersonoversiktTab.Meldekort)}>
                 {'Åpne'}
             </InternLenkeKnapp>
             <BenkStartMeldekortbehandlingCheckbox meldekort={behandling} />

@@ -10,9 +10,8 @@ import { SaksbehandlerProvider } from '~/lib/saksbehandler/SaksbehandlerContext'
 import { SaksbehandlerRolle } from '~/lib/saksbehandler/SaksbehandlerTyper';
 import { MeldekortbehandlingId } from '~/lib/meldekort/typer/Meldekortbehandling';
 import { PersonoversiktTab } from '~/lib/personoversikt/Personoversikt';
-import { MeldeperiodekjedeTab } from '~/lib/meldekort/meldeperiodekjede/høyre-seksjon/MeldeperiodekjedeHøyreSeksjon';
 import { tilDato, tilTidspunkt } from '~/types/DatoTid';
-import { meldeperiodeUrl, personoversiktUrl } from '~/utils/urls';
+import { personoversiktUrl } from '~/utils/urls';
 import { BenkBehandlingsstatus, BenkBehandlingstype, BenkTilgangsvurdering } from '../typer/felles';
 import { BenkTab } from '../typer/tabs';
 import { BenkTabData } from '../typer/benkside';
@@ -107,7 +106,7 @@ const renderTabell = () =>
     );
 
 describe('BenkMeldekortTabell', () => {
-    test('viser antall ubehandlede og lenker til meldekortfanen på personoversikten når raden har flere meldeperioder', () => {
+    test('viser antall ubehandlede når raden har flere meldeperioder, og lenker alltid til meldekortfanen på personoversikten', () => {
         renderTabell();
 
         expect(screen.getByText('Innsendt og korrigert (3)')).toBeInTheDocument();
@@ -120,11 +119,7 @@ describe('BenkMeldekortTabell', () => {
         );
         expect(én).toHaveAttribute(
             'href',
-            meldeperiodeUrl(
-                '202501011002' as Saksnummer,
-                énMeldeperiode.meldeperioder[0],
-                MeldeperiodekjedeTab.BrukersMeldekort,
-            ),
+            personoversiktUrl('202501011002' as Saksnummer, PersonoversiktTab.Meldekort),
         );
     });
 });
