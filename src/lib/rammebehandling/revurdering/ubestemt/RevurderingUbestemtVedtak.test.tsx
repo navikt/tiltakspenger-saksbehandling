@@ -75,7 +75,7 @@ describe('RevurderingUbestemtVedtak', () => {
         ['Stans', 'Forlengelse', 'Omgjøring', 'Avslutt'].forEach((navn) =>
             expect(screen.getByRole('button', { name: navn })).toBeInTheDocument(),
         );
-        expect(screen.queryByText(/må tildeles deg/)).not.toBeInTheDocument();
+        expect(screen.queryByText(/kan ikke velge type revurdering/)).not.toBeInTheDocument();
         expect(screen.getByText('Lagt til 01.01.2025 kl. 08:00')).toBeInTheDocument();
         expect(screen.queryByText('Ny endring')).not.toBeInTheDocument();
         expect(screen.queryByText(/endret igjen etter at behandlingen/)).not.toBeInTheDocument();
@@ -104,12 +104,38 @@ describe('RevurderingUbestemtVedtak', () => {
         expect(screen.getByText(/endret igjen etter at behandlingen/)).toBeInTheDocument();
     });
 
-    test('viser valgene som deaktivert og ber om tildeling når revurderingen ikke kan konverteres', () => {
+    test('viser valgene som deaktivert og forklarer hvorfor når revurderingen ikke kan konverteres', () => {
         renderVedtak(revurderingUbestemt({ gyldigeKommandoer: [] }));
 
-        expect(screen.getByText(/må tildeles deg/)).toBeInTheDocument();
+        expect(screen.getByText(/kan ikke velge type revurdering/)).toBeInTheDocument();
         ['Stans', 'Forlengelse', 'Omgjøring', 'Avslutt'].forEach((navn) =>
             expect(screen.getByRole('button', { name: navn })).toBeDisabled(),
+        );
+    });
+
+    test('lar saksbehandler velge type uten å tildele seg revurderingen først, og opplyser om tildelingen', async () => {
+        const ikkeTildelt = revurderingUbestemt({
+            status: Rammebehandlingsstatus.KLAR_TIL_BEHANDLING,
+            saksbehandler: null,
+            gyldigeKommandoer: [
+                SaksbehandlerBehandlingKommando.TildelSaksbehandler,
+                SaksbehandlerBehandlingKommando.KonverterRevurdering,
+            ],
+        });
+        fetchMock.mockResolvedValue(
+            svar(200, sak({ rammebehandlinger: [revurderingStans({ id: ikkeTildelt.id })] })),
+        );
+        renderVedtak(ikkeTildelt);
+
+        expect(screen.queryByText(/kan ikke velge type revurdering/)).not.toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: 'Stans' }));
+        expect(screen.getByText('Behandlingen blir tildelt deg.')).toBeInTheDocument();
+        fireEvent.click(screen.getByRole('button', { name: 'Endre til stans' }));
+
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+        expect(fetchMock).toHaveBeenCalledWith(
+            `/api/sak/sak_1/behandling/${ikkeTildelt.id}/konverter`,
+            expect.objectContaining({ method: 'POST' }),
         );
     });
 
@@ -131,6 +157,7 @@ describe('RevurderingUbestemtVedtak', () => {
         renderVedtak(tildelt);
 
         fireEvent.click(screen.getByRole('button', { name: 'Stans' }));
+        expect(screen.queryByText('Behandlingen blir tildelt deg.')).not.toBeInTheDocument();
         fireEvent.click(screen.getByRole('button', { name: 'Endre til stans' }));
 
         await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());

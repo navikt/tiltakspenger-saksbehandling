@@ -225,6 +225,7 @@ export const RammebehandlingMeny = ({ behandling, kallesFra, size }: Props) => {
                     til={konverterTil}
                     alleRammevedtak={sak.alleRammevedtak}
                     antallVisteAutomatiskOpprettedeGrunner={antallVisteAutomatiskOpprettedeGrunner}
+                    tildelesDeg={behandling.saksbehandler === null}
                     åpen={aktivDialog === 'konverter'}
                     onClose={onClose}
                     onSuccess={onSuccessTilBehandling}

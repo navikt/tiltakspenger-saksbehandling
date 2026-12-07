@@ -36,6 +36,7 @@ const konverterRevurderingTilIkon: Record<KonverterRevurderingTil, ReactElement>
 /**
  * En ubestemt revurdering er opprettet av systemet fordi det ikke kunne utlede hvilken type revurdering en endring krever.
  * Saksbehandler må konvertere den til en annen type eller avslutte den, så valgene vises direkte på siden og ikke bare i menyen.
+ * Typen kan velges uten at behandlingen er tildelt først, og saksbehandleren som velger tildeles den da i samme handling.
  */
 export const RevurderingUbestemtVedtak = () => {
     const { behandling } = useRevurderingBehandling();
@@ -45,8 +46,13 @@ export const RevurderingUbestemtVedtak = () => {
     const [konverterTil, setKonverterTil] = useState<KonverterRevurderingTil | null>(null);
     const [visAvslutt, setVisAvslutt] = useState(false);
 
-    const { gyldigeKommandoer, automatiskOpprettedeGrunner, manueltBehandlesGrunner, status } =
-        behandling;
+    const {
+        gyldigeKommandoer,
+        automatiskOpprettedeGrunner,
+        manueltBehandlesGrunner,
+        status,
+        saksbehandler,
+    } = behandling;
 
     const kanKonvertere = gyldigeKommandoer.includes(
         SaksbehandlerBehandlingKommando.KonverterRevurdering,
@@ -82,7 +88,9 @@ export const RevurderingUbestemtVedtak = () => {
 
                         {!kanKonvertere && (
                             <Infokort variant={'info'} size={'small'}>
-                                {'Behandlingen må tildeles deg før du kan velge type revurdering.'}
+                                {
+                                    'Du kan ikke velge type revurdering. Behandlingen kan være tildelt en annen saksbehandler eller satt på vent.'
+                                }
                             </Infokort>
                         )}
 
@@ -125,6 +133,7 @@ export const RevurderingUbestemtVedtak = () => {
                     til={konverterTil}
                     alleRammevedtak={sak.alleRammevedtak}
                     antallVisteAutomatiskOpprettedeGrunner={automatiskOpprettedeGrunner.length}
+                    tildelesDeg={saksbehandler === null}
                     åpen={true}
                     onClose={() => setKonverterTil(null)}
                     onSuccess={(oppdatertSak) => {

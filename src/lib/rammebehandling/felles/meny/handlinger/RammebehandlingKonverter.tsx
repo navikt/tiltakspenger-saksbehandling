@@ -1,4 +1,4 @@
-import { Button, Dialog, Radio, RadioGroup, VStack } from '@navikt/ds-react';
+import { BodyShort, Button, Dialog, Radio, RadioGroup, VStack } from '@navikt/ds-react';
 import { ArrowsSquarepathIcon } from '@navikt/aksel-icons';
 import { useState } from 'react';
 import { useFetchJsonFraApi } from '~/utils/fetch/useFetchFraApi';
@@ -67,6 +67,8 @@ type Props = {
     alleRammevedtak: Rammevedtak[];
     // Backenden avviser konverteringen dersom revurderingen har fått flere grunner enn saksbehandler har fått vist.
     antallVisteAutomatiskOpprettedeGrunner: number;
+    // En ubestemt revurdering som ikke er tildelt noen, tildeles saksbehandleren som konverterer den.
+    tildelesDeg?: boolean;
     åpen: boolean;
     onClose: () => void;
     onSuccess: (oppdatertSak: SakProps) => void;
@@ -84,6 +86,7 @@ export const RammebehandlingKonverter = ({
     til,
     alleRammevedtak,
     antallVisteAutomatiskOpprettedeGrunner,
+    tildelesDeg = false,
     åpen,
     onClose,
     onSuccess,
@@ -135,6 +138,8 @@ export const RammebehandlingKonverter = ({
 
                 <Dialog.Body>
                     <VStack gap={'space-16'}>
+                        {tildelesDeg && <BodyShort>{'Behandlingen blir tildelt deg.'}</BodyShort>}
+
                         {
                             'Resultatet du har fylt ut nullstilles. Begrunnelsen og fritekst til vedtaksbrevet beholdes slik de sist ble lagret, så lagre behandlingen først hvis du har endringer du vil ta vare på.'
                         }
