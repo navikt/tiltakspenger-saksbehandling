@@ -16,12 +16,14 @@ export const MeldekortbehandlingBrukersMeldekort = () => {
             <MeldekortbehandlingSeksjon.Høyre gap={'space-12'}>
                 <Infokort variant={'info'}>
                     <BodyLong>{'Nye meldekort som behandles:'}</BodyLong>
-                    {meldeperioder.map((meldeperiode) => (
-                        <BrukersMeldekortForMeldeperiode
-                            meldeperiode={meldeperiode}
-                            key={meldeperiode.kjedeId}
-                        />
-                    ))}
+                    <VStack gap={'space-16'}>
+                        {meldeperioder.map((meldeperiode) => (
+                            <BrukersMeldekortForMeldeperiode
+                                meldeperiode={meldeperiode}
+                                key={meldeperiode.kjedeId}
+                            />
+                        ))}
+                    </VStack>
                 </Infokort>
             </MeldekortbehandlingSeksjon.Høyre>
         </MeldekortbehandlingSeksjon>
