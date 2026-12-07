@@ -53,7 +53,7 @@ export const konverteringsalternativer = (
     );
 };
 
-type KonverterRevurderingBody = {
+export type KonverterRevurderingBody = {
     revurderingType: KonverterRevurderingTil;
     rammevedtakIdSomForlenges: Nullable<VedtakId>;
     antallVisteAutomatiskOpprettedeGrunner: number;
@@ -69,6 +69,8 @@ type Props = {
     antallVisteAutomatiskOpprettedeGrunner: number;
     // En ubestemt revurdering som ikke er tildelt noen, tildeles saksbehandleren som konverterer den.
     tildelesDeg?: boolean;
+    // En ubestemt revurdering har ikke noe utfylt resultat som nullstilles.
+    erUbestemt?: boolean;
     åpen: boolean;
     onClose: () => void;
     onSuccess: (oppdatertSak: SakProps) => void;
@@ -87,6 +89,7 @@ export const RammebehandlingKonverter = ({
     alleRammevedtak,
     antallVisteAutomatiskOpprettedeGrunner,
     tildelesDeg = false,
+    erUbestemt = false,
     åpen,
     onClose,
     onSuccess,
@@ -140,9 +143,8 @@ export const RammebehandlingKonverter = ({
                     <VStack gap={'space-16'}>
                         {tildelesDeg && <BodyShort>{'Behandlingen blir tildelt deg.'}</BodyShort>}
 
-                        {
-                            'Resultatet du har fylt ut nullstilles. Begrunnelsen og fritekst til vedtaksbrevet beholdes slik de sist ble lagret, så lagre behandlingen først hvis du har endringer du vil ta vare på.'
-                        }
+                        {!erUbestemt &&
+                            'Resultatet du har fylt ut nullstilles. Begrunnelsen og fritekst til vedtaksbrevet beholdes slik de sist ble lagret, så lagre behandlingen først hvis du har endringer du vil ta vare på.'}
 
                         {til === RevurderingResultat.OMGJØRING &&
                             'Du velger resultatet for omgjøringen i behandlingen etterpå.'}

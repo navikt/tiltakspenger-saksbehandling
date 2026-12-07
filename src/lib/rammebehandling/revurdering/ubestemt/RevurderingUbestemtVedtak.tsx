@@ -12,6 +12,7 @@ import { VedtakSeksjon } from '~/lib/rammebehandling/felles/layout/seksjon/Vedta
 import { useRevurderingBehandling } from '~/lib/rammebehandling/context/BehandlingContext';
 import { RevurderingAutomatiskOpprettetGrunn } from '~/lib/rammebehandling/revurdering/felles/automatisk-opprettet-grunn/RevurderingAutomatiskOpprettetGrunn';
 import {
+    KonverterRevurderingBody,
     KonverterRevurderingTil,
     konverteringsalternativer,
     konverterRevurderingTilTekst,
@@ -25,6 +26,8 @@ import { useSak } from '~/lib/sak/SakContext';
 import { useNotification } from '~/lib/_felles/notifications/NotificationContext';
 import { PersonoversiktTab } from '~/lib/personoversikt/Personoversikt';
 import { personoversiktUrl } from '~/utils/urls';
+import { useFetchJsonFraApi } from '~/utils/fetch/useFetchFraApi';
+import { SakProps } from '~/lib/sak/SakTyper';
 
 // Samme ikoner som i menyen for å opprette behandling på personoversikten.
 const konverterRevurderingTilIkon: Record<KonverterRevurderingTil, ReactElement> = {
@@ -37,13 +40,15 @@ const konverterRevurderingTilIkon: Record<KonverterRevurderingTil, ReactElement>
  * En ubestemt revurdering er opprettet av systemet fordi det ikke kunne utlede hvilken type revurdering en endring krever.
  * Saksbehandler må konvertere den til en annen type eller avslutte den, så valgene vises direkte på siden og ikke bare i menyen.
  * Typen kan velges uten at behandlingen er tildelt først, og saksbehandleren som velger tildeles den da i samme handling.
+ * Stans og omgjøring velges uten bekreftelse, mens forlengelse åpner en dialog for å velge vedtaket som forlenges.
  */
 export const RevurderingUbestemtVedtak = () => {
     const { behandling } = useRevurderingBehandling();
     const { sak, setSak } = useSak();
     const { navigateWithNotification } = useNotification();
 
-    const [konverterTil, setKonverterTil] = useState<KonverterRevurderingTil | null>(null);
+    const [forlengelseÅpen, setForlengelseÅpen] = useState(false);
+    const [valgtType, setValgtType] = useState<KonverterRevurderingTil | null>(null);
     const [visAvslutt, setVisAvslutt] = useState(false);
 
     const {
@@ -59,6 +64,32 @@ export const RevurderingUbestemtVedtak = () => {
     );
     const kanAvslutte = gyldigeKommandoer.includes(SaksbehandlerBehandlingKommando.Avbryt);
     const erAvsluttet = status === Rammebehandlingsstatus.AVBRUTT;
+
+    const {
+        trigger: konverter,
+        error: konverteringsfeil,
+        isMutating: konverterer,
+    } = useFetchJsonFraApi<SakProps, KonverterRevurderingBody>(
+        `/sak/${sak.sakId}/behandling/${behandling.id}/konverter`,
+        'POST',
+    );
+
+    const velgType = (til: KonverterRevurderingTil) => {
+        if (til === RevurderingResultat.FORLENGELSE) {
+            setForlengelseÅpen(true);
+            return;
+        }
+        setValgtType(til);
+        konverter({
+            revurderingType: til,
+            rammevedtakIdSomForlenges: null,
+            antallVisteAutomatiskOpprettedeGrunner: automatiskOpprettedeGrunner.length,
+        }).then((oppdatertSak) => {
+            if (oppdatertSak) {
+                setSak(oppdatertSak);
+            }
+        });
+    };
 
     return (
         <>
@@ -107,13 +138,21 @@ export const RevurderingUbestemtVedtak = () => {
                                     variant={'secondary'}
                                     size={'small'}
                                     icon={konverterRevurderingTilIkon[til]}
-                                    disabled={!kanKonvertere}
-                                    onClick={() => setKonverterTil(til)}
+                                    disabled={!kanKonvertere || (konverterer && valgtType !== til)}
+                                    loading={konverterer && valgtType === til}
+                                    onClick={() => velgType(til)}
                                 >
                                     {konverterRevurderingTilTekst[til]}
                                 </Button>
                             ))}
                         </HStack>
+
+                        {konverteringsfeil && (
+                            <Infokort
+                                variant={'feil'}
+                                header={'Kunne ikke endre revurderingen'}
+                            >{`Feil: ${konverteringsfeil.message} (kode ${konverteringsfeil.status})`}</Infokort>
+                        )}
 
                         <div>
                             <Button
@@ -121,7 +160,7 @@ export const RevurderingUbestemtVedtak = () => {
                                 data-color={'danger'}
                                 size={'small'}
                                 icon={<TrashIcon aria-hidden />}
-                                disabled={!kanAvslutte}
+                                disabled={!kanAvslutte || konverterer}
                                 onClick={() => setVisAvslutt(true)}
                             >
                                 {'Avslutt'}
@@ -131,19 +170,20 @@ export const RevurderingUbestemtVedtak = () => {
                 </VedtakSeksjon>
             )}
 
-            {konverterTil && (
+            {forlengelseÅpen && (
                 <RammebehandlingKonverter
                     sakId={sak.sakId}
                     saksnummer={sak.saksnummer}
                     behandlingId={behandling.id}
-                    til={konverterTil}
+                    til={RevurderingResultat.FORLENGELSE}
                     alleRammevedtak={sak.alleRammevedtak}
                     antallVisteAutomatiskOpprettedeGrunner={automatiskOpprettedeGrunner.length}
                     tildelesDeg={saksbehandler === null}
+                    erUbestemt={true}
                     åpen={true}
-                    onClose={() => setKonverterTil(null)}
+                    onClose={() => setForlengelseÅpen(false)}
                     onSuccess={(oppdatertSak) => {
-                        setKonverterTil(null);
+                        setForlengelseÅpen(false);
                         setSak(oppdatertSak);
                     }}
                 />

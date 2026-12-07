@@ -38,6 +38,7 @@ import {
     konverterRevurderingTilTekst,
     RammebehandlingKonverter,
 } from '~/lib/rammebehandling/felles/meny/handlinger/RammebehandlingKonverter';
+import { RevurderingResultat } from '~/lib/rammebehandling/typer/Revurdering';
 
 type Props = {
     behandling: Rammebehandling;
@@ -226,6 +227,10 @@ export const RammebehandlingMeny = ({ behandling, kallesFra, size }: Props) => {
                     alleRammevedtak={sak.alleRammevedtak}
                     antallVisteAutomatiskOpprettedeGrunner={antallVisteAutomatiskOpprettedeGrunner}
                     tildelesDeg={behandling.saksbehandler === null}
+                    erUbestemt={
+                        behandling.type === Rammebehandlingstype.REVURDERING &&
+                        behandling.resultat === RevurderingResultat.UBESTEMT
+                    }
                     åpen={aktivDialog === 'konverter'}
                     onClose={onClose}
                     onSuccess={onSuccessTilBehandling}

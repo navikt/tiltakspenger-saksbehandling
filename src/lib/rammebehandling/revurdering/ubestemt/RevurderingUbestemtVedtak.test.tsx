@@ -133,13 +133,12 @@ describe('RevurderingUbestemtVedtak', () => {
             screen.getByText('Behandlingen blir tildelt deg når du velger type.'),
         ).toBeInTheDocument();
         fireEvent.click(screen.getByRole('button', { name: 'Stans' }));
-        expect(screen.getByText('Behandlingen blir tildelt deg.')).toBeInTheDocument();
-        fireEvent.click(screen.getByRole('button', { name: 'Endre til stans' }));
 
-        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-        expect(fetchMock).toHaveBeenCalledWith(
-            `/api/sak/sak_1/behandling/${ikkeTildelt.id}/konverter`,
-            expect.objectContaining({ method: 'POST' }),
+        await waitFor(() =>
+            expect(fetchMock).toHaveBeenCalledWith(
+                `/api/sak/sak_1/behandling/${ikkeTildelt.id}/konverter`,
+                expect.objectContaining({ method: 'POST' }),
+            ),
         );
     });
 
@@ -155,25 +154,55 @@ describe('RevurderingUbestemtVedtak', () => {
         expect(screen.queryByText('Hva skal skje med revurderingen?')).not.toBeInTheDocument();
     });
 
-    test('konverterer revurderingen via dialogen og oppdaterer saken', async () => {
+    test.each([
+        ['Stans', 'STANS'],
+        ['Omgjøring', 'OMGJØRING'],
+    ])('konverterer revurderingen til %s uten bekreftelse', async (knapp, revurderingType) => {
         const konvertert = revurderingStans({ id: tildelt.id });
         fetchMock.mockResolvedValue(svar(200, sak({ rammebehandlinger: [konvertert] })));
         renderVedtak(tildelt);
 
-        fireEvent.click(screen.getByRole('button', { name: 'Stans' }));
-        expect(screen.queryByText('Behandlingen blir tildelt deg.')).not.toBeInTheDocument();
-        fireEvent.click(screen.getByRole('button', { name: 'Endre til stans' }));
+        fireEvent.click(screen.getByRole('button', { name: knapp }));
 
-        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-        expect(fetchMock).toHaveBeenCalledWith(
-            `/api/sak/sak_1/behandling/${tildelt.id}/konverter`,
-            expect.objectContaining({ method: 'POST' }),
+        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+        await waitFor(() =>
+            expect(fetchMock).toHaveBeenCalledWith(
+                `/api/sak/sak_1/behandling/${tildelt.id}/konverter`,
+                expect.objectContaining({ method: 'POST' }),
+            ),
         );
         expect(JSON.parse(nonNullish(fetchMock.mock.calls[0][1]).body as string)).toEqual({
-            revurderingType: 'STANS',
+            revurderingType,
             rammevedtakIdSomForlenges: null,
             antallVisteAutomatiskOpprettedeGrunner: 1,
         });
+    });
+
+    test('viser feilmeldingen fra backend når konverteringen feiler', async () => {
+        fetchMock.mockResolvedValue(
+            svar(409, {
+                melding: 'Behandlingen er endret av noen andre. Last siden på nytt.',
+                kode: 'behandlingen_er_endret',
+            }),
+        );
+        renderVedtak(tildelt);
+
+        fireEvent.click(screen.getByRole('button', { name: 'Stans' }));
+
+        expect(await screen.findByText(/Behandlingen er endret av noen andre/)).toBeInTheDocument();
+    });
+
+    test('åpner dialogen for å velge vedtaket som forlenges, uten tekst om nullstilling', () => {
+        renderVedtak(revurderingUbestemt({ ...tildelt, saksbehandler: null }));
+
+        fireEvent.click(screen.getByRole('button', { name: 'Forlengelse' }));
+
+        expect(
+            screen.getByRole('dialog', { name: 'Endre revurderingen til forlengelse?' }),
+        ).toBeInTheDocument();
+        expect(screen.getByText('Behandlingen blir tildelt deg.')).toBeInTheDocument();
+        expect(screen.queryByText(/nullstilles/)).not.toBeInTheDocument();
+        expect(fetchMock).not.toHaveBeenCalled();
     });
 
     test('avslutter revurderingen med begrunnelse og går til personoversikten', async () => {
