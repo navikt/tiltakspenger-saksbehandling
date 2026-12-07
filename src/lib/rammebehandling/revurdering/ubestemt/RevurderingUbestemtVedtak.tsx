@@ -94,6 +94,12 @@ export const RevurderingUbestemtVedtak = () => {
                             </Infokort>
                         )}
 
+                        {kanKonvertere && saksbehandler === null && (
+                            <Infokort variant={'info'} size={'small'}>
+                                {'Behandlingen blir tildelt deg når du velger type.'}
+                            </Infokort>
+                        )}
+
                         <HStack gap={'space-8'}>
                             {konverteringsalternativer(RevurderingResultat.UBESTEMT).map((til) => (
                                 <Button

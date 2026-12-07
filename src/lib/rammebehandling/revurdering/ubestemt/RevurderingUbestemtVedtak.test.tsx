@@ -76,6 +76,7 @@ describe('RevurderingUbestemtVedtak', () => {
             expect(screen.getByRole('button', { name: navn })).toBeInTheDocument(),
         );
         expect(screen.queryByText(/kan ikke velge type revurdering/)).not.toBeInTheDocument();
+        expect(screen.queryByText(/blir tildelt deg/)).not.toBeInTheDocument();
         expect(screen.getByText('Lagt til 01.01.2025 kl. 08:00')).toBeInTheDocument();
         expect(screen.queryByText('Ny endring')).not.toBeInTheDocument();
         expect(screen.queryByText(/endret igjen etter at behandlingen/)).not.toBeInTheDocument();
@@ -128,6 +129,9 @@ describe('RevurderingUbestemtVedtak', () => {
         renderVedtak(ikkeTildelt);
 
         expect(screen.queryByText(/kan ikke velge type revurdering/)).not.toBeInTheDocument();
+        expect(
+            screen.getByText('Behandlingen blir tildelt deg når du velger type.'),
+        ).toBeInTheDocument();
         fireEvent.click(screen.getByRole('button', { name: 'Stans' }));
         expect(screen.getByText('Behandlingen blir tildelt deg.')).toBeInTheDocument();
         fireEvent.click(screen.getByRole('button', { name: 'Endre til stans' }));
