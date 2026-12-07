@@ -183,7 +183,7 @@ export type OppdaterRevurderingInnvilgelseDTO = OppdaterBehandlingBaseDTO & {
 
 export type OppdaterRevurderingForlengelseDTO = OppdaterBehandlingBaseDTO & {
     resultat: RevurderingResultat.FORLENGELSE;
-    // Forlengelsen må starte første dag som forlenges, videreføre tiltakene i vedtaket fra og med samme dag, og kan ikke ha hull.
+    // Forlengelsen må starte første dag som forlenges, videreføre tiltakene i vedtaket fra og med samme dag, og kan ha hull.
     innvilgelsesperioder: Innvilgelsesperioder;
     // Null betyr at barnetillegget utledes fra vedtaket som forlenges.
     barnetillegg: Nullable<OppdaterBarnetilleggDTO>;

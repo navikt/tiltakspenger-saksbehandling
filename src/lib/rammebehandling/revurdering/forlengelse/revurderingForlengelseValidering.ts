@@ -47,8 +47,8 @@ export const revurderingForlengelseValidering = (
         };
     }
 
-    // Hvert tiltak forlenges sammenhengende fra dagen etter at det sist var innvilget, se hentPerioderSomForlenges.
-    // Forlengelsen samlet må også være sammenhengende, og starte senest dagen etter vedtaket.
+    // Hvert tiltak forlenges fra dagen etter at det sist var innvilget, se hentPerioderSomForlenges.
+    // Forlengelsen kan ha hull, men må starte senest dagen etter vedtaket.
     // Starter den tidligere, videreføres tiltakene i vedtaket fra samme dag, se medVidereførteTiltaksperioder.
     const innvilgedePerioder = hentInnvilgedePerioder(innvilgelse.innvilgelsesperioder);
     const errors: string[] = [];
@@ -57,10 +57,6 @@ export const revurderingForlengelseValidering = (
         errors.push(
             `Forlengelsen må starte senest ${formaterDatotekst(forlengesFraOgMed)}, dagen etter vedtaket som forlenges.`,
         );
-    }
-
-    if (innvilgedePerioder.length > 1) {
-        errors.push('Forlengelsen kan ikke ha hull. Minst ett tiltak må dekke hver dag.');
     }
 
     if (forlengerTiltakSomIkkeKanForlenges(behandling, innvilgelse.innvilgelsesperioder)) {

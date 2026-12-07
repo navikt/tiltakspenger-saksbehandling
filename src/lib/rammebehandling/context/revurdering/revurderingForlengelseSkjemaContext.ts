@@ -51,7 +51,7 @@ import {
 } from '~/utils/periode';
 import { useRevurderingBehandling } from '~/lib/rammebehandling/context/BehandlingContext';
 
-// Tiltakene og periodene velges som ved innvilgelse, men bare for tiltakene i vedtaket, og hvert av dem forlenges sammenhengende fra dagen det kan forlenges fra.
+// Tiltakene og periodene velges som ved innvilgelse, men bare for tiltakene i vedtaket, og hvert av dem forlenges fra dagen det kan forlenges fra.
 // forlengesFraOgMed er dagen etter vedtaket, og forlengelsen starter senest da.
 export type RevurderingForlengelseState = {
     resultat: RevurderingResultat.FORLENGELSE;
@@ -200,8 +200,7 @@ const tilForlengelse = (behandling: Rammebehandling): RevurderingForlengelse => 
 
 /**
  * Periodene for hvert tiltak fra og med dagen det kan forlenges fra, uten periodene som videreføres fra vedtaket.
- * Et tiltak forlenges sammenhengende fra den dagen, så hver periode starter dagen etter den forrige, og bare til og med-datoene kan velges.
- * Flere perioder deler forlengelsen opp, slik at antall dager kan endres.
+ * Den første perioden starter alltid den dagen, mens de neste kan ha hull mellom seg, som ved innvilgelse.
  */
 const hentPerioderSomForlenges = (
     tiltak: InnvilgelseForTiltak[],
@@ -222,7 +221,7 @@ const hentPerioderSomForlenges = (
                     .reduce<InnvilgelsesperiodeForTiltak[]>((acc, periode) => {
                         const forrige = acc.at(-1);
                         const fraOgMed = forrige
-                            ? nesteDag(forrige.periode.tilOgMed)
+                            ? datoMax(periode.periode.fraOgMed, nesteDag(forrige.periode.tilOgMed))
                             : forlengesFraOgMed;
 
                         return periode.periode.tilOgMed >= fraOgMed

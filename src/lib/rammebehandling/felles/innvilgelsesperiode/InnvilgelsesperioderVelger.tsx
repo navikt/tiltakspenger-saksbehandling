@@ -7,7 +7,6 @@ import {
     HGrid,
     HStack,
     InlineMessage,
-    Label,
     Select,
     Table,
     VStack,
@@ -73,6 +72,7 @@ import {
     datoTilDatoInputText,
     formaterDatotekst,
     formaterPeriode,
+    nesteDag,
 } from '~/utils/date';
 
 import { StandardAntallDager } from '~/lib/rammebehandling/context/innvilgelse/slices/innvilgelsesperiodeContext';
@@ -594,36 +594,28 @@ const PeriodeDatovelgere = ({
         disabledPerioder: finnPeriodiseringHull(medPerioder),
     } as const;
 
-    // Ved forlengelse forlenges tiltaket sammenhengende, så hver periode starter dagen etter den forrige.
-    const erForlengelse = hentForlengesFraOgMedForTiltak(behandling, tiltak) !== null;
+    // Ved forlengelse starter den første perioden alltid dagen tiltaket forlenges fra, mens de neste kan ha hull.
+    const forlengesFraOgMed = hentForlengesFraOgMedForTiltak(behandling, tiltak);
+    const erFørstePeriodeIForlengelsen = periode.fraOgMed === forlengesFraOgMed;
 
     return (
         <>
-            {erForlengelse ? (
-                <VStack gap={'space-8'}>
-                    <Label size={'small'} as={'span'}>
-                        {'Fra og med'}
-                    </Label>
-                    <BodyShort size={'small'} className={style.videreført}>
-                        {formaterDatotekst(periode.fraOgMed)}
-                    </BodyShort>
-                </VStack>
-            ) : (
-                <Datovelger
-                    {...felles}
-                    label={'Fra og med'}
-                    selected={periode.fraOgMed}
-                    value={datoTilDatoInputText(periode.fraOgMed)}
-                    onDateChange={(dato) => {
-                        if (dato) {
-                            oppdater({ fraOgMed: dateTilISOTekst(dato) });
-                        }
-                    }}
-                />
-            )}
             <Datovelger
                 {...felles}
-                minDate={erForlengelse ? periode.fraOgMed : felles.minDate}
+                readOnly={erReadonly || erFørstePeriodeIForlengelsen}
+                minDate={forlengesFraOgMed ? nesteDag(forlengesFraOgMed) : felles.minDate}
+                label={'Fra og med'}
+                selected={periode.fraOgMed}
+                value={datoTilDatoInputText(periode.fraOgMed)}
+                onDateChange={(dato) => {
+                    if (dato) {
+                        oppdater({ fraOgMed: dateTilISOTekst(dato) });
+                    }
+                }}
+            />
+            <Datovelger
+                {...felles}
+                minDate={forlengesFraOgMed ? periode.fraOgMed : felles.minDate}
                 label={'Til og med'}
                 selected={periode.tilOgMed}
                 value={datoTilDatoInputText(periode.tilOgMed)}

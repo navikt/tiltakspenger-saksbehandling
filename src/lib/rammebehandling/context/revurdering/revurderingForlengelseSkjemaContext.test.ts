@@ -272,10 +272,36 @@ describe('perioder for et tiltak ved forlengelse', () => {
         ]);
     });
 
-    test('den neste perioden starter dagen etter den forrige når til og med endres, så tiltaket forlenges sammenhengende', () => {
+    const settFraOgMed = (index: number, fraOgMed: string): RevurderingForlengelseActions => ({
+        superType,
+        type: 'oppdaterTiltakPeriode',
+        payload: {
+            tiltak: { internDeltakelseId: DELTAKELSE, erReversertOpphør: false },
+            index,
+            periodeOppdatering: { fraOgMed: tilDato(fraOgMed) },
+            behandling: nyBehandling,
+            kanSendeInnHelgForMeldekort: sak.kanSendeInnHelgForMeldekort,
+            standardAntallDager: standardAntallDagerForForlengelse(nyBehandling, sak),
+        },
+    });
+
+    test('det blir hull når til og med for den første perioden endres', () => {
         expect(
             perioderForDeltakelsen(reduser(delt, settTilOgMed('2025-04-30', nyBehandling))),
-        ).toEqual([periode('2025-04-01', '2025-04-30'), periode('2025-05-01', '2025-06-30')]);
+        ).toEqual([periode('2025-04-01', '2025-04-30'), periode('2025-05-16', '2025-06-30')]);
+    });
+
+    test('de neste periodene kan starte senere enn dagen etter den forrige', () => {
+        expect(perioderForDeltakelsen(reduser(delt, settFraOgMed(1, '2025-06-01')))).toEqual([
+            periode('2025-04-01', '2025-05-15'),
+            periode('2025-06-01', '2025-06-30'),
+        ]);
+    });
+
+    test('den første perioden starter alltid dagen tiltaket forlenges fra', () => {
+        const state = reduser(delt, settFraOgMed(0, '2025-04-15'));
+
+        expect(perioderForDeltakelsen(state)?.at(0)?.fraOgMed).toEqual('2025-04-01');
     });
 
     test('når den første perioden fjernes, starter den neste fra dagen tiltaket forlenges fra', () => {
