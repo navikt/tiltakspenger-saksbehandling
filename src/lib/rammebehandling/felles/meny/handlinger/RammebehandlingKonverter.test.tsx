@@ -76,23 +76,23 @@ describe('konverteringsalternativer', () => {
         RevurderingResultat.OMGJØRING_IKKE_VALGT,
     ])('regner %s som omgjøring', (resultat) => {
         expect(konverteringsalternativer(resultat)).toEqual([
-            RevurderingResultat.STANS,
             RevurderingResultat.FORLENGELSE,
+            RevurderingResultat.STANS,
         ]);
     });
 
     test('tilbyr alle typer for en ubestemt revurdering', () => {
         expect(konverteringsalternativer(RevurderingResultat.UBESTEMT)).toEqual([
-            RevurderingResultat.STANS,
             RevurderingResultat.FORLENGELSE,
+            RevurderingResultat.STANS,
             RevurderingResultat.OMGJØRING,
         ]);
     });
 
     test('tilbyr alle typer for en åpen revurdering til innvilgelse, som er faset ut', () => {
         expect(konverteringsalternativer(RevurderingResultat.INNVILGELSE)).toEqual([
-            RevurderingResultat.STANS,
             RevurderingResultat.FORLENGELSE,
+            RevurderingResultat.STANS,
             RevurderingResultat.OMGJØRING,
         ]);
     });

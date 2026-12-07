@@ -10,6 +10,8 @@ export const endringTekst = (endring: TiltaksdeltakerEndring): string => {
             return 'Deltakelsen er avbrutt';
         case TiltaksdeltakerEndringType.IKKE_AKTUELL_DELTAKELSE:
             return 'Deltakelsen er ikke aktuell';
+        case TiltaksdeltakerEndringType.HAR_TILTAK_SOM_FRATAR_RETT:
+            return 'Deltar i et tiltak som fratar retten til tiltakspenger';
         case TiltaksdeltakerEndringType.FORLENGELSE:
             return `Deltakelsen har blitt forlenget. Ny sluttdato: ${formaterDatotekst(endring.nySluttdato)}`;
         case TiltaksdeltakerEndringType.AVKORTET:

@@ -43,7 +43,8 @@ export type Tiltakshistorikkinnslag = {
 export type TiltakshistorikkVerdi = {
     eksternDeltakelseId: string;
     gjennomføringId: Nullable<string>;
-    tiltakstype: string;
+    // Null for tiltak som fratar retten til tiltakspenger, som ikke har en tiltakstype hos oss.
+    tiltakstype: Nullable<string>;
     tiltakstypenavn: string;
     tiltakskodeFraKilden: string;
     fraOgMed: Nullable<Dato>;

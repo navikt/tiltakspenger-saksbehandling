@@ -213,7 +213,7 @@ const TiltakshistorikkVerdiVisning = ({ verdi }: { verdi: TiltakshistorikkVerdi 
                         {verdi.gjennomføringId ?? '-'}
                     </DetaljHorisontal>
                     <DetaljHorisontal navn={'Tiltakstype:'} size={'small'}>
-                        {verdi.tiltakstype}
+                        {verdi.tiltakstype ?? '-'}
                     </DetaljHorisontal>
                     <DetaljHorisontal navn={'Tiltakstypenavn:'} size={'small'}>
                         {verdi.tiltakstypenavn}

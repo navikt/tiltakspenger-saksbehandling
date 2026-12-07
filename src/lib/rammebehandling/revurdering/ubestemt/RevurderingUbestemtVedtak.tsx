@@ -1,6 +1,11 @@
-import { useState } from 'react';
+import { ReactElement, useState } from 'react';
 import { BodyShort, Button, Heading, HStack } from '@navikt/ds-react';
-import { ArrowsSquarepathIcon, TrashIcon } from '@navikt/aksel-icons';
+import {
+    ArrowRightIcon,
+    ArrowsCirclepathIcon,
+    CircleSlashIcon,
+    TrashIcon,
+} from '@navikt/aksel-icons';
 import { Separator } from '~/lib/_felles/separator/Separator';
 import { Infokort } from '~/lib/_felles/infokort/Infokort';
 import { VedtakSeksjon } from '~/lib/rammebehandling/felles/layout/seksjon/VedtakSeksjon';
@@ -20,6 +25,13 @@ import { useSak } from '~/lib/sak/SakContext';
 import { useNotification } from '~/lib/_felles/notifications/NotificationContext';
 import { PersonoversiktTab } from '~/lib/personoversikt/Personoversikt';
 import { personoversiktUrl } from '~/utils/urls';
+
+// Samme ikoner som i menyen for å opprette behandling på personoversikten.
+const konverterRevurderingTilIkon: Record<KonverterRevurderingTil, ReactElement> = {
+    [RevurderingResultat.FORLENGELSE]: <ArrowRightIcon aria-hidden />,
+    [RevurderingResultat.STANS]: <CircleSlashIcon aria-hidden />,
+    [RevurderingResultat.OMGJØRING]: <ArrowsCirclepathIcon aria-hidden />,
+};
 
 /**
  * En ubestemt revurdering er opprettet av systemet fordi det ikke kunne utlede hvilken type revurdering en endring krever.
@@ -80,7 +92,7 @@ export const RevurderingUbestemtVedtak = () => {
                                     key={til}
                                     variant={'secondary'}
                                     size={'small'}
-                                    icon={<ArrowsSquarepathIcon aria-hidden />}
+                                    icon={konverterRevurderingTilIkon[til]}
                                     disabled={!kanKonvertere}
                                     onClick={() => setKonverterTil(til)}
                                 >

@@ -22,8 +22,8 @@ export type KonverterRevurderingTil =
     RevurderingResultat.STANS | RevurderingResultat.FORLENGELSE | RevurderingResultat.OMGJØRING;
 
 export const konverterRevurderingTilTekst: Record<KonverterRevurderingTil, string> = {
-    [RevurderingResultat.STANS]: 'Stans',
     [RevurderingResultat.FORLENGELSE]: 'Forlengelse',
+    [RevurderingResultat.STANS]: 'Stans',
     [RevurderingResultat.OMGJØRING]: 'Omgjøring',
 };
 

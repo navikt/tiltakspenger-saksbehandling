@@ -17,6 +17,7 @@ import { PeriodeForReversertOpphør } from '~/lib/rammebehandling/typer/Reverser
 export enum TiltaksdeltakerEndringType {
     AVBRUTT_DELTAKELSE = 'AVBRUTT_DELTAKELSE',
     IKKE_AKTUELL_DELTAKELSE = 'IKKE_AKTUELL_DELTAKELSE',
+    HAR_TILTAK_SOM_FRATAR_RETT = 'HAR_TILTAK_SOM_FRATAR_RETT',
     FORLENGELSE = 'FORLENGELSE',
     AVKORTET = 'AVKORTET',
     ENDRET_SLUTTDATO = 'ENDRET_SLUTTDATO',
@@ -28,6 +29,7 @@ export enum TiltaksdeltakerEndringType {
 export type TiltaksdeltakerEndring =
     | { type: TiltaksdeltakerEndringType.AVBRUTT_DELTAKELSE }
     | { type: TiltaksdeltakerEndringType.IKKE_AKTUELL_DELTAKELSE }
+    | { type: TiltaksdeltakerEndringType.HAR_TILTAK_SOM_FRATAR_RETT }
     | { type: TiltaksdeltakerEndringType.FORLENGELSE; nySluttdato: Dato }
     | { type: TiltaksdeltakerEndringType.AVKORTET; nySluttdato: Dato }
     | { type: TiltaksdeltakerEndringType.ENDRET_SLUTTDATO; nySluttdato: Nullable<Dato> }
