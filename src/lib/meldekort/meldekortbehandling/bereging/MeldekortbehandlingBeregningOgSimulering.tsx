@@ -44,7 +44,9 @@ export const MeldekortbehandlingBeregningOgSimulering = () => {
                 />
             ) : (
                 <Infokort>
-                    {'Beregning mangler. Behandlingen må lagres med gyldige data for å beregnes.'}
+                    {meldekortbehandling.meldeperioder.length === 0
+                        ? 'Behandlingen har ingen meldeperioder å beregne.'
+                        : 'Beregning mangler. Behandlingen må lagres med gyldige data for å beregnes.'}
                 </Infokort>
             )}
 

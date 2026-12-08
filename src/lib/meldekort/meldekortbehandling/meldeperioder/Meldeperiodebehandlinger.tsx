@@ -1,4 +1,4 @@
-import { Heading, HStack, Tabs, VStack } from '@navikt/ds-react';
+import { BodyShort, Heading, HStack, Tabs, VStack } from '@navikt/ds-react';
 import {
     useMeldekortbehandling,
     useMeldekortbehandlingSkjema,
@@ -29,9 +29,11 @@ export const Meldeperiodebehandlinger = () => {
     const { sak } = useSak();
 
     const harKjede = valgtKjede && meldeperioder.some((mp) => mp.kjedeId === valgtKjede);
+    const førsteKjede = meldeperioder.at(0)?.kjedeId;
 
-    if (!harKjede) {
-        setValgtKjede(meldeperioder.at(0)?.kjedeId);
+    // Setter bare state ved faktisk endring, ellers blir det uendelig re-rendring når listen er tom.
+    if (!harKjede && valgtKjede !== førsteKjede) {
+        setValgtKjede(førsteKjede);
     }
 
     return (
@@ -46,14 +48,24 @@ export const Meldeperiodebehandlinger = () => {
                         {!erReadonly && (
                             <>
                                 <MeldeperiodebehandlingLeggTil onLeggTil={setValgtKjede} />
-                                {meldeperioder.length > 1 && valgtKjede && (
-                                    <MeldeperiodebehandlingFjern kjedeId={valgtKjede} />
-                                )}
+                                {valgtKjede && <MeldeperiodebehandlingFjern kjedeId={valgtKjede} />}
                             </>
                         )}
                     </HStack>
                 </MeldekortbehandlingSeksjon.FullBredde>
             </MeldekortbehandlingSeksjon>
+
+            {meldeperioder.length === 0 && (
+                <MeldekortbehandlingSeksjon>
+                    <MeldekortbehandlingSeksjon.FullBredde>
+                        <BodyShort>
+                            {erReadonly
+                                ? 'Behandlingen har ingen meldeperioder.'
+                                : 'Behandlingen har ingen meldeperioder. Legg til meldeperiodene som skal behandles.'}
+                        </BodyShort>
+                    </MeldekortbehandlingSeksjon.FullBredde>
+                </MeldekortbehandlingSeksjon>
+            )}
 
             {meldeperioder.length > 0 && (
                 <Tabs

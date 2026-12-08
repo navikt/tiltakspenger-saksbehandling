@@ -12,7 +12,7 @@ import {
 } from './VelgOmgjøringsbehandlingFormUtils';
 import { useOpprettRammebehandlingForKlage as useOpprettBehandlingForKlage } from '~/lib/klage/api/KlageApi';
 import router from 'next/router';
-import { behandlingUrl, meldeperiodeUrl } from '~/utils/urls';
+import { behandlingUrl, meldekortbehandlingUrl, meldeperiodeUrl } from '~/utils/urls';
 import { Klagebehandling } from '~/lib/klage/typer/Klage';
 import { erMeldekortId, erRammebehandlingId } from '~/lib/behandling-felles/utils/behandlingUtils';
 import { Meldekortvedtak } from '~/lib/meldekort/typer/Meldekortvedtak';
@@ -52,11 +52,11 @@ export const VelgOmgjøringsbehandlingModal = (props: {
                 router.push(behandlingUrl({ saksnummer: props.saksnummer, id: behandling.id }));
             }
             if (erMeldekortId(behandling.id)) {
+                const { periode } = behandling as MeldekortbehandlingProps;
                 router.push(
-                    meldeperiodeUrl(
-                        props.saksnummer,
-                        (behandling as MeldekortbehandlingProps).periode,
-                    ),
+                    periode
+                        ? meldeperiodeUrl(props.saksnummer, periode)
+                        : meldekortbehandlingUrl(props.saksnummer, behandling.id),
                 );
             }
         },

@@ -126,8 +126,8 @@ export type MeldekortbehandlingProps = {
     begrunnelse: SladdbarVerdi<Nullable<string>>;
     attesteringer: Attestering[];
     utbetalingsstatus: Utbetalingsstatus;
-    /** Sammenhengende totalperiode på tvers av alle meldeperioder */
-    periode: Periode;
+    /** Sammenhengende totalperiode på tvers av alle meldeperioder, eller null dersom behandlingen ikke har noen meldeperioder */
+    periode: Nullable<Periode>;
     meldeperioder: MeldeperiodebehandlingProps[];
     avbrutt: Nullable<Avbrutt>;
     simulertBeregning: Nullable<SimulertBeregning>;

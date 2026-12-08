@@ -92,6 +92,12 @@ describe('formaterMeldeperioder', () => {
             ),
         ).toBe('06.01.2025 - 02.02.2025 (2 meldeperioder, uke 2 - 5)');
     });
+
+    test('viser at behandlingen ikke har noen meldeperioder', () => {
+        expect(formaterMeldeperioder(meldekortbehandling({ meldeperioder: [] }))).toBe(
+            'Ingen meldeperioder',
+        );
+    });
 });
 
 describe('journalførNotatEndringFraBeslutter', () => {

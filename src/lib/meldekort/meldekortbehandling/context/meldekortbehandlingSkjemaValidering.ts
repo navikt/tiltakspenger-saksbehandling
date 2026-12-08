@@ -83,6 +83,8 @@ export const validerMeldeperiodeSkjema = (
     };
 };
 
+export const INGEN_MELDEPERIODER = 'Behandlingen må ha minst én meldeperiode';
+
 export type MeldekortbehandlingSkjemaValideringsfeil = {
     meldeperioderFeil: MeldeperiodeSkjemaValideringsfeil[];
     overordnedeFeil: string[];
@@ -98,6 +100,10 @@ export const validerMeldekortbehandlingSkjema = (
     }
 
     const overordnedeFeil: string[] = [];
+
+    if (skjema.meldeperioder.length === 0) {
+        overordnedeFeil.push(INGEN_MELDEPERIODER);
+    }
 
     if (skjema.skalJournalføreNotat && !skjema.begrunnelse.getValue()) {
         overordnedeFeil.push('Begrunnelsen må være utfylt når notatet skal journalføres');

@@ -1,5 +1,6 @@
 import { describe, expect, test } from '@jest/globals';
 import {
+    INGEN_MELDEPERIODER,
     validerMeldekortbehandlingSkjema,
     validerMeldeperiodeSkjema,
 } from '~/lib/meldekort/meldekortbehandling/context/meldekortbehandlingSkjemaValidering';
@@ -231,6 +232,19 @@ describe('validerMeldekortbehandlingSkjema', () => {
             });
         },
     );
+
+    test('krever minst én meldeperiode', () => {
+        expect(
+            validerMeldekortbehandlingSkjema(
+                skjema({ meldeperioder: [] }),
+                behandling,
+                standardSak,
+            ),
+        ).toEqual({
+            meldeperioderFeil: [],
+            overordnedeFeil: [INGEN_MELDEPERIODER],
+        });
+    });
 
     test('godtar journalføring av notat når begrunnelsen er utfylt', () => {
         expect(

@@ -18,6 +18,7 @@ import { RevurderingResultat } from '~/lib/rammebehandling/typer/Revurdering';
 import { Rammevedtak } from '~/lib/rammebehandling/typer/Rammevedtak';
 import { SakId } from '~/lib/sak/SakTyper';
 import { OpprettRevurderingMenyvalg } from '~/lib/personoversikt/opprett-behandling/opprett-revurdering/OpprettRevurderingMenyvalg';
+import { OpprettMeldekortbehandlingMenyvalg } from '~/lib/personoversikt/opprett-behandling/opprett-meldekortbehandling/OpprettMeldekortbehandlingMenyvalg';
 import { OpprettForlengelseModal } from '~/lib/personoversikt/opprett-behandling/opprett-revurdering/OpprettForlengelseModal';
 import { useSaksbehandler } from '~/lib/saksbehandler/SaksbehandlerContext';
 import { opprettKlageUrl, registrerSoknadUrl } from '~/utils/urls';
@@ -87,6 +88,14 @@ export const OpprettBehandlingMeny = ({
                         revurderingType={RevurderingResultat.OMGJØRING}
                         behandlingsnavn={'omgjøring'}
                         icon={<ArrowsCirclepathIcon aria-hidden />}
+                        disabled={!kanRevurdere}
+                    />
+
+                    <ActionMenu.Divider />
+
+                    <OpprettMeldekortbehandlingMenyvalg
+                        sakId={sakId}
+                        saksnummer={saksnummer}
                         disabled={!kanRevurdere}
                     />
 

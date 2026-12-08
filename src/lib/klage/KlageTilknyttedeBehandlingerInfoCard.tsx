@@ -3,7 +3,7 @@ import { InternLenke } from '~/lib/_felles/intern-lenke/InternLenke';
 import { Klagebehandling } from '~/lib/klage/typer/Klage';
 import { Rammebehandling } from '~/lib/rammebehandling/typer/Rammebehandling';
 import { formaterTidspunktKort } from '~/utils/date';
-import { behandlingUrl, meldeperiodeUrl } from '~/utils/urls';
+import { behandlingUrl, meldekortbehandlingUrl, meldeperiodeUrl } from '~/utils/urls';
 import {
     MeldekortbehandlingId,
     MeldekortbehandlingProps,
@@ -63,10 +63,17 @@ const KlageTilknyttedeBehandlingerInfoCard = (props: {
                                 return (
                                     <div key={id}>
                                         <InternLenke
-                                            href={meldeperiodeUrl(
-                                                props.klage.saksnummer,
-                                                meldekortbehandling.periode,
-                                            )}
+                                            href={
+                                                meldekortbehandling.periode
+                                                    ? meldeperiodeUrl(
+                                                          props.klage.saksnummer,
+                                                          meldekortbehandling.periode,
+                                                      )
+                                                    : meldekortbehandlingUrl(
+                                                          props.klage.saksnummer,
+                                                          meldekortbehandling.id,
+                                                      )
+                                            }
                                         >
                                             Meldekortbehandling - {meldekortbehandling.status} -{' '}
                                             {formaterTidspunktKort(meldekortbehandling.opprettet)}
