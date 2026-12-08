@@ -219,6 +219,7 @@ describe('lagring av meldekortbehandling', () => {
             begrunnelse: 'Begrunnelse',
             tekstTilVedtaksbrev: 'Brevtekst',
             prioritering: { begrunnelse: 'Haster' },
+            sistEndret: behandling.sistEndret,
         });
 
         expect(await screen.findByText('Sist lagret: 20.01.2025 kl. 10:15:30')).toBeInTheDocument();

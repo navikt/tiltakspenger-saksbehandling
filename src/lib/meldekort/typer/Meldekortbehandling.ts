@@ -90,6 +90,14 @@ export type OppdaterMeldekortbehandlingDTO = {
     prioritering: Nullable<OppdaterPrioriteringDTO>;
 };
 
+/**
+ * Sendes med ved lagring, slik at backend avviser lagringen dersom behandlingen er endret siden den ble hentet.
+ * Holdes utenfor skjemaets DTO, slik at sammenligningen av ulagrede endringer ikke påvirkes.
+ */
+export type OppdaterMeldekortbehandlingRequest = OppdaterMeldekortbehandlingDTO & {
+    sistEndret: Tidspunkt;
+};
+
 export type OppdatertMeldeperiodeDTO = {
     dager: OppdaterMeldekortdagDTO[];
     kjedeId: MeldeperiodeKjedeId;
