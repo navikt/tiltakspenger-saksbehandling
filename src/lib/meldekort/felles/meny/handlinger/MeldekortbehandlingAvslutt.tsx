@@ -1,14 +1,19 @@
-import { Button, Dialog, Textarea } from '@navikt/ds-react';
+import { Button, Checkbox, Dialog, Textarea, VStack } from '@navikt/ds-react';
 import { TrashIcon } from '@navikt/aksel-icons';
 import { useRef, useState } from 'react';
 import { useFetchJsonFraApi } from '~/utils/fetch/useFetchFraApi';
 import { Infokort } from '~/lib/_felles/infokort/Infokort';
 import { SakId, SakProps } from '~/lib/sak/SakTyper';
+import { MeldekortbehandlingProps } from '~/lib/meldekort/typer/Meldekortbehandling';
+import { BrukersMeldekortForMeldeperiode } from '~/lib/meldekort/felles/brukers-meldekort/BrukersMeldekortForMeldeperiode';
 
-import { MeldekortbehandlingId } from '~/lib/meldekort/typer/Meldekortbehandling';
+type AvbrytBody = {
+    begrunnelse: string;
+    markerMeldekortSomBehandlet: boolean;
+};
 
 type Props = {
-    meldekortId: MeldekortbehandlingId;
+    meldekortbehandling: MeldekortbehandlingProps;
     sakId: SakId;
     åpen: boolean;
     onClose: () => void;
@@ -16,7 +21,7 @@ type Props = {
 };
 
 export const MeldekortbehandlingAvslutt = ({
-    meldekortId,
+    meldekortbehandling,
     sakId,
     åpen,
     onClose,
@@ -24,9 +29,14 @@ export const MeldekortbehandlingAvslutt = ({
 }: Props) => {
     const begrunnelseRef = useRef<HTMLTextAreaElement>(null);
     const [valideringsfeil, setValideringsfeil] = useState<string | null>(null);
+    const [markerMeldekortSomBehandlet, setMarkerMeldekortSomBehandlet] = useState(true);
 
-    const { trigger, error, isMutating } = useFetchJsonFraApi<SakProps, { begrunnelse: string }>(
-        `/sak/${sakId}/meldekort/${meldekortId}/avbryt`,
+    const meldeperioderMedBrukersMeldekort = meldekortbehandling.meldeperioder.filter(
+        (meldeperiode) => meldeperiode.brukersMeldekortIder.length > 0,
+    );
+
+    const { trigger, error, isMutating } = useFetchJsonFraApi<SakProps, AvbrytBody>(
+        `/sak/${sakId}/meldekort/${meldekortbehandling.id}/avbryt`,
         'POST',
     );
 
@@ -37,11 +47,13 @@ export const MeldekortbehandlingAvslutt = ({
             return;
         }
 
-        trigger({ begrunnelse: begrunnelseTrimmet }).then((oppdatertSak) => {
-            if (oppdatertSak) {
-                onSuccess(oppdatertSak);
-            }
-        });
+        trigger({ begrunnelse: begrunnelseTrimmet, markerMeldekortSomBehandlet }).then(
+            (oppdatertSak) => {
+                if (oppdatertSak) {
+                    onSuccess(oppdatertSak);
+                }
+            },
+        );
     };
 
     return (
@@ -52,9 +64,27 @@ export const MeldekortbehandlingAvslutt = ({
                 </Dialog.Header>
 
                 <Dialog.Body>
-                    {
-                        'Hvis du avslutter meldekortbehandlingen må behandlingen startes på nytt for å behandle meldekortet manuelt.'
-                    }
+                    {meldeperioderMedBrukersMeldekort.length > 0 && (
+                        <VStack gap={'space-8'} marginBlock={'space-16'}>
+                            <Checkbox
+                                checked={markerMeldekortSomBehandlet}
+                                onChange={() =>
+                                    setMarkerMeldekortSomBehandlet(!markerMeldekortSomBehandlet)
+                                }
+                            >
+                                {'Marker meldekortene fra bruker som behandlet'}
+                            </Checkbox>
+
+                            <VStack gap={'space-12'}>
+                                {meldeperioderMedBrukersMeldekort.map((meldeperiode) => (
+                                    <BrukersMeldekortForMeldeperiode
+                                        meldeperiode={meldeperiode}
+                                        key={meldeperiode.kjedeId}
+                                    />
+                                ))}
+                            </VStack>
+                        </VStack>
+                    )}
 
                     <Textarea
                         label={'Hvorfor avsluttes behandlingen? (obligatorisk)'}

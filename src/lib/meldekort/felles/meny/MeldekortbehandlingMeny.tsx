@@ -194,7 +194,7 @@ export const MeldekortbehandlingMeny = ({ meldekortbehandling, kallesFra, size }
 
             {kapabiliteter.avslutt && (
                 <MeldekortbehandlingAvslutt
-                    meldekortId={meldekortbehandling.id}
+                    meldekortbehandling={meldekortbehandling}
                     sakId={sak.sakId}
                     åpen={aktivDialog === 'avslutt'}
                     onClose={onClose}

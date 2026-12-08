@@ -1,12 +1,8 @@
-import { BodyLong, BodyShort, VStack } from '@navikt/ds-react';
+import { BodyLong, VStack } from '@navikt/ds-react';
 import { MeldekortbehandlingSeksjon } from '~/lib/meldekort/meldekortbehandling/layout/MeldekortbehandlingSeksjon';
 import { useMeldekortbehandling } from '~/lib/meldekort/meldekortbehandling/context/MeldekortbehandlingContext';
-import { useSak } from '~/lib/sak/SakContext';
-import { hentMeldeperiodekjede } from '~/lib/sak/sakUtils';
-import { MeldeperiodebehandlingProps } from '~/lib/meldekort/typer/Meldekortbehandling';
-import { BrukersMeldekortProps } from '~/lib/meldekort/typer/BrukersMeldekort';
-import { formaterMeldeperiode, formaterTidspunkt } from '~/utils/date';
 import { Infokort } from '~/lib/_felles/infokort/Infokort';
+import { BrukersMeldekortForMeldeperiode } from '~/lib/meldekort/felles/brukers-meldekort/BrukersMeldekortForMeldeperiode';
 
 export const MeldekortbehandlingBrukersMeldekort = () => {
     const { meldeperioder } = useMeldekortbehandling();
@@ -31,42 +27,5 @@ export const MeldekortbehandlingBrukersMeldekort = () => {
                 </Infokort>
             </MeldekortbehandlingSeksjon.Høyre>
         </MeldekortbehandlingSeksjon>
-    );
-};
-
-const BrukersMeldekortForMeldeperiode = ({
-    meldeperiode,
-}: {
-    meldeperiode: MeldeperiodebehandlingProps;
-}) => {
-    const { sak } = useSak();
-    const { brukersMeldekort } = hentMeldeperiodekjede(sak, meldeperiode.kjedeId);
-
-    const behandledeMeldekort = brukersMeldekort.filter((meldekort) =>
-        meldeperiode.brukersMeldekortIder.includes(meldekort.id),
-    );
-
-    // Kjedens meldekort er sortert på mottatt, og alle etter det første er korrigeringer
-    const erKorrigering = (meldekort: BrukersMeldekortProps) =>
-        brukersMeldekort[0]?.id !== meldekort.id;
-
-    return (
-        <VStack gap={'space-4'}>
-            <BodyShort weight={'semibold'} size={'small'}>
-                {formaterMeldeperiode(meldeperiode.periode)}
-            </BodyShort>
-            {behandledeMeldekort.length === 0 ? (
-                <BodyShort size={'small'}>{'Ingen meldekort fra bruker behandles'}</BodyShort>
-            ) : (
-                behandledeMeldekort.map((meldekort) => (
-                    <BodyShort size={'small'} key={meldekort.id}>
-                        {`Mottatt ${formaterTidspunkt(meldekort.mottatt)}`}
-                        {erKorrigering(meldekort) && ' (korrigering)'}
-                        {meldekort.meldeperiodeId !== meldeperiode.meldeperiodeId &&
-                            ' (gjelder en tidligere versjon av meldeperioden)'}
-                    </BodyShort>
-                ))
-            )}
-        </VStack>
     );
 };
