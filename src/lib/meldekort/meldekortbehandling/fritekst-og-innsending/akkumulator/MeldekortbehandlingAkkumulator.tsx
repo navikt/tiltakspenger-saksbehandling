@@ -1,4 +1,4 @@
-import { BodyShort, Switch, VStack } from '@navikt/ds-react';
+import { Checkbox, VStack } from '@navikt/ds-react';
 import { MeldekortbehandlingSeksjon } from '~/lib/meldekort/meldekortbehandling/layout/MeldekortbehandlingSeksjon';
 import { useMeldekortbehandling } from '~/lib/meldekort/meldekortbehandling/context/MeldekortbehandlingContext';
 import { useSak } from '~/lib/sak/SakContext';
@@ -22,14 +22,24 @@ export const MeldekortbehandlingAkkumulator = () => {
         'PATCH',
     );
 
+    // Behandlingen kan bare samle meldekort før den er sendt til beslutning
+    if (
+        status !== MeldekortbehandlingStatus.KLAR_TIL_BEHANDLING &&
+        status !== MeldekortbehandlingStatus.UNDER_BEHANDLING
+    ) {
+        return null;
+    }
+
     return (
         <MeldekortbehandlingSeksjon>
             <MeldekortbehandlingSeksjon.Høyre>
                 <VStack gap={'space-8'}>
-                    <Switch
+                    <Checkbox
                         checked={erAkkumulator}
-                        readOnly={!kanEndre}
-                        loading={isMutating}
+                        readOnly={!kanEndre || isMutating}
+                        description={
+                            'Meldekort fra bruker som ikke kan behandles automatisk, legges til i denne behandlingen så lenge den ikke er sendt til beslutning.'
+                        }
                         onChange={(e) =>
                             trigger({ erAkkumulator: e.target.checked }).then((oppdatertSak) => {
                                 if (oppdatertSak) {
@@ -39,12 +49,7 @@ export const MeldekortbehandlingAkkumulator = () => {
                         }
                     >
                         {'Samle nye meldekort i denne behandlingen'}
-                    </Switch>
-                    <BodyShort size={'small'}>
-                        {
-                            'Meldekort fra bruker som ikke kan behandles automatisk, legges til i denne behandlingen så lenge den ikke er sendt til beslutning.'
-                        }
-                    </BodyShort>
+                    </Checkbox>
                     {error && (
                         <Infokort variant={'feil'} header={'Kunne ikke endre innstillingen'}>
                             {`Feil: ${error.message} (kode ${error.status})`}

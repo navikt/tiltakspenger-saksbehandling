@@ -37,9 +37,9 @@ const renderAkkumulator = (behandling: MeldekortbehandlingProps) =>
         </SakProvider>,
     );
 
-const bryter = () => screen.getByRole('checkbox', { name: /Samle nye meldekort/ });
+const avkrysningsboks = () => screen.getByRole('checkbox', { name: /Samle nye meldekort/ });
 
-describe('akkumulatorbryter for meldekortbehandling', () => {
+describe('akkumulatoravkrysning for meldekortbehandling', () => {
     test('slår på akkumulator og viser oppdatert status fra backend', async () => {
         const behandling = meldekortbehandling();
         fetchMock.mockResolvedValue({
@@ -48,11 +48,11 @@ describe('akkumulatorbryter for meldekortbehandling', () => {
         } as Response);
 
         renderAkkumulator(behandling);
-        expect(bryter()).not.toBeChecked();
+        expect(avkrysningsboks()).not.toBeChecked();
 
-        fireEvent.click(bryter());
+        fireEvent.click(avkrysningsboks());
 
-        await waitFor(() => expect(bryter()).toBeChecked());
+        await waitFor(() => expect(avkrysningsboks()).toBeChecked());
         expect(fetchMock).toHaveBeenLastCalledWith(
             `/api/sak/sak_1/meldekort/${behandling.id}/akkumulator`,
             expect.objectContaining({
@@ -73,10 +73,10 @@ describe('akkumulatorbryter for meldekortbehandling', () => {
         } as Response);
 
         renderAkkumulator(meldekortbehandling());
-        fireEvent.click(bryter());
+        fireEvent.click(avkrysningsboks());
 
         expect(await screen.findByText('Kunne ikke endre innstillingen')).toBeInTheDocument();
-        expect(bryter()).not.toBeChecked();
+        expect(avkrysningsboks()).not.toBeChecked();
     });
 
     test.each([
@@ -91,12 +91,26 @@ describe('akkumulatorbryter for meldekortbehandling', () => {
                 status: MeldekortbehandlingStatus.KLAR_TIL_BEHANDLING,
             }),
         },
-    ])('bryteren er skrivebeskyttet når $beskrivelse', ({ behandling }) => {
+    ])('avkrysningsboksen er skrivebeskyttet når $beskrivelse', ({ behandling }) => {
         renderAkkumulator(behandling);
 
-        expect(bryter()).toBeChecked();
-        fireEvent.click(bryter());
+        expect(avkrysningsboks()).toBeChecked();
+        fireEvent.click(avkrysningsboks());
 
         expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    test.each([
+        MeldekortbehandlingStatus.KLAR_TIL_BESLUTNING,
+        MeldekortbehandlingStatus.UNDER_BESLUTNING,
+        MeldekortbehandlingStatus.GODKJENT,
+        MeldekortbehandlingStatus.AUTOMATISK_BEHANDLET,
+        MeldekortbehandlingStatus.AVBRUTT,
+    ])('avkrysningsboksen vises ikke når behandlingen har status %s', (status) => {
+        renderAkkumulator(meldekortbehandling({ erAkkumulator: true, status }));
+
+        expect(
+            screen.queryByRole('checkbox', { name: /Samle nye meldekort/ }),
+        ).not.toBeInTheDocument();
     });
 });
