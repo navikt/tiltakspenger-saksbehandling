@@ -106,11 +106,18 @@ describe('akkumulatoravkrysning for meldekortbehandling', () => {
         MeldekortbehandlingStatus.GODKJENT,
         MeldekortbehandlingStatus.AUTOMATISK_BEHANDLET,
         MeldekortbehandlingStatus.AVBRUTT,
-    ])('avkrysningsboksen vises ikke når behandlingen har status %s', (status) => {
-        renderAkkumulator(meldekortbehandling({ erAkkumulator: true, status }));
+    ])(
+        'verken avkrysningsboksen eller skillelinjen vises når behandlingen har status %s',
+        (status) => {
+            const { container } = renderAkkumulator(
+                meldekortbehandling({ erAkkumulator: true, status }),
+            );
 
-        expect(
-            screen.queryByRole('checkbox', { name: /Samle nye meldekort/ }),
-        ).not.toBeInTheDocument();
-    });
+            expect(container).toBeEmptyDOMElement();
+
+            expect(
+                screen.queryByRole('checkbox', { name: /Samle nye meldekort/ }),
+            ).not.toBeInTheDocument();
+        },
+    );
 });

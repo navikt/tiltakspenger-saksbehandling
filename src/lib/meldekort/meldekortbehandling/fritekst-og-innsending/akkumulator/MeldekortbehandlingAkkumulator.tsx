@@ -6,6 +6,7 @@ import { SakProps } from '~/lib/sak/SakTyper';
 import { useFetchJsonFraApi } from '~/utils/fetch/useFetchFraApi';
 import { kanSaksbehandle } from '~/lib/saksbehandler/tilganger';
 import { MeldekortbehandlingStatus } from '~/lib/meldekort/typer/Meldekortbehandling';
+import { Separator } from '~/lib/_felles/separator/Separator';
 import { Infokort } from '~/lib/_felles/infokort/Infokort';
 
 export const MeldekortbehandlingAkkumulator = () => {
@@ -31,32 +32,37 @@ export const MeldekortbehandlingAkkumulator = () => {
     }
 
     return (
-        <MeldekortbehandlingSeksjon>
-            <MeldekortbehandlingSeksjon.Høyre>
-                <VStack gap={'space-8'}>
-                    <Checkbox
-                        checked={erAkkumulator}
-                        readOnly={!kanEndre || isMutating}
-                        description={
-                            'Meldekort fra bruker som ikke kan behandles automatisk, legges til i denne behandlingen så lenge den ikke er sendt til beslutning.'
-                        }
-                        onChange={(e) =>
-                            trigger({ erAkkumulator: e.target.checked }).then((oppdatertSak) => {
-                                if (oppdatertSak) {
-                                    setSak(oppdatertSak);
-                                }
-                            })
-                        }
-                    >
-                        {'Samle nye meldekort i denne behandlingen'}
-                    </Checkbox>
-                    {error && (
-                        <Infokort variant={'feil'} header={'Kunne ikke endre innstillingen'}>
-                            {`Feil: ${error.message} (kode ${error.status})`}
-                        </Infokort>
-                    )}
-                </VStack>
-            </MeldekortbehandlingSeksjon.Høyre>
-        </MeldekortbehandlingSeksjon>
+        <>
+            <Separator />
+            <MeldekortbehandlingSeksjon>
+                <MeldekortbehandlingSeksjon.Høyre>
+                    <VStack gap={'space-8'}>
+                        <Checkbox
+                            checked={erAkkumulator}
+                            readOnly={!kanEndre || isMutating}
+                            description={
+                                'Meldekort fra bruker som ikke kan behandles automatisk, legges til i denne behandlingen så lenge den ikke er sendt til beslutning.'
+                            }
+                            onChange={(e) =>
+                                trigger({ erAkkumulator: e.target.checked }).then(
+                                    (oppdatertSak) => {
+                                        if (oppdatertSak) {
+                                            setSak(oppdatertSak);
+                                        }
+                                    },
+                                )
+                            }
+                        >
+                            {'Samle nye meldekort i denne behandlingen'}
+                        </Checkbox>
+                        {error && (
+                            <Infokort variant={'feil'} header={'Kunne ikke endre innstillingen'}>
+                                {`Feil: ${error.message} (kode ${error.status})`}
+                            </Infokort>
+                        )}
+                    </VStack>
+                </MeldekortbehandlingSeksjon.Høyre>
+            </MeldekortbehandlingSeksjon>
+        </>
     );
 };

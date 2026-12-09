@@ -28,14 +28,15 @@ export const MeldekortbehandlingFritekstOgSendInn = () => {
                     <Separator />
                 </>
             )}
+            {/*
+                Seksjonene som kan skjules, tegner selv skillelinjen mot seksjonene som alltid vises.
+                Da forsvinner skillelinjen sammen med seksjonen.
+            */}
             <MeldekortbehandlingBrukersMeldekort />
-            <Separator />
             <MeldekortbehandlingBegrunnelseOgBrev />
             <Separator />
             <MeldekortbehandlingPrioritering />
-            <Separator />
             <MeldekortbehandlingAkkumulator />
-            <Separator />
             <MeldekortbehandlingSendOgGodkjenn />
         </>
     );
