@@ -19,9 +19,20 @@ minimumReleaseAgeExclude:
 # Transitive sikkerhetsfikser; versjonsspesifikke per major-linje så ingen linje hopper major.
 # brace-expansion: CVE-2026-102276, CVE-2026-102278 (HIGH) og CVE-2026-102277 (MEDIUM), dratt inn via minimatch 3, 9 og 10.
 # source-map-js: CVE-2026-93749 (HIGH), dratt inn via postcss og @eslint/css-tree.
+# react-router: CVE-2026-139995, CVE-2026-139996 (HIGH) og CVE-2026-139994 (MEDIUM), dratt inn via @nais/apm og @grafana/faro-react.
+# cross-spawn: CVE-2026-137199 (CRITICAL), CVE-2026-137197 og CVE-2026-137198 (HIGH), dratt inn via eslint, jest og foreground-child.
+# glob: CVE-2026-118773, CVE-2026-137196 og CVE-2026-144291 (MEDIUM), dratt inn via jest og test-exclude.
+# minimatch: CVE-2026-118764 og CVE-2026-140006 (MEDIUM), dratt inn via eslint og test-exclude.
+# ws: CVE-2026-140009 (HIGH), dratt inn via jsdom under jest-environment-jsdom.
 # Fjern en override når `pnpm why <pakke> -r` viser at foreldrepakkene selv drar inn fiksversjonen.
 overrides:
   brace-expansion@1: ^1.1.21
   brace-expansion@2: ^2.1.7
   brace-expansion@5: ^5.0.12
   source-map-js@1: ^1.2.2
+  react-router@7: ^7.18.5
+  react-router@8: ^8.5.1
+  "cross-spawn@<7.1.1": ^7.1.1
+  "glob@<14.0.6": ^14.0.6
+  "minimatch@<11.0.8": ^11.0.8
+  "ws@<8.23.0": ^8.23.0
