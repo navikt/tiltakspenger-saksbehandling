@@ -117,7 +117,7 @@ describe('BenkMeldekortTabell', () => {
         renderTabell();
 
         expect(screen.getAllByText('Ubehandlet meldekort')).toHaveLength(2);
-        expect(screen.getByText('Første innsending (2)')).toBeInTheDocument();
+        expect(screen.getByText('Førstegangs (2)')).toBeInTheDocument();
         expect(screen.getByText('Korrigering (1)')).toBeInTheDocument();
         expect(screen.getByText('Korrigering')).toBeInTheDocument();
 
