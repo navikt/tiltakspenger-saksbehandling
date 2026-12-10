@@ -41,7 +41,12 @@ const kolonner: BenkKolonne<BenkMeldekort, BenkMeldekortKolonne>[] = [
         id: 'kategori',
         tittel: 'Kategori',
         sortKey: BenkMeldekortKolonne.type,
-        celle: (behandling) => <Kategori behandling={behandling} />,
+        celle: (behandling) => benkMeldekortTypeTekst[behandling.type],
+    },
+    {
+        id: 'type',
+        tittel: 'Type',
+        celle: (behandling) => <Innsendingstyper behandling={behandling} />,
     },
     benkKolonner.status,
     benkKolonner.ventestatus,
@@ -114,10 +119,10 @@ const Handlinger = ({ behandling }: { behandling: BenkMeldekortMedTilgang }) => 
 };
 
 /**
- * Kategorien som tekst, fulgt av én tag per type meldeperiodene på raden har.
+ * Én tag per type meldeperiodene på raden har.
  * Antallet vises bare når raden har flere enn én meldeperiode.
  */
-const Kategori = ({ behandling }: { behandling: BenkMeldekort }) => {
+const Innsendingstyper = ({ behandling }: { behandling: BenkMeldekort }) => {
     const antallPerType: Record<BenkMeldekortInnsendingstype, number> = {
         [BenkMeldekortInnsendingstype.FØRSTE_INNSENDING]: behandling.antallFørsteInnsendinger,
         [BenkMeldekortInnsendingstype.KORRIGERING]: behandling.antallKorrigeringer,
@@ -127,9 +132,12 @@ const Kategori = ({ behandling }: { behandling: BenkMeldekort }) => {
     );
     const visAntall = behandling.antallFørsteInnsendinger + behandling.antallKorrigeringer > 1;
 
+    if (typer.length === 0) {
+        return '-';
+    }
+
     return (
         <HStack gap={'space-4'} align={'center'} wrap={false}>
-            {benkMeldekortTypeTekst[behandling.type]}
             {typer.map((type) => (
                 <Tag
                     key={type}
