@@ -1,11 +1,7 @@
 import { Box, InfoCard, VStack } from '@navikt/ds-react';
 import { BenkTab } from '../typer/tabs';
-import { BenkMeldekortKategori } from '../typer/meldekort';
-import {
-    benkMeldekortKategoriTekst,
-    benkMeldekortInnsendingstypeTekst,
-    benkMeldekortStatusTekst,
-} from '../utils/benkTekster';
+import { benkMeldekortTypefilter } from '../typer/meldekort';
+import { benkMeldekortTypefilterTekst, benkMeldekortStatusTekst } from '../utils/benkTekster';
 import { useBenkFilterSkjema } from '../felles/filter/useBenkFilterSkjema';
 import BenkFilterSkjema from '../felles/filter/BenkFilterSkjema';
 import { BenkFilterSelect } from '../felles/filter/BenkFilterSelect';
@@ -24,17 +20,10 @@ export const BenkMeldekortFilterSkjema = ({
         <VStack gap={'space-16'}>
             <BenkFilterSkjema skjema={skjema} visKunTildeltMeg={true}>
                 <BenkFilterSelect
-                    label={'Kategori'}
-                    value={valgtFilter.kategori}
-                    onChange={(kategori) => endreFilter({ kategori })}
-                    alternativer={benkMeldekortKategoriTekst}
-                />
-
-                <BenkFilterSelect
                     label={'Type'}
-                    value={valgtFilter.innsendingstype}
-                    onChange={(innsendingstype) => endreFilter({ innsendingstype })}
-                    alternativer={benkMeldekortInnsendingstypeTekst}
+                    value={valgtFilter.type}
+                    onChange={(type) => endreFilter({ type })}
+                    alternativer={benkMeldekortTypefilterTekst}
                 />
 
                 <BenkFilterSelect
@@ -51,7 +40,7 @@ export const BenkMeldekortFilterSkjema = ({
                 />
             </BenkFilterSkjema>
 
-            {aktivtFilter.kategori === BenkMeldekortKategori.MELDEKORT_TIL_ETTERKONTROLL && (
+            {aktivtFilter.type === benkMeldekortTypefilter.MELDEKORT_TIL_ETTERKONTROLL && (
                 <MeldekortTilEtterkontrollInfo />
             )}
         </VStack>
@@ -59,8 +48,8 @@ export const BenkMeldekortFilterSkjema = ({
 };
 
 /**
- * Forklarer den midlertidige kategorien når den er valgt.
- * TODO: Fjernes sammen med kategorien når alle meldekortene er kontrollert.
+ * Forklarer den midlertidige typen når den er valgt.
+ * TODO: Fjernes sammen med typen når alle meldekortene er kontrollert.
  */
 const MeldekortTilEtterkontrollInfo = () => (
     <Box maxWidth={'80ch'}>
@@ -72,7 +61,7 @@ const MeldekortTilEtterkontrollInfo = () => (
                 {
                     'På grunn av en systemfeil ble korrigeringer som kom inn utenfor utbetalingssystemets åpningstid i noen tilfeller aldri vist i oversikten. '
                 }
-                {'Dette er en midlertidig kategori som viser disse meldekortene.'}
+                {'Dette er en midlertidig type som viser disse meldekortene.'}
             </InfoCard.Content>
         </InfoCard>
     </Box>

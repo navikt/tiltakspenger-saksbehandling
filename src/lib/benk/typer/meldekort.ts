@@ -15,16 +15,6 @@ import { MeldekortbehandlingId } from '~/lib/meldekort/typer/Meldekortbehandling
 import { Prioritering } from '~/lib/_felles/prioritering/prioriteringTyper';
 
 /**
- * Kategoriene meldekort-fanen kan filtrere på, ut fra radens type.
- * Filteret finnes bare for å skille ut meldekortene til etterkontroll.
- * TODO: Fjernes sammen med MELDEKORT_TIL_ETTERKONTROLL.
- */
-export enum BenkMeldekortKategori {
-    MELDEKORT_OG_BEHANDLINGER = 'MELDEKORT_OG_BEHANDLINGER',
-    MELDEKORT_TIL_ETTERKONTROLL = 'MELDEKORT_TIL_ETTERKONTROLL',
-}
-
-/**
  * Meldekort-fanen samler både meldekortbehandlinger startet av saksbehandler
  * og meldekort fra bruker som venter på behandling, med én rad per sak.
  * Radtypene er subsettet av BenkBehandlingstype som gjelder meldekort, og vises som radens kategori.
@@ -51,14 +41,25 @@ export const benkMeldekortStatuser = {
 export type BenkMeldekortStatus =
     (typeof benkMeldekortStatuser)[keyof typeof benkMeldekortStatuser];
 
-/**
- * Om meldeperiodene på en rad er første innsending eller korrigering, vist i type-kolonnen.
- * En rad kan ha begge typene, og vises da i filteret for begge.
- */
+/** Om meldeperiodene på en rad er første innsending eller korrigering, vist i type-kolonnen */
 export enum BenkMeldekortInnsendingstype {
     FØRSTE_INNSENDING = 'FØRSTE_INNSENDING',
     KORRIGERING = 'KORRIGERING',
 }
+
+/**
+ * Typene meldekort-fanen kan filtrere på.
+ * En rad med både første innsendinger og korrigeringer vises for begge de to typene.
+ * Rader til etterkontroll vises bare for sin egen type.
+ */
+export const benkMeldekortTypefilter = {
+    ...BenkMeldekortInnsendingstype,
+    // TODO: Midlertidig, fjernes når alle meldekortene til etterkontroll er kontrollert.
+    MELDEKORT_TIL_ETTERKONTROLL: BenkBehandlingstype.MELDEKORT_TIL_ETTERKONTROLL,
+} as const;
+
+export type BenkMeldekortTypefilter =
+    (typeof benkMeldekortTypefilter)[keyof typeof benkMeldekortTypefilter];
 
 type BenkMeldekortProps = {
     type: BenkMeldekortType;
@@ -104,6 +105,5 @@ export type BenkMeldekortFilter = BenkGlobaltFilter &
     BenkBeskyttelsesfilter & {
         saksbehandler: BenkSaksbehandlerFilter;
         status: Nullable<BenkMeldekortStatus>;
-        kategori: Nullable<BenkMeldekortKategori>;
-        innsendingstype: Nullable<BenkMeldekortInnsendingstype>;
+        type: Nullable<BenkMeldekortTypefilter>;
     };

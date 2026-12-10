@@ -95,13 +95,11 @@ describe('filteret per fane', () => {
 
     test('fanenes egne filtre leses fra url-en og fra cookie-json', () => {
         expect(
-            parseBenkFilterForTab(BenkTab.MELDEKORT, { kategori: 'MELDEKORT_TIL_ETTERKONTROLL' })
-                .kategori,
+            parseBenkFilterForTab(BenkTab.MELDEKORT, { type: 'MELDEKORT_TIL_ETTERKONTROLL' }).type,
         ).toBe('MELDEKORT_TIL_ETTERKONTROLL');
-        expect(
-            parseBenkFilterForTab(BenkTab.MELDEKORT, { innsendingstype: 'KORRIGERING' })
-                .innsendingstype,
-        ).toBe('KORRIGERING');
+        expect(parseBenkFilterForTab(BenkTab.MELDEKORT, { type: 'KORRIGERING' }).type).toBe(
+            'KORRIGERING',
+        );
         expect(parseBenkFilterForTab(BenkTab.SØKNADER, { søknadstype: 'PAPIR_SKJEMA' })).toEqual(
             expect.objectContaining({ søknadstype: 'PAPIR_SKJEMA' }),
         );

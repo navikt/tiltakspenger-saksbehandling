@@ -4,9 +4,9 @@ import { BenkBehandlingsstatus, BenkBeskyttelse, BenkOppsummering } from '../typ
 import { BenkKlageStatus } from '../typer/klage';
 import {
     BenkMeldekortInnsendingstype,
-    BenkMeldekortKategori,
     BenkMeldekortStatus,
     BenkMeldekortType,
+    BenkMeldekortTypefilter,
     benkMeldekortTyper,
 } from '../typer/meldekort';
 import { BenkTilbakekrevingKilde, BenkTilbakekrevingStatus } from '../typer/tilbakekreving';
@@ -77,11 +77,6 @@ export const benkTilbakekrevingStatusColor: Record<BenkTilbakekrevingStatus, Aks
 // TODO: Midlertidig kategori, fjernes når alle meldekortene er kontrollert.
 const meldekortTilEtterkontrollTekst = 'Meldekort til etterkontroll (midlertidig)';
 
-export const benkMeldekortKategoriTekst: Record<BenkMeldekortKategori, string> = {
-    [BenkMeldekortKategori.MELDEKORT_OG_BEHANDLINGER]: 'Meldekort og behandlinger',
-    [BenkMeldekortKategori.MELDEKORT_TIL_ETTERKONTROLL]: meldekortTilEtterkontrollTekst,
-} as const;
-
 /** Radtypen i meldekortfanen vises som radens kategori */
 export const benkMeldekortTypeTekst: Record<BenkMeldekortType, string> = {
     [benkMeldekortTyper.MELDEKORTBEHANDLING]: 'Meldekortbehandling',
@@ -92,6 +87,11 @@ export const benkMeldekortTypeTekst: Record<BenkMeldekortType, string> = {
 export const benkMeldekortInnsendingstypeTekst: Record<BenkMeldekortInnsendingstype, string> = {
     [BenkMeldekortInnsendingstype.FØRSTE_INNSENDING]: 'Første innsending',
     [BenkMeldekortInnsendingstype.KORRIGERING]: 'Korrigering',
+} as const;
+
+export const benkMeldekortTypefilterTekst: Record<BenkMeldekortTypefilter, string> = {
+    ...benkMeldekortInnsendingstypeTekst,
+    [benkMeldekortTyper.MELDEKORT_TIL_ETTERKONTROLL]: meldekortTilEtterkontrollTekst,
 } as const;
 
 export const benkMeldekortInnsendingstypeColor: Record<BenkMeldekortInnsendingstype, AkselColor> = {
