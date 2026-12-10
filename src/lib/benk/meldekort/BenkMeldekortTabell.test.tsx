@@ -40,8 +40,12 @@ const meldekort = (
     saksnummer: string,
     fraOgMed: string[],
     type: BenkMeldekortType,
+    antallFørsteInnsendinger: number,
+    antallKorrigeringer: number,
 ): BenkMeldekortMedTilgang => ({
     type,
+    antallFørsteInnsendinger,
+    antallKorrigeringer,
     id: id as MeldekortbehandlingId,
     sakId: ikkeSladdet(`sak_${id}` as const),
     fnr: ikkeSladdet('12345678910'),
@@ -72,13 +76,17 @@ const flereMeldeperioder = meldekort(
     'meldekort_1',
     '202501011001',
     ['2025-01-06', '2025-01-20', '2025-02-03'],
-    BenkBehandlingstype.INNSENDT_OG_KORRIGERT_MELDEKORT,
+    BenkBehandlingstype.UBEHANDLET_MELDEKORT,
+    2,
+    1,
 );
 const énMeldeperiode = meldekort(
     'meldekort_2',
     '202501011002',
     ['2025-01-06'],
-    BenkBehandlingstype.KORRIGERT_MELDEKORT,
+    BenkBehandlingstype.UBEHANDLET_MELDEKORT,
+    0,
+    1,
 );
 
 const renderTabell = () =>
@@ -105,11 +113,13 @@ const renderTabell = () =>
     );
 
 describe('BenkMeldekortTabell', () => {
-    test('viser antall ubehandlede når raden har flere meldeperioder, og lenker alltid til meldekortfanen på personoversikten', () => {
+    test('viser antall av hver type når raden har flere meldeperioder, og lenker alltid til meldekortfanen på personoversikten', () => {
         renderTabell();
 
-        expect(screen.getByText('Innsendt og korrigert (3)')).toBeInTheDocument();
-        expect(screen.getByText('Korrigert meldekort')).toBeInTheDocument();
+        expect(screen.getAllByText('Ubehandlet meldekort')).toHaveLength(2);
+        expect(screen.getByText('Første innsending (2)')).toBeInTheDocument();
+        expect(screen.getByText('Korrigering (1)')).toBeInTheDocument();
+        expect(screen.getByText('Korrigering')).toBeInTheDocument();
 
         const [flere, én] = screen.getAllByText('Åpne').map((knapp) => knapp.closest('a'));
         expect(flere).toHaveAttribute(

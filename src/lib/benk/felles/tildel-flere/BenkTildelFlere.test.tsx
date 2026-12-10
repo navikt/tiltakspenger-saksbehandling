@@ -72,6 +72,8 @@ const tilbakekreving: BenkTilbakekreving = {
 const meldekortbehandling: BenkMeldekort = {
     ...tilbakekreving,
     type: BenkBehandlingstype.MELDEKORTBEHANDLING,
+    antallFørsteInnsendinger: 1,
+    antallKorrigeringer: 0,
     id: 'meldekort_1' as MeldekortbehandlingId,
     status: BenkBehandlingsstatus.KLAR_TIL_BEHANDLING,
     meldeperioder: [{ fraOgMed: tilDato('2025-01-06'), tilOgMed: tilDato('2025-01-19') }],

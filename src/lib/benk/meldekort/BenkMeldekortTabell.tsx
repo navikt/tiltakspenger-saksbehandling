@@ -1,8 +1,18 @@
-import { HStack } from '@navikt/ds-react';
-import { BenkMeldekort, BenkMeldekortKolonne, BenkMeldekortMedTilgang } from '../typer/meldekort';
+import { HStack, Tag } from '@navikt/ds-react';
+import {
+    BenkMeldekort,
+    BenkMeldekortInnsendingstype,
+    BenkMeldekortKolonne,
+    BenkMeldekortMedTilgang,
+} from '../typer/meldekort';
 import { BenkBehandlingstype } from '../typer/felles';
 import { BenkTab } from '../typer/tabs';
-import { benkMeldekortTypeTekst } from '../utils/benkTekster';
+import {
+    benkMeldekortInnsendingstypeColor,
+    benkMeldekortInnsendingstypeTekst,
+    benkMeldekortTypeColor,
+    benkMeldekortTypeTekst,
+} from '../utils/benkTekster';
 import { InternLenkeKnapp } from '~/lib/_felles/intern-lenke/InternLenkeKnapp';
 import { meldekortbehandlingUrl, personoversiktUrl } from '~/utils/urls';
 import { hentVerdi } from '~/utils/sladdetVerdi';
@@ -22,17 +32,22 @@ import { BenkTildelCheckbox } from '../felles/tildel-flere/BenkTildelCheckbox';
 import { useBenkVisning } from '../felles/filter/BenkVisningContext';
 import { PersonoversiktTab } from '~/lib/personoversikt/Personoversikt';
 
-/** Innsendte og korrigerte meldekort er ikke behandlinger, og tildeles derfor ikke noen */
+/** Ubehandlede meldekort er ikke behandlinger, og tildeles derfor ikke noen */
 const erMeldekortbehandling = (behandling: BenkMeldekort) =>
     behandling.type === BenkBehandlingstype.MELDEKORTBEHANDLING;
 
 const kolonner: BenkKolonne<BenkMeldekort, BenkMeldekortKolonne>[] = [
     benkKolonner.fnr,
     {
+        id: 'kategori',
+        tittel: 'Kategori',
+        sortKey: BenkMeldekortKolonne.type,
+        celle: (behandling) => <Kategori behandling={behandling} />,
+    },
+    {
         id: 'type',
         tittel: 'Type',
-        sortKey: BenkMeldekortKolonne.type,
-        celle: (behandling) => <Type behandling={behandling} />,
+        celle: (behandling) => <Innsendingstyper behandling={behandling} />,
     },
     benkKolonner.status,
     benkKolonner.ventestatus,
@@ -104,10 +119,44 @@ const Handlinger = ({ behandling }: { behandling: BenkMeldekortMedTilgang }) => 
     );
 };
 
-/** Meldekortene fra bruker samles på én rad per sak, og antallet ubehandlede vises når det er flere enn ett */
-const Type = ({ behandling }: { behandling: BenkMeldekort }) => {
-    const tekst = benkMeldekortTypeTekst[behandling.type];
-    const antall = behandling.meldeperioder.length;
+const Kategori = ({ behandling }: { behandling: BenkMeldekort }) => (
+    <Tag data-color={benkMeldekortTypeColor[behandling.type]} variant={'outline'} size={'small'}>
+        {benkMeldekortTypeTekst[behandling.type]}
+    </Tag>
+);
 
-    return erMeldekortbehandling(behandling) || antall === 1 ? tekst : `${tekst} (${antall})`;
+/**
+ * Én tag per type meldeperiodene på raden har.
+ * Antallet vises bare når raden har flere enn én meldeperiode.
+ */
+const Innsendingstyper = ({ behandling }: { behandling: BenkMeldekort }) => {
+    const antallPerType: Record<BenkMeldekortInnsendingstype, number> = {
+        [BenkMeldekortInnsendingstype.FØRSTE_INNSENDING]: behandling.antallFørsteInnsendinger,
+        [BenkMeldekortInnsendingstype.KORRIGERING]: behandling.antallKorrigeringer,
+    };
+    const typer = Object.values(BenkMeldekortInnsendingstype).filter(
+        (type) => antallPerType[type] > 0,
+    );
+    const visAntall = behandling.antallFørsteInnsendinger + behandling.antallKorrigeringer > 1;
+
+    if (typer.length === 0) {
+        return '-';
+    }
+
+    return (
+        <HStack gap={'space-4'} align={'center'} wrap={false}>
+            {typer.map((type) => (
+                <Tag
+                    key={type}
+                    data-color={benkMeldekortInnsendingstypeColor[type]}
+                    variant={'outline'}
+                    size={'small'}
+                >
+                    {visAntall
+                        ? `${benkMeldekortInnsendingstypeTekst[type]} (${antallPerType[type]})`
+                        : benkMeldekortInnsendingstypeTekst[type]}
+                </Tag>
+            ))}
+        </HStack>
+    );
 };

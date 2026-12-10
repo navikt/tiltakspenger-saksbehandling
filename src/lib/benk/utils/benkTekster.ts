@@ -2,7 +2,12 @@ import { AkselColor } from '@navikt/ds-react/types/theme';
 import { Nullable } from '~/types/UtilTypes';
 import { BenkBehandlingsstatus, BenkBeskyttelse, BenkOppsummering } from '../typer/felles';
 import { BenkKlageStatus } from '../typer/klage';
-import { BenkMeldekortKategori, BenkMeldekortType, benkMeldekortTyper } from '../typer/meldekort';
+import {
+    BenkMeldekortInnsendingstype,
+    BenkMeldekortKategori,
+    BenkMeldekortType,
+    benkMeldekortTyper,
+} from '../typer/meldekort';
 import { BenkTilbakekrevingKilde, BenkTilbakekrevingStatus } from '../typer/tilbakekreving';
 
 export const benkBehandlingsstatusTekst: Record<BenkBehandlingsstatus, string> = {
@@ -65,12 +70,28 @@ export const benkMeldekortKategoriTekst: Record<BenkMeldekortKategori, string> =
     [BenkMeldekortKategori.MELDEKORT_TIL_ETTERKONTROLL]: meldekortTilEtterkontrollTekst,
 } as const;
 
+/** Radtypen i meldekortfanen vises som radens kategori */
 export const benkMeldekortTypeTekst: Record<BenkMeldekortType, string> = {
     [benkMeldekortTyper.MELDEKORTBEHANDLING]: 'Meldekortbehandling',
-    [benkMeldekortTyper.INNSENDT_MELDEKORT]: 'Innsendt meldekort',
-    [benkMeldekortTyper.KORRIGERT_MELDEKORT]: 'Korrigert meldekort',
-    [benkMeldekortTyper.INNSENDT_OG_KORRIGERT_MELDEKORT]: 'Innsendt og korrigert',
+    [benkMeldekortTyper.UBEHANDLET_MELDEKORT]: 'Ubehandlet meldekort',
     [benkMeldekortTyper.MELDEKORT_TIL_ETTERKONTROLL]: meldekortTilEtterkontrollTekst,
+} as const;
+
+/** Fargene er valgt slik at de ikke forveksles med statusene */
+export const benkMeldekortTypeColor: Record<BenkMeldekortType, AkselColor> = {
+    [benkMeldekortTyper.MELDEKORTBEHANDLING]: 'meta-purple',
+    [benkMeldekortTyper.UBEHANDLET_MELDEKORT]: 'brand-beige',
+    [benkMeldekortTyper.MELDEKORT_TIL_ETTERKONTROLL]: 'accent',
+} as const;
+
+export const benkMeldekortInnsendingstypeTekst: Record<BenkMeldekortInnsendingstype, string> = {
+    [BenkMeldekortInnsendingstype.FØRSTE_INNSENDING]: 'Første innsending',
+    [BenkMeldekortInnsendingstype.KORRIGERING]: 'Korrigering',
+} as const;
+
+export const benkMeldekortInnsendingstypeColor: Record<BenkMeldekortInnsendingstype, AkselColor> = {
+    [BenkMeldekortInnsendingstype.FØRSTE_INNSENDING]: 'neutral',
+    [BenkMeldekortInnsendingstype.KORRIGERING]: 'brand-magenta',
 } as const;
 
 export const benkTilbakekrevingKildeTekst: Record<BenkTilbakekrevingKilde, string> = {

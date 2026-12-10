@@ -27,30 +27,46 @@ export enum BenkMeldekortKategori {
 /**
  * Meldekort-fanen samler både meldekortbehandlinger startet av saksbehandler
  * og meldekort fra bruker som venter på behandling, med én rad per sak.
- * Radtypene er subsettet av BenkBehandlingstype som gjelder meldekort.
+ * Radtypene er subsettet av BenkBehandlingstype som gjelder meldekort, og vises som radens kategori.
  */
 export const benkMeldekortTyper = {
     MELDEKORTBEHANDLING: BenkBehandlingstype.MELDEKORTBEHANDLING,
-    INNSENDT_MELDEKORT: BenkBehandlingstype.INNSENDT_MELDEKORT,
-    KORRIGERT_MELDEKORT: BenkBehandlingstype.KORRIGERT_MELDEKORT,
-    INNSENDT_OG_KORRIGERT_MELDEKORT: BenkBehandlingstype.INNSENDT_OG_KORRIGERT_MELDEKORT,
+    UBEHANDLET_MELDEKORT: BenkBehandlingstype.UBEHANDLET_MELDEKORT,
     MELDEKORT_TIL_ETTERKONTROLL: BenkBehandlingstype.MELDEKORT_TIL_ETTERKONTROLL,
 } as const;
 
 export type BenkMeldekortType = (typeof benkMeldekortTyper)[keyof typeof benkMeldekortTyper];
+
+/** Om meldeperiodene på en rad er første innsending eller korrigering, vist i type-kolonnen */
+export enum BenkMeldekortInnsendingstype {
+    FØRSTE_INNSENDING = 'FØRSTE_INNSENDING',
+    KORRIGERING = 'KORRIGERING',
+}
 
 type BenkMeldekortProps = {
     type: BenkMeldekortType;
     id: MeldekortbehandlingId;
     status: BenkBehandlingsstatus;
     /**
+     * Antallet meldeperioder på raden som er første innsending.
+     * For meldekort fra bruker er det meldeperiodene der bruker ikke har sendt inn før.
+     * For meldekortbehandlinger er det meldeperiodene som behandles for første gang.
+     */
+    antallFørsteInnsendinger: number;
+    /**
+     * Antallet meldeperioder på raden som er korrigering.
+     * For meldekort fra bruker er det meldeperiodene der bruker har sendt inn før.
+     * For meldekortbehandlinger er det meldeperiodene som er behandlet før.
+     */
+    antallKorrigeringer: number;
+    /**
      * Meldeperiodene raden dekker, i kronologisk rekkefølge.
      * For meldekort fra bruker er det alle meldeperiodene på saken med meldekort som venter på behandling.
      */
     meldeperioder: Periode[];
-    /** Innsendte og korrigerte meldekort kan ikke prioriteres, og har alltid null */
+    /** null når raden ikke er prioritert */
     prioritering: Nullable<Prioritering>;
-    /** Kun meldekortbehandlinger har kommandoer - innsendte/korrigerte meldekort er ikke behandlinger */
+    /** Kun meldekortbehandlinger har kommandoer - ubehandlede meldekort er ikke behandlinger */
     gyldigeKommandoer: SaksbehandlerBehandlingKommando[];
 };
 
