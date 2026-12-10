@@ -75,7 +75,6 @@ const meldekortbehandling: BenkMeldekort = {
     id: 'meldekort_1' as MeldekortbehandlingId,
     status: BenkBehandlingsstatus.KLAR_TIL_BEHANDLING,
     meldeperioder: [{ fraOgMed: tilDato('2025-01-06'), tilOgMed: tilDato('2025-01-19') }],
-    beløp: null,
     prioritering: null,
 };
 

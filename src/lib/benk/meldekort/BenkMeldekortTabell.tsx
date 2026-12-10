@@ -46,7 +46,6 @@ const kolonner: BenkKolonne<BenkMeldekort, BenkMeldekortKolonne>[] = [
         ),
     },
     benkKolonner.sistEndret,
-    benkKolonner.beløp,
     {
         ...benkKolonner.saksbehandler,
         celle: (behandling) =>

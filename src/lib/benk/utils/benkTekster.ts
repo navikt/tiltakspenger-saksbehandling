@@ -2,12 +2,7 @@ import { AkselColor } from '@navikt/ds-react/types/theme';
 import { Nullable } from '~/types/UtilTypes';
 import { BenkBehandlingsstatus, BenkBeskyttelse, BenkOppsummering } from '../typer/felles';
 import { BenkKlageStatus } from '../typer/klage';
-import {
-    BenkMeldekortFiltertype,
-    benkMeldekortFiltertyper,
-    BenkMeldekortType,
-    benkMeldekortTyper,
-} from '../typer/meldekort';
+import { BenkMeldekortKategori, BenkMeldekortType, benkMeldekortTyper } from '../typer/meldekort';
 import { BenkTilbakekrevingKilde, BenkTilbakekrevingStatus } from '../typer/tilbakekreving';
 
 export const benkBehandlingsstatusTekst: Record<BenkBehandlingsstatus, string> = {
@@ -62,18 +57,20 @@ export const benkTilbakekrevingStatusColor: Record<BenkTilbakekrevingStatus, Aks
     [BenkTilbakekrevingStatus.UNDER_GODKJENNING]: 'info',
 } as const;
 
-export const benkMeldekortFiltertypeTekst: Record<BenkMeldekortFiltertype, string> = {
-    [benkMeldekortFiltertyper.MELDEKORTBEHANDLING]: 'Meldekortbehandling',
-    [benkMeldekortFiltertyper.INNSENDT_MELDEKORT]: 'Innsendt meldekort',
-    [benkMeldekortFiltertyper.KORRIGERT_MELDEKORT]: 'Korrigert meldekort',
-    // TODO: Midlertidig kategori, fjernes når alle meldekortene er kontrollert.
-    [benkMeldekortFiltertyper.MELDEKORT_TIL_ETTERKONTROLL]:
-        'Meldekort til etterkontroll (midlertidig)',
+// TODO: Midlertidig kategori, fjernes når alle meldekortene er kontrollert.
+const meldekortTilEtterkontrollTekst = 'Meldekort til etterkontroll (midlertidig)';
+
+export const benkMeldekortKategoriTekst: Record<BenkMeldekortKategori, string> = {
+    [BenkMeldekortKategori.MELDEKORT_OG_BEHANDLINGER]: 'Meldekort og behandlinger',
+    [BenkMeldekortKategori.MELDEKORT_TIL_ETTERKONTROLL]: meldekortTilEtterkontrollTekst,
 } as const;
 
 export const benkMeldekortTypeTekst: Record<BenkMeldekortType, string> = {
-    ...benkMeldekortFiltertypeTekst,
+    [benkMeldekortTyper.MELDEKORTBEHANDLING]: 'Meldekortbehandling',
+    [benkMeldekortTyper.INNSENDT_MELDEKORT]: 'Innsendt meldekort',
+    [benkMeldekortTyper.KORRIGERT_MELDEKORT]: 'Korrigert meldekort',
     [benkMeldekortTyper.INNSENDT_OG_KORRIGERT_MELDEKORT]: 'Innsendt og korrigert',
+    [benkMeldekortTyper.MELDEKORT_TIL_ETTERKONTROLL]: meldekortTilEtterkontrollTekst,
 } as const;
 
 export const benkTilbakekrevingKildeTekst: Record<BenkTilbakekrevingKilde, string> = {

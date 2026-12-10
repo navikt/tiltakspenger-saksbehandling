@@ -78,7 +78,6 @@ const meldekort = (
         fraOgMed: tilDato(fraOgMed),
         tilOgMed: tilDato(tilOgMed),
     })),
-    beløp: null,
     prioritering: null,
     gyldigeKommandoer: [],
 });
