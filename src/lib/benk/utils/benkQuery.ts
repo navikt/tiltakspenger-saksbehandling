@@ -9,7 +9,11 @@ import {
 } from '../typer/felles';
 import { BenkSøknaderFilter } from '../typer/søknader';
 import { BenkRevurderingerFilter } from '../typer/revurderinger';
-import { BenkMeldekortFilter, BenkMeldekortKategori } from '../typer/meldekort';
+import {
+    BenkMeldekortFilter,
+    BenkMeldekortInnsendingstype,
+    BenkMeldekortKategori,
+} from '../typer/meldekort';
 import { BenkKlageFilter, BenkKlageStatus } from '../typer/klage';
 import {
     BenkTilbakekrevingFilter,
@@ -100,6 +104,7 @@ export const parseBenkMeldekortFilter = (kilde: BenkFilterKilde): BenkMeldekortF
     saksbehandler: benkStrengVerdi(kilde.saksbehandler),
     status: benkEnumVerdi(kilde.status, BenkBehandlingsstatus),
     kategori: benkEnumVerdi(kilde.kategori, BenkMeldekortKategori),
+    innsendingstype: benkEnumVerdi(kilde.innsendingstype, BenkMeldekortInnsendingstype),
 });
 
 export const parseBenkKlageFilter = (kilde: BenkFilterKilde): BenkKlageFilter => ({

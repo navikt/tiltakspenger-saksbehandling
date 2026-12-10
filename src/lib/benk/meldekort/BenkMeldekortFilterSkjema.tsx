@@ -1,7 +1,11 @@
 import { Box, InfoCard, VStack } from '@navikt/ds-react';
 import { BenkTab } from '../typer/tabs';
 import { BenkMeldekortKategori } from '../typer/meldekort';
-import { benkMeldekortKategoriTekst, benkBehandlingsstatusTekst } from '../utils/benkTekster';
+import {
+    benkMeldekortKategoriTekst,
+    benkBehandlingsstatusTekst,
+    benkMeldekortInnsendingstypeTekst,
+} from '../utils/benkTekster';
 import { useBenkFilterSkjema } from '../felles/filter/useBenkFilterSkjema';
 import BenkFilterSkjema from '../felles/filter/BenkFilterSkjema';
 import { BenkFilterSelect } from '../felles/filter/BenkFilterSelect';
@@ -24,6 +28,13 @@ export const BenkMeldekortFilterSkjema = ({
                     value={valgtFilter.kategori}
                     onChange={(kategori) => endreFilter({ kategori })}
                     alternativer={benkMeldekortKategoriTekst}
+                />
+
+                <BenkFilterSelect
+                    label={'Type'}
+                    value={valgtFilter.innsendingstype}
+                    onChange={(innsendingstype) => endreFilter({ innsendingstype })}
+                    alternativer={benkMeldekortInnsendingstypeTekst}
                 />
 
                 <BenkFilterSelect

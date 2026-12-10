@@ -90,6 +90,10 @@ describe('filteret per fane', () => {
             parseBenkFilterForTab(BenkTab.MELDEKORT, { kategori: 'MELDEKORT_TIL_ETTERKONTROLL' })
                 .kategori,
         ).toBe('MELDEKORT_TIL_ETTERKONTROLL');
+        expect(
+            parseBenkFilterForTab(BenkTab.MELDEKORT, { innsendingstype: 'KORRIGERING' })
+                .innsendingstype,
+        ).toBe('KORRIGERING');
         expect(parseBenkFilterForTab(BenkTab.SØKNADER, { søknadstype: 'PAPIR_SKJEMA' })).toEqual(
             expect.objectContaining({ søknadstype: 'PAPIR_SKJEMA' }),
         );

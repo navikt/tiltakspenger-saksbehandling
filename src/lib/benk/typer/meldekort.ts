@@ -37,7 +37,10 @@ export const benkMeldekortTyper = {
 
 export type BenkMeldekortType = (typeof benkMeldekortTyper)[keyof typeof benkMeldekortTyper];
 
-/** Om meldeperiodene på en rad er første innsending eller korrigering, vist i type-kolonnen */
+/**
+ * Om meldeperiodene på en rad er første innsending eller korrigering, vist i type-kolonnen.
+ * En rad kan ha begge typene, og vises da i filteret for begge.
+ */
 export enum BenkMeldekortInnsendingstype {
     FØRSTE_INNSENDING = 'FØRSTE_INNSENDING',
     KORRIGERING = 'KORRIGERING',
@@ -88,4 +91,5 @@ export type BenkMeldekortFilter = BenkGlobaltFilter &
         saksbehandler: BenkSaksbehandlerFilter;
         status: Nullable<BenkBehandlingsstatus>;
         kategori: Nullable<BenkMeldekortKategori>;
+        innsendingstype: Nullable<BenkMeldekortInnsendingstype>;
     };
