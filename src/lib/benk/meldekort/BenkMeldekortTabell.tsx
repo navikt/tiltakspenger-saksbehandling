@@ -47,6 +47,7 @@ const kolonner: BenkKolonne<BenkMeldekort, BenkMeldekortKolonne>[] = [
     {
         id: 'type',
         tittel: 'Type',
+        sortKey: BenkMeldekortKolonne.innsendingstype,
         celle: (behandling) => <Innsendingstyper behandling={behandling} />,
     },
     benkKolonner.status,

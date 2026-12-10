@@ -94,6 +94,7 @@ export type BenkMeldekortMedTilgang = BenkBehandlingMedTilgangBase<BenkMeldekort
 export const BenkMeldekortKolonne = {
     ...benkFellesKolonner,
     type: 'type',
+    innsendingstype: 'innsendingstype',
     /** Backend sorterer på tidligste meldeperiode - sortKey-en er fortsatt 'periode' der */
     meldeperioder: 'periode',
     beslutter: 'beslutter',
