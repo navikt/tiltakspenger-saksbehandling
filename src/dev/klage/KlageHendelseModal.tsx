@@ -218,7 +218,12 @@ export const KlageHendelseModal = (props: { open: boolean; onClose: () => void }
                             >
                                 Avbryt
                             </Button>
-                            <Button variant="primary" type="submit" size="small">
+                            <Button
+                                variant="primary"
+                                type="submit"
+                                size="small"
+                                loading={nyKlageHendelse.isMutating}
+                            >
                                 Lag klagehendelse
                             </Button>
                         </HStack>
