@@ -5,6 +5,7 @@ import { BenkKlageStatus } from '../typer/klage';
 import {
     BenkMeldekortInnsendingstype,
     BenkMeldekortKategori,
+    BenkMeldekortStatus,
     BenkMeldekortType,
     benkMeldekortTyper,
 } from '../typer/meldekort';
@@ -16,6 +17,17 @@ export const benkBehandlingsstatusTekst: Record<BenkBehandlingsstatus, string> =
     [BenkBehandlingsstatus.UNDER_BEHANDLING]: 'Under behandling',
     [BenkBehandlingsstatus.KLAR_TIL_BESLUTNING]: 'Klar til beslutning',
     [BenkBehandlingsstatus.UNDER_BESLUTNING]: 'Under beslutning',
+} as const;
+
+export const benkMeldekortStatusTekst: Record<BenkMeldekortStatus, string> = {
+    [BenkBehandlingsstatus.KLAR_TIL_BEHANDLING]:
+        benkBehandlingsstatusTekst[BenkBehandlingsstatus.KLAR_TIL_BEHANDLING],
+    [BenkBehandlingsstatus.UNDER_BEHANDLING]:
+        benkBehandlingsstatusTekst[BenkBehandlingsstatus.UNDER_BEHANDLING],
+    [BenkBehandlingsstatus.KLAR_TIL_BESLUTNING]:
+        benkBehandlingsstatusTekst[BenkBehandlingsstatus.KLAR_TIL_BESLUTNING],
+    [BenkBehandlingsstatus.UNDER_BESLUTNING]:
+        benkBehandlingsstatusTekst[BenkBehandlingsstatus.UNDER_BESLUTNING],
 } as const;
 
 export const benkBeskyttelseTekst: Record<BenkBeskyttelse, string> = {

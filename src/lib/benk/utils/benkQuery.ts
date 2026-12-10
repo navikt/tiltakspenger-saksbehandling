@@ -13,6 +13,7 @@ import {
     BenkMeldekortFilter,
     BenkMeldekortInnsendingstype,
     BenkMeldekortKategori,
+    benkMeldekortStatuser,
 } from '../typer/meldekort';
 import { BenkKlageFilter, BenkKlageStatus } from '../typer/klage';
 import {
@@ -102,7 +103,7 @@ export const parseBenkMeldekortFilter = (kilde: BenkFilterKilde): BenkMeldekortF
     ...parseBenkGlobaltFilter(kilde),
     ...parseBenkBeskyttelsesfilter(kilde),
     saksbehandler: benkStrengVerdi(kilde.saksbehandler),
-    status: benkEnumVerdi(kilde.status, BenkBehandlingsstatus),
+    status: benkEnumVerdi(kilde.status, benkMeldekortStatuser),
     kategori: benkEnumVerdi(kilde.kategori, BenkMeldekortKategori),
     innsendingstype: benkEnumVerdi(kilde.innsendingstype, BenkMeldekortInnsendingstype),
 });

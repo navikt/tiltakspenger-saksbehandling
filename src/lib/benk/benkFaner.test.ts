@@ -83,6 +83,14 @@ describe('filteret per fane', () => {
         expect(
             parseBenkFilterForTab(BenkTab.MELDEKORT, { status: 'UNDER_BESLUTNING' }).status,
         ).toBe('UNDER_BESLUTNING');
+        expect(
+            parseBenkFilterForTab(BenkTab.MELDEKORT, { status: 'UNDER_AUTOMATISK_BEHANDLING' })
+                .status,
+        ).toBeNull();
+        expect(
+            parseBenkFilterForTab(BenkTab.SØKNADER, { status: 'UNDER_AUTOMATISK_BEHANDLING' })
+                .status,
+        ).toBe('UNDER_AUTOMATISK_BEHANDLING');
     });
 
     test('fanenes egne filtre leses fra url-en og fra cookie-json', () => {

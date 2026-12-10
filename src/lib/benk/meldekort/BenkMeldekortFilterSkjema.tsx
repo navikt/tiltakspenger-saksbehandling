@@ -3,8 +3,8 @@ import { BenkTab } from '../typer/tabs';
 import { BenkMeldekortKategori } from '../typer/meldekort';
 import {
     benkMeldekortKategoriTekst,
-    benkBehandlingsstatusTekst,
     benkMeldekortInnsendingstypeTekst,
+    benkMeldekortStatusTekst,
 } from '../utils/benkTekster';
 import { useBenkFilterSkjema } from '../felles/filter/useBenkFilterSkjema';
 import BenkFilterSkjema from '../felles/filter/BenkFilterSkjema';
@@ -41,7 +41,7 @@ export const BenkMeldekortFilterSkjema = ({
                     label={'Status'}
                     value={valgtFilter.status}
                     onChange={(status) => endreFilter({ status })}
-                    alternativer={benkBehandlingsstatusTekst}
+                    alternativer={benkMeldekortStatusTekst}
                 />
 
                 <BenkSaksbehandlerSelect

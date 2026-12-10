@@ -38,6 +38,20 @@ export const benkMeldekortTyper = {
 export type BenkMeldekortType = (typeof benkMeldekortTyper)[keyof typeof benkMeldekortTyper];
 
 /**
+ * Statusene en rad i meldekort-fanen kan ha.
+ * Meldekort som behandles automatisk, vises aldri i benken.
+ */
+export const benkMeldekortStatuser = {
+    KLAR_TIL_BEHANDLING: BenkBehandlingsstatus.KLAR_TIL_BEHANDLING,
+    UNDER_BEHANDLING: BenkBehandlingsstatus.UNDER_BEHANDLING,
+    KLAR_TIL_BESLUTNING: BenkBehandlingsstatus.KLAR_TIL_BESLUTNING,
+    UNDER_BESLUTNING: BenkBehandlingsstatus.UNDER_BESLUTNING,
+} as const;
+
+export type BenkMeldekortStatus =
+    (typeof benkMeldekortStatuser)[keyof typeof benkMeldekortStatuser];
+
+/**
  * Om meldeperiodene på en rad er første innsending eller korrigering, vist i type-kolonnen.
  * En rad kan ha begge typene, og vises da i filteret for begge.
  */
@@ -49,7 +63,7 @@ export enum BenkMeldekortInnsendingstype {
 type BenkMeldekortProps = {
     type: BenkMeldekortType;
     id: MeldekortbehandlingId;
-    status: BenkBehandlingsstatus;
+    status: BenkMeldekortStatus;
     /**
      * Antallet meldeperioder på raden som er første innsending.
      * For meldekort fra bruker er det meldeperiodene der bruker ikke har sendt inn før.
@@ -89,7 +103,7 @@ export type BenkMeldekortKolonne = (typeof BenkMeldekortKolonne)[keyof typeof Be
 export type BenkMeldekortFilter = BenkGlobaltFilter &
     BenkBeskyttelsesfilter & {
         saksbehandler: BenkSaksbehandlerFilter;
-        status: Nullable<BenkBehandlingsstatus>;
+        status: Nullable<BenkMeldekortStatus>;
         kategori: Nullable<BenkMeldekortKategori>;
         innsendingstype: Nullable<BenkMeldekortInnsendingstype>;
     };
