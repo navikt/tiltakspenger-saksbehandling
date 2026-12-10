@@ -145,7 +145,7 @@ export type MeldekortbehandlingProps = {
     tekstTilVedtaksbrev: SladdbarVerdi<Nullable<string>>;
     tilbakekrevingId: Nullable<TilbakekrevingId>;
     klagebehandlingId: Nullable<KlageId>;
-    /** Meldekort fra bruker som ikke kan behandles automatisk, legges til i en åpen akkumulator på saken. */
+    /** Behandlingen samler meldekort fra bruker som ikke kan behandles automatisk, fram til en saksbehandler tar den. */
     erAkkumulator: boolean;
     skalJournalføreVedtaksbrev: boolean;
     skalDistribuereVedtaksbrev: boolean;

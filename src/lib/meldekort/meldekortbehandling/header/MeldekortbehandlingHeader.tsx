@@ -22,7 +22,6 @@ import { hentKlagebehandling } from '~/lib/sak/sakUtils';
 
 import style from './MeldekortbehandlingHeader.module.css';
 import { erMeldekortbehandlingGodkjent } from '~/lib/meldekort/utils/meldekortbehandlingUtils';
-import { MeldekortbehandlingStatus } from '~/lib/meldekort/typer/Meldekortbehandling';
 import { UbehandledeMeldekortVarsel } from '~/lib/meldekort/felles/ubehandlede-meldekort/UbehandledeMeldekortVarsel';
 
 export const MeldekortbehandlingHeader = () => {
@@ -41,14 +40,7 @@ export const MeldekortbehandlingHeader = () => {
         tilbakekrevingId,
         klagebehandlingId,
         erAkkumulator,
-        status,
     } = meldekortbehandling;
-
-    // Taggen viser at behandlingen samler nye meldekort, som den bare gjør før den sendes til beslutning.
-    const samlerMeldekort =
-        erAkkumulator &&
-        (status === MeldekortbehandlingStatus.KLAR_TIL_BEHANDLING ||
-            status === MeldekortbehandlingStatus.UNDER_BEHANDLING);
 
     const { meldeperioder } = useMeldekortbehandlingSkjema();
 
@@ -61,7 +53,7 @@ export const MeldekortbehandlingHeader = () => {
 
                 <HStack gap={'space-8'}>
                     <BehandlingStatusTags behandling={meldekortbehandling} />
-                    {samlerMeldekort && (
+                    {erAkkumulator && (
                         <Tag variant={'moderate'} data-color={'info'} icon={<InboxDownIcon />}>
                             {'Samler meldekort'}
                         </Tag>

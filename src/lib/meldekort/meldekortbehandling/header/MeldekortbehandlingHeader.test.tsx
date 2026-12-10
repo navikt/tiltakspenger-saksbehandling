@@ -12,7 +12,6 @@ import { NotificationProvider } from '~/lib/_felles/notifications/NotificationCo
 import { SakProvider } from '~/lib/sak/SakContext';
 import { MeldekortbehandlingProvider } from '~/lib/meldekort/meldekortbehandling/context/MeldekortbehandlingContext';
 import { MeldekortbehandlingHeader } from '~/lib/meldekort/meldekortbehandling/header/MeldekortbehandlingHeader';
-import { MeldekortbehandlingStatus } from '~/lib/meldekort/typer/Meldekortbehandling';
 import { sak } from '~test/rammebehandling';
 import { meldekortbehandling } from '~test/meldekort';
 
@@ -27,8 +26,8 @@ const router = {
 
 const appRouter = { push: jest.fn() } as unknown as AppRouterInstance;
 
-const renderHeader = (status: MeldekortbehandlingStatus) => {
-    const behandling = meldekortbehandling({ erAkkumulator: true, status });
+const renderHeader = (erAkkumulator: boolean) => {
+    const behandling = meldekortbehandling({ erAkkumulator });
     render(
         <RouterContext.Provider value={router}>
             <AppRouterContext.Provider value={appRouter}>
@@ -47,21 +46,13 @@ const renderHeader = (status: MeldekortbehandlingStatus) => {
 };
 
 describe('akkumulatortaggen i headeren', () => {
-    test.each([
-        MeldekortbehandlingStatus.KLAR_TIL_BEHANDLING,
-        MeldekortbehandlingStatus.UNDER_BEHANDLING,
-    ])('vises for en akkumulator med status %s', (status) => {
-        renderHeader(status);
+    test('vises for en akkumulator', () => {
+        renderHeader(true);
         expect(screen.getByText('Samler meldekort')).toBeInTheDocument();
     });
 
-    test.each([
-        MeldekortbehandlingStatus.KLAR_TIL_BESLUTNING,
-        MeldekortbehandlingStatus.UNDER_BESLUTNING,
-        MeldekortbehandlingStatus.GODKJENT,
-        MeldekortbehandlingStatus.AVBRUTT,
-    ])('vises ikke for en akkumulator med status %s', (status) => {
-        renderHeader(status);
+    test('vises ikke for en vanlig behandling', () => {
+        renderHeader(false);
         expect(screen.queryByText('Samler meldekort')).not.toBeInTheDocument();
     });
 });

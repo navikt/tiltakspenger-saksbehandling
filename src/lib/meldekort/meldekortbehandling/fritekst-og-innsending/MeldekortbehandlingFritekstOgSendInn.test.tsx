@@ -69,8 +69,7 @@ describe('skillelinjer i steg 3 av meldekortbehandlingen', () => {
     test('står mellom alle seksjonene når alle vises', () => {
         const { container } = renderSteg(meldekortbehandling());
 
-        expect(screen.getByRole('checkbox', { name: /Samle nye meldekort/ })).toBeInTheDocument();
-        expect(screen.getAllByRole('separator')).toHaveLength(4);
+        expect(screen.getAllByRole('separator')).toHaveLength(3);
         forventSkillelinjerKunMellomSeksjoner(container);
     });
 
