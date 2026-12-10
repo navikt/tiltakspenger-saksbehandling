@@ -19,6 +19,7 @@ import { MeldekortbehandlingUnderkjentStatus } from '~/lib/meldekort/meldekortbe
 import { TilbakekrevingOppsummering } from '~/lib/tilbakekreving/TilbakekrevingOppsummering';
 import OppsummeringAvKlageForRammebehandling from '~/lib/behandling-felles/oppsummeringer/klage/oppsummeringAvKlageForRammebehandling/OppsummeringAvKlageForRammebehandling';
 import { hentKlagebehandling } from '~/lib/sak/sakUtils';
+import { RichTooltip } from '~/lib/_felles/tooltip/RichTooltip';
 
 import style from './MeldekortbehandlingHeader.module.css';
 import { erMeldekortbehandlingGodkjent } from '~/lib/meldekort/utils/meldekortbehandlingUtils';
@@ -54,9 +55,29 @@ export const MeldekortbehandlingHeader = () => {
                 <HStack gap={'space-8'}>
                     <BehandlingStatusTags behandling={meldekortbehandling} />
                     {erAkkumulator && (
-                        <Tag variant={'moderate'} data-color={'info'} icon={<InboxDownIcon />}>
-                            {'Samler meldekort'}
-                        </Tag>
+                        <RichTooltip
+                            content={
+                                <VStack gap={'space-4'}>
+                                    <Heading size={'xsmall'} level={'3'}>
+                                        {'Samler meldekort'}
+                                    </Heading>
+                                    <BodyShort size={'small'}>
+                                        {
+                                            'Nye meldekort fra bruker som ikke kan behandles automatisk, legges i denne behandlingen. Når du tar behandlingen, slutter den å samle meldekort.'
+                                        }
+                                    </BodyShort>
+                                </VStack>
+                            }
+                        >
+                            <Tag
+                                variant={'moderate'}
+                                data-color={'info'}
+                                icon={<InboxDownIcon aria-hidden />}
+                                tabIndex={0}
+                            >
+                                {'Samler meldekort'}
+                            </Tag>
+                        </RichTooltip>
                     )}
                 </HStack>
 

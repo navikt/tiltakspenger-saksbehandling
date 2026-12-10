@@ -46,9 +46,13 @@ const renderHeader = (erAkkumulator: boolean) => {
 };
 
 describe('akkumulatortaggen i headeren', () => {
-    test('vises for en akkumulator', () => {
+    test('vises med forklaring for en akkumulator', () => {
         renderHeader(true);
-        expect(screen.getByText('Samler meldekort')).toBeInTheDocument();
+        // Taggen og overskriften i tooltipen.
+        expect(screen.getAllByText('Samler meldekort')).toHaveLength(2);
+        expect(
+            screen.getByText(/Nye meldekort fra bruker som ikke kan behandles automatisk/),
+        ).toBeInTheDocument();
     });
 
     test('vises ikke for en vanlig behandling', () => {
