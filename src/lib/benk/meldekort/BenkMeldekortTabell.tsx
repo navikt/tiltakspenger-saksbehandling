@@ -145,11 +145,7 @@ const Innsendingstyper = ({ behandling }: { behandling: BenkMeldekort }) => {
                     data-color={benkMeldekortInnsendingstypeColor[type]}
                     variant={'outline'}
                     size={'small'}
-                    className={
-                        type === BenkMeldekortInnsendingstype.FØRSTE_INNSENDING
-                            ? style.lysTag
-                            : undefined
-                    }
+                    className={style.lysTag}
                 >
                     {visAntall
                         ? `${benkMeldekortInnsendingstypeTekst[type]} (${antallPerType[type]})`

@@ -96,7 +96,7 @@ export const benkMeldekortTypefilterTekst: Record<BenkMeldekortTypefilter, strin
 
 export const benkMeldekortInnsendingstypeColor: Record<BenkMeldekortInnsendingstype, AkselColor> = {
     [BenkMeldekortInnsendingstype.FØRSTE_INNSENDING]: 'meta-lime',
-    [BenkMeldekortInnsendingstype.KORRIGERING]: 'brand-magenta',
+    [BenkMeldekortInnsendingstype.KORRIGERING]: 'meta-purple',
 } as const;
 
 export const benkTilbakekrevingKildeTekst: Record<BenkTilbakekrevingKilde, string> = {
