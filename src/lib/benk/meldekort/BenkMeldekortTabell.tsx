@@ -10,7 +10,6 @@ import { BenkTab } from '../typer/tabs';
 import {
     benkMeldekortInnsendingstypeColor,
     benkMeldekortInnsendingstypeTekst,
-    benkMeldekortTypeColor,
     benkMeldekortTypeTekst,
 } from '../utils/benkTekster';
 import { InternLenkeKnapp } from '~/lib/_felles/intern-lenke/InternLenkeKnapp';
@@ -42,7 +41,7 @@ const kolonner: BenkKolonne<BenkMeldekort, BenkMeldekortKolonne>[] = [
         id: 'kategori',
         tittel: 'Kategori',
         sortKey: BenkMeldekortKolonne.type,
-        celle: (behandling) => <Kategori behandling={behandling} />,
+        celle: (behandling) => benkMeldekortTypeTekst[behandling.type],
     },
     {
         id: 'type',
@@ -118,12 +117,6 @@ const Handlinger = ({ behandling }: { behandling: BenkMeldekortMedTilgang }) => 
         </HStack>
     );
 };
-
-const Kategori = ({ behandling }: { behandling: BenkMeldekort }) => (
-    <Tag data-color={benkMeldekortTypeColor[behandling.type]} variant={'outline'} size={'small'}>
-        {benkMeldekortTypeTekst[behandling.type]}
-    </Tag>
-);
 
 /**
  * Én tag per type meldeperiodene på raden har.
