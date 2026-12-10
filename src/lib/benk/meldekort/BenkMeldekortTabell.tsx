@@ -18,6 +18,7 @@ import { hentVerdi } from '~/utils/sladdetVerdi';
 import { BenkBehandlingMeny } from '../felles/BenkBehandlingMeny';
 import { BenkFaneTabellProps, BenkTabell } from '../felles/tabell/BenkTabell';
 import { BenkKolonne } from '../felles/tabell/BenkKolonne';
+import style from './BenkMeldekortTabell.module.css';
 import { benkKolonner } from '../felles/tabell/benkKolonner';
 import { BenkTabellCelle } from '../felles/tabell/BenkTabellCelle';
 import { BenkStartMeldekortbehandlinger } from './start-flere/BenkStartMeldekortbehandlinger';
@@ -144,6 +145,11 @@ const Innsendingstyper = ({ behandling }: { behandling: BenkMeldekort }) => {
                     data-color={benkMeldekortInnsendingstypeColor[type]}
                     variant={'outline'}
                     size={'small'}
+                    className={
+                        type === BenkMeldekortInnsendingstype.FØRSTE_INNSENDING
+                            ? style.lysTag
+                            : undefined
+                    }
                 >
                     {visAntall
                         ? `${benkMeldekortInnsendingstypeTekst[type]} (${antallPerType[type]})`
