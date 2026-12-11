@@ -85,7 +85,7 @@ export const benkMeldekortTypeTekst: Record<BenkMeldekortType, string> = {
 } as const;
 
 export const benkMeldekortInnsendingstypeTekst: Record<BenkMeldekortInnsendingstype, string> = {
-    [BenkMeldekortInnsendingstype.FØRSTE_INNSENDING]: 'Førstegangs',
+    [BenkMeldekortInnsendingstype.FØRSTE_INNSENDING]: 'Førstegang',
     [BenkMeldekortInnsendingstype.KORRIGERING]: 'Korrigering',
 } as const;
 
