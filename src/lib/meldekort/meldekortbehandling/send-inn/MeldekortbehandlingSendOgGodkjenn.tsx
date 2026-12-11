@@ -12,6 +12,7 @@ import {
 import { kanBeslutte, kanSaksbehandle } from '~/lib/saksbehandler/tilganger';
 import { Infokort } from '~/lib/_felles/infokort/Infokort';
 import { useFetchJsonFraApi } from '~/utils/fetch/useFetchFraApi';
+import { Separator } from '~/lib/_felles/separator/Separator';
 
 export const MeldekortbehandlingSendOgGodkjenn = () => {
     const { sak, setSak } = useSak();
@@ -37,48 +38,58 @@ export const MeldekortbehandlingSendOgGodkjenn = () => {
         },
     });
 
+    const skalSendeTilBeslutning = kanSaksbehandle(meldekortbehandling);
+    const skalBeslutte = kanBeslutte(meldekortbehandling);
+
+    if (!skalSendeTilBeslutning && !skalBeslutte) {
+        return null;
+    }
+
     return (
-        <MeldekortbehandlingSeksjon>
-            <MeldekortbehandlingSeksjon.FullBredde align={'end'} gap={'space-16'}>
-                {kanSaksbehandle(meldekortbehandling) && <MeldekortbehandlingTilBeslutning />}
-                {kanBeslutte(meldekortbehandling) && (
-                    <VStack gap={'space-8'} align={'end'}>
-                        {harUlagredeEndringer && (
-                            <Infokort variant={'info'} size={'small'}>
-                                Endringer i journalføring av notat eller utsending av vedtaksbrev må
-                                lagres før meldekortet kan godkjennes
-                            </Infokort>
-                        )}
-                        {lagreApi.error && (
-                            <Infokort variant={'feil'} size={'small'}>
-                                Feil ved lagring: {lagreApi.error.message} (kode{' '}
-                                {lagreApi.error.status})
-                            </Infokort>
-                        )}
-                        <HStack gap={'space-8'}>
-                            <MeldekortbehandlingUnderkjenn />
+        <>
+            <Separator />
+            <MeldekortbehandlingSeksjon>
+                <MeldekortbehandlingSeksjon.FullBredde align={'end'} gap={'space-16'}>
+                    {skalSendeTilBeslutning && <MeldekortbehandlingTilBeslutning />}
+                    {skalBeslutte && (
+                        <VStack gap={'space-8'} align={'end'}>
                             {harUlagredeEndringer && (
-                                <Button
-                                    variant={'secondary'}
-                                    loading={lagreApi.isMutating}
-                                    onClick={() =>
-                                        lagreApi.trigger({
-                                            skalJournalføreNotat,
-                                            skalJournalføreVedtaksbrev,
-                                            skalDistribuereVedtaksbrev,
-                                        })
-                                    }
-                                >
-                                    Lagre
-                                </Button>
+                                <Infokort variant={'info'} size={'small'}>
+                                    Endringer i journalføring av notat eller utsending av
+                                    vedtaksbrev må lagres før meldekortet kan godkjennes
+                                </Infokort>
                             )}
-                            <MeldekortbehandlingGodkjenn
-                                disabled={harUlagredeEndringer || lagreApi.isMutating}
-                            />
-                        </HStack>
-                    </VStack>
-                )}
-            </MeldekortbehandlingSeksjon.FullBredde>
-        </MeldekortbehandlingSeksjon>
+                            {lagreApi.error && (
+                                <Infokort variant={'feil'} size={'small'}>
+                                    Feil ved lagring: {lagreApi.error.message} (kode{' '}
+                                    {lagreApi.error.status})
+                                </Infokort>
+                            )}
+                            <HStack gap={'space-8'}>
+                                <MeldekortbehandlingUnderkjenn />
+                                {harUlagredeEndringer && (
+                                    <Button
+                                        variant={'secondary'}
+                                        loading={lagreApi.isMutating}
+                                        onClick={() =>
+                                            lagreApi.trigger({
+                                                skalJournalføreNotat,
+                                                skalJournalføreVedtaksbrev,
+                                                skalDistribuereVedtaksbrev,
+                                            })
+                                        }
+                                    >
+                                        Lagre
+                                    </Button>
+                                )}
+                                <MeldekortbehandlingGodkjenn
+                                    disabled={harUlagredeEndringer || lagreApi.isMutating}
+                                />
+                            </HStack>
+                        </VStack>
+                    )}
+                </MeldekortbehandlingSeksjon.FullBredde>
+            </MeldekortbehandlingSeksjon>
+        </>
     );
 };

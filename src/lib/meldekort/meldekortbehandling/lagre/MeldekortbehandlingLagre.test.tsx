@@ -219,6 +219,7 @@ describe('lagring av meldekortbehandling', () => {
             begrunnelse: 'Begrunnelse',
             tekstTilVedtaksbrev: 'Brevtekst',
             prioritering: { begrunnelse: 'Haster' },
+            sistEndret: behandling.sistEndret,
         });
 
         expect(await screen.findByText('Sist lagret: 20.01.2025 kl. 10:15:30')).toBeInTheDocument();
@@ -242,6 +243,34 @@ describe('lagring av meldekortbehandling', () => {
             expect(
                 await screen.findByText(
                     'Feil ved lagring: Det er fylt ut flere dager enn tillatt på dette meldekortet (kode 400)',
+                ),
+            ).toBeInTheDocument();
+            expect(screen.getByText(ULAGREDE_ENDRINGER)).toBeInTheDocument();
+        } finally {
+            consoleError.mockRestore();
+        }
+    });
+
+    test('ber saksbehandler laste saken på nytt når behandlingen er endret fra et annet sted', async () => {
+        fetchMock.mockResolvedValue({
+            ok: false,
+            status: 409,
+            json: async () => ({
+                kode: 'behandlingen_er_endret_samtidig',
+                melding:
+                    'Meldekortbehandlingen er endret siden du hentet den. Last saken på nytt og prøv igjen.',
+            }),
+        } as Response);
+        const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+        try {
+            renderLagring();
+            klikk('Deltatt første dag');
+            fireEvent.click(lagreKnapp());
+
+            expect(
+                await screen.findByText(
+                    'Feil ved lagring: Meldekortbehandlingen er endret siden du hentet den. Last saken på nytt og prøv igjen. (kode 409)',
                 ),
             ).toBeInTheDocument();
             expect(screen.getByText(ULAGREDE_ENDRINGER)).toBeInTheDocument();

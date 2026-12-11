@@ -8,7 +8,7 @@ import { Infokort } from '~/lib/_felles/infokort/Infokort';
 import { useMeldekortbehandlingSkjemaLagring } from '~/lib/meldekort/meldekortbehandling/lagre/MeldekortbehandlingLagringProvider';
 import { useFetchJsonFraApi } from '~/utils/fetch/useFetchFraApi';
 import { SakProps } from '~/lib/sak/SakTyper';
-import { OppdaterMeldekortbehandlingDTO } from '~/lib/meldekort/typer/Meldekortbehandling';
+import { OppdaterMeldekortbehandlingRequest } from '~/lib/meldekort/typer/Meldekortbehandling';
 import { classNames } from '~/utils/classNames';
 import { formaterTidspunktMedSekunder } from '~/utils/date';
 
@@ -23,7 +23,7 @@ export const MeldekortbehandlingLagre = () => {
 
     const { trigger, error, isMutating } = useFetchJsonFraApi<
         SakProps,
-        OppdaterMeldekortbehandlingDTO
+        OppdaterMeldekortbehandlingRequest
     >(`/sak/${sak.sakId}/meldekort/${id}/oppdater`, 'POST');
 
     return (
@@ -43,7 +43,7 @@ export const MeldekortbehandlingLagre = () => {
                 <Button
                     loading={isMutating}
                     onClick={() => {
-                        trigger(dto).then((sak) => {
+                        trigger({ ...dto, sistEndret }).then((sak) => {
                             if (sak) {
                                 setSak(sak);
                             }

@@ -29,14 +29,18 @@ import { BrukersMeldekortId } from '~/lib/meldekort/typer/BrukersMeldekort';
 const forventetLagring = (
     dager: OppdaterMeldekortbehandlingDTO['meldeperioder'][number]['dager'],
     begrunnelse: string | null = null,
-): OppdaterMeldekortbehandlingDTO => ({
-    meldeperioder: [{ kjedeId: KJEDE_ID, dager }],
-    skalJournalføreVedtaksbrev: true,
-    skalDistribuereVedtaksbrev: false,
-    skalJournalføreNotat: false,
-    begrunnelse,
-    tekstTilVedtaksbrev: null,
-    prioritering: null,
+) => ({
+    ...({
+        meldeperioder: [{ kjedeId: KJEDE_ID, dager }],
+        skalJournalføreVedtaksbrev: true,
+        skalDistribuereVedtaksbrev: false,
+        skalJournalføreNotat: false,
+        begrunnelse,
+        tekstTilVedtaksbrev: null,
+        prioritering: null,
+    } satisfies OppdaterMeldekortbehandlingDTO),
+    // Verdien kontrolleres av mock-backenden, som avviser lagringen med 409 hvis den ikke er behandlingens sistEndret
+    sistEndret: expect.any(String),
 });
 
 test.describe('Meldekortbehandling - saksbehandler', () => {

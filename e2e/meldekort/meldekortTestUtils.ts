@@ -16,7 +16,7 @@ import type {
     MeldekortbehandlingProps,
     MeldekortDagProps,
     MeldeperiodebehandlingProps,
-    OppdaterMeldekortbehandlingDTO,
+    OppdaterMeldekortbehandlingRequest,
 } from '~/lib/meldekort/typer/Meldekortbehandling';
 import type {
     MeldeperiodeKjedeId,
@@ -278,6 +278,7 @@ export const lagMeldekortbehandling = ({
         tekstTilVedtaksbrev: ikkeSladdet(null),
         tilbakekrevingId: null,
         klagebehandlingId: null,
+        erAkkumulator: false,
         skalJournalføreVedtaksbrev: true,
         skalDistribuereVedtaksbrev: false,
         skalJournalføreNotat: false,
@@ -347,7 +348,7 @@ export type VentRequest = {
 
 export type MeldekortRequester = {
     opprett: { kjedeIder: string[] }[];
-    oppdater: OppdaterMeldekortbehandlingDTO[];
+    oppdater: OppdaterMeldekortbehandlingRequest[];
     sendTilBeslutning: string[];
     ta: string[];
     iverksett: string[];
@@ -518,8 +519,18 @@ export const lagMeldekortBackend = ({
             return HttpResponse.json(medKommandoer(uberegnet));
         }),
         http.post('*/sak/:sakId/meldekort/:id/oppdater', async ({ request, params }) => {
-            const body = (await request.json()) as OppdaterMeldekortbehandlingDTO;
+            const body = (await request.json()) as OppdaterMeldekortbehandlingRequest;
             requester.oppdater.push(body);
+
+            if (body.sistEndret !== hentBehandling(params.id as string)?.sistEndret) {
+                return HttpResponse.json(
+                    {
+                        melding: 'Behandlingen er endret samtidig',
+                        kode: 'behandlingen_er_endret_samtidig',
+                    },
+                    { status: 409 },
+                );
+            }
 
             return oppdaterOgSvar(params.id as string, (behandling) => {
                 const tidspunkt = nyttTidspunkt();
