@@ -9,34 +9,34 @@ export const useTidslinjeDateRange = (tidslinje: TidslinjeRammevedtak) => {
     const førsteDato = dayjs(tidslinje.elementer.at(0)?.periode.fraOgMed);
     const sisteDato = dayjs(tidslinje.elementer.at(-1)?.periode.tilOgMed);
 
-    const numMånederMedVedtak = Math.ceil(sisteDato.diff(førsteDato, 'months', true));
+    // Minst én måned, ellers blir start og slutt like for en tidslinje på én dag.
+    const numMånederMedVedtak = Math.max(1, Math.ceil(sisteDato.diff(førsteDato, 'months', true)));
 
     const rangeMonths = Math.min(numMånederMedVedtak, MAX_RANGE_MONTHS);
-    const initialScroll = Math.max(0, numMånederMedVedtak - rangeMonths);
+    const maksScroll = numMånederMedVedtak - rangeMonths;
 
-    const [månederScroll, setMånederScroll] = useState<number>(initialScroll);
+    // Telles fra slutten, slik at visningen blir stående ved slutten når tidslinjen endres.
+    // Avgrenses ved hver render, siden tidslinjen kan bli kortere.
+    const [ønsketMånederFraSlutten, setMånederFraSlutten] = useState(0);
+    const månederFraSlutten = Math.min(ønsketMånederFraSlutten, maksScroll);
 
     const scrollTidslinje = useCallback(
         (numSteps: number) => {
-            setMånederScroll(
-                Math.max(
-                    0,
-                    Math.min(
-                        månederScroll + numSteps * MONTHS_PER_STEP,
-                        numMånederMedVedtak - MONTHS_PER_STEP,
-                    ),
-                ),
+            setMånederFraSlutten(
+                Math.max(0, Math.min(månederFraSlutten - numSteps * MONTHS_PER_STEP, maksScroll)),
             );
         },
-        [månederScroll, numMånederMedVedtak],
+        [månederFraSlutten, maksScroll],
     );
 
-    const start = dayjs(førsteDato).add(månederScroll, 'months');
+    const start = førsteDato.add(maksScroll - månederFraSlutten, 'months');
     const end = start.add(rangeMonths, 'months');
 
     return {
         startDate: start.toDate(),
         endDate: end.toDate(),
         scrollTidslinje,
+        kanBlaBakover: månederFraSlutten < maksScroll,
+        kanBlaFremover: månederFraSlutten > 0,
     };
 };

@@ -57,7 +57,8 @@ export const Tidslinjer = ({ sak, heading = true, className }: Props) => {
             {harIngenPerioder ? (
                 <BodyShort>{'Ingen vedtak eller utbetalinger å vise på tidslinjen.'}</BodyShort>
             ) : (
-                <FaktiskeTidslinjer sak={sak} />
+                // Nøkkelen nullstiller visningen når det navigeres til en annen sak.
+                <FaktiskeTidslinjer sak={sak} key={sak.saksnummer} />
             )}
         </div>
     );
@@ -66,7 +67,8 @@ export const Tidslinjer = ({ sak, heading = true, className }: Props) => {
 const FaktiskeTidslinjer = ({ sak }: { sak: SakProps }) => {
     const { tidslinje, saksnummer, utbetalingstidslinje } = sak;
 
-    const { startDate, endDate, scrollTidslinje } = useTidslinjeDateRange(tidslinje);
+    const { startDate, endDate, scrollTidslinje, kanBlaBakover, kanBlaFremover } =
+        useTidslinjeDateRange(tidslinje);
 
     return (
         <>
@@ -223,6 +225,7 @@ const FaktiskeTidslinjer = ({ sak }: { sak: SakProps }) => {
                     variant={'tertiary'}
                     onClick={() => scrollTidslinje(-1)}
                     icon={<ChevronLeftIcon />}
+                    disabled={!kanBlaBakover}
                 >
                     {'Forrige'}
                 </Button>
@@ -232,6 +235,7 @@ const FaktiskeTidslinjer = ({ sak }: { sak: SakProps }) => {
                     onClick={() => scrollTidslinje(1)}
                     icon={<ChevronRightIcon />}
                     iconPosition={'right'}
+                    disabled={!kanBlaFremover}
                 >
                     {'Neste'}
                 </Button>
