@@ -86,7 +86,7 @@ export const benkMeldekortTypeTekst: Record<BenkMeldekortType, string> = {
 
 /** Fargene er valgt slik at de ikke forveksles med statusene eller innsendingstypene */
 export const benkMeldekortTypeColor: Record<BenkMeldekortType, AkselColor> = {
-    [benkMeldekortTyper.MELDEKORTBEHANDLING]: 'brand-magenta',
+    [benkMeldekortTyper.MELDEKORTBEHANDLING]: 'brand-blue',
     [benkMeldekortTyper.UBEHANDLET_MELDEKORT]: 'brand-beige',
     [benkMeldekortTyper.MELDEKORT_TIL_ETTERKONTROLL]: 'accent',
 } as const;
