@@ -119,6 +119,11 @@ describe('BenkMeldekortTabell', () => {
         const kategorier = screen.getAllByText('Ubehandlet meldekort');
         expect(kategorier).toHaveLength(2);
         kategorier.forEach((kategori) => expect(kategori.closest('.aksel-tag')).not.toBeNull());
+        // Kategorien og innsendingstypene vises i samme kolonne.
+        expect(
+            screen.getAllByRole('columnheader').map((header) => header.textContent),
+        ).not.toContain('Kategori');
+        expect(kategorier[0].closest('td')).toBe(screen.getByText('Førstegang (2)').closest('td'));
         expect(screen.getByText('Førstegang (2)')).toBeInTheDocument();
         expect(screen.getByText('Korrigering (1)')).toBeInTheDocument();
         expect(screen.getByText('Korrigering')).toBeInTheDocument();

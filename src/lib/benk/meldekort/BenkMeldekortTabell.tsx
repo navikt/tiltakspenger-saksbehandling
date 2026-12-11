@@ -40,16 +40,10 @@ const erMeldekortbehandling = (behandling: BenkMeldekort) =>
 const kolonner: BenkKolonne<BenkMeldekort, BenkMeldekortKolonne>[] = [
     benkKolonner.fnr,
     {
-        id: 'kategori',
-        tittel: 'Kategori',
-        sortKey: BenkMeldekortKolonne.type,
-        celle: (behandling) => <Kategori behandling={behandling} />,
-    },
-    {
         id: 'type',
         tittel: 'Type',
-        sortKey: BenkMeldekortKolonne.innsendingstype,
-        celle: (behandling) => <Innsendingstyper behandling={behandling} />,
+        sortKey: BenkMeldekortKolonne.type,
+        celle: (behandling) => <Type behandling={behandling} />,
     },
     benkKolonner.status,
     benkKolonner.ventestatus,
@@ -121,22 +115,11 @@ const Handlinger = ({ behandling }: { behandling: BenkMeldekortMedTilgang }) => 
     );
 };
 
-const Kategori = ({ behandling }: { behandling: BenkMeldekort }) => (
-    <Tag
-        data-color={benkMeldekortTypeColor[behandling.type]}
-        variant={'outline'}
-        size={'small'}
-        className={style.lysTag}
-    >
-        {benkMeldekortTypeTekst[behandling.type]}
-    </Tag>
-);
-
 /**
- * Én tag per type meldeperiodene på raden har.
+ * Radens kategori, fulgt av én tag per type meldeperiodene på raden har.
  * Antallet vises bare når raden har flere enn én meldeperiode.
  */
-const Innsendingstyper = ({ behandling }: { behandling: BenkMeldekort }) => {
+const Type = ({ behandling }: { behandling: BenkMeldekort }) => {
     const antallPerType: Record<BenkMeldekortInnsendingstype, number> = {
         [BenkMeldekortInnsendingstype.FØRSTE_INNSENDING]: behandling.antallFørsteInnsendinger,
         [BenkMeldekortInnsendingstype.KORRIGERING]: behandling.antallKorrigeringer,
@@ -146,12 +129,16 @@ const Innsendingstyper = ({ behandling }: { behandling: BenkMeldekort }) => {
     );
     const visAntall = behandling.antallFørsteInnsendinger + behandling.antallKorrigeringer > 1;
 
-    if (typer.length === 0) {
-        return '-';
-    }
-
     return (
         <HStack gap={'space-4'} align={'center'} wrap={false}>
+            <Tag
+                data-color={benkMeldekortTypeColor[behandling.type]}
+                variant={'outline'}
+                size={'small'}
+                className={style.lysTag}
+            >
+                {benkMeldekortTypeTekst[behandling.type]}
+            </Tag>
             {typer.map((type) => (
                 <Tag
                     key={type}
