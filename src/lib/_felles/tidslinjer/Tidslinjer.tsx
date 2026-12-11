@@ -7,7 +7,7 @@ import {
     TasklistIcon,
     XMarkOctagonIcon,
 } from '@navikt/aksel-icons';
-import { BodyShort, Button, Heading, Timeline, VStack } from '@navikt/ds-react';
+import { BodyShort, Button, Heading, Label, Timeline, VStack } from '@navikt/ds-react';
 import { SakProps } from '~/lib/sak/SakTyper';
 import { InternLenke } from '~/lib/_felles/intern-lenke/InternLenke';
 import {
@@ -21,14 +21,13 @@ import { behandlingUrl, meldeperiodeUrl } from '~/utils/urls';
 import { useTidslinjeDateRange } from '~/lib/_felles/tidslinjer/useTidslinjeDateRange';
 import {
     erTidslinjeElementInnvilgelse,
-    tellAntallBarnFraVedtak,
-    tellAntallDagerFraVedtak,
+    GjeldendeInnvilgelsesperiode,
+    hentGjeldendeInnvilgelsesperioder,
     tidslinjeResultatStatus,
     tidslinjeResultatTekst,
 } from '~/lib/_felles/tidslinjer/tidslinjerUtils';
 import { classNames } from '~/utils/classNames';
 import { numberRangeToString } from '~/utils/tall';
-import { perioderOverlapper } from '~/utils/periode';
 import { hentRammevedtak } from '~/lib/sak/sakUtils';
 import { DetaljHorisontal } from '~/lib/_felles/detaljer/DetaljHorisontal';
 
@@ -80,25 +79,19 @@ const FaktiskeTidslinjer = ({ sak }: { sak: SakProps }) => {
 
                         const rammevedtak = hentRammevedtak(sak, rammevedtakId);
 
-                        const {
-                            id,
-                            vedtaksdato,
-                            saksbehandler,
-                            beslutter,
-                            behandlingId,
-                            gjeldendeInnvilgetPerioder,
-                        } = rammevedtak;
+                        const { id, vedtaksdato, saksbehandler, beslutter, behandlingId } =
+                            rammevedtak;
 
                         const { fraOgMed, tilOgMed } = tidslinjeElement.periode;
 
                         const erInnvilgelse = erTidslinjeElementInnvilgelse(tidslinjeResultat);
 
-                        const antallBarn = tellAntallBarnFraVedtak(rammevedtak);
-                        const antallDager = tellAntallDagerFraVedtak(rammevedtak);
-
-                        const innvilgelsesperioder = gjeldendeInnvilgetPerioder.filter((it) =>
-                            perioderOverlapper(it, tidslinjeElement.periode),
-                        );
+                        const innvilgelsesperioder = erInnvilgelse
+                            ? hentGjeldendeInnvilgelsesperioder(
+                                  rammevedtak,
+                                  tidslinjeElement.periode,
+                              )
+                            : [];
 
                         return (
                             <Timeline.Period
@@ -118,38 +111,30 @@ const FaktiskeTidslinjer = ({ sak }: { sak: SakProps }) => {
                                     <Heading size={'xsmall'} level={'4'}>
                                         {tidslinjeResultatTekst[tidslinjeResultat]}
                                     </Heading>
-                                    <div>
-                                        <DetaljHorisontal
-                                            navn={'Gjeldende vedtaksperiode'}
-                                            verdi={formaterPeriode(tidslinjeElement.periode)}
+                                    <InfoElement
+                                        navn={'Gjeldende vedtaksperiode'}
+                                        verdi={formaterPeriode(tidslinjeElement.periode)}
+                                    />
+                                    {innvilgelsesperioder.length === 1 && (
+                                        <InnvilgelsesperiodeDetaljer
+                                            innvilgelsesperiode={innvilgelsesperioder[0]}
+                                            periodenavn={'Gjeldende innvilgelsesperiode'}
                                         />
-                                        {innvilgelsesperioder.length > 0 && (
-                                            <InfoElement
-                                                navn={'Gjeldende innvilgelsesperioder'}
-                                                verdi={gjeldendeInnvilgetPerioder
-                                                    .map((it) => formaterPeriode(it))
-                                                    .join(', ')}
-                                            />
-                                        )}
-                                    </div>
-                                    <div>
-                                        {erInnvilgelse && (
-                                            <>
-                                                <InfoElement
-                                                    navn={'Antall dager per meldeperiode'}
-                                                    verdi={numberRangeToString(antallDager)}
+                                    )}
+                                    {innvilgelsesperioder.length > 1 && (
+                                        <VStack gap={'space-8'}>
+                                            <Label size={'small'} as={'p'}>
+                                                {'Gjeldende innvilgelsesperioder'}
+                                            </Label>
+                                            {innvilgelsesperioder.map((it) => (
+                                                <InnvilgelsesperiodeDetaljer
+                                                    innvilgelsesperiode={it}
+                                                    periodenavn={'Periode'}
+                                                    key={it.periode.fraOgMed}
                                                 />
-                                                <InfoElement
-                                                    navn={'Har barnetillegg'}
-                                                    verdi={
-                                                        antallBarn.max > 0
-                                                            ? `Ja (${numberRangeToString(antallBarn)} barn)`
-                                                            : 'Nei'
-                                                    }
-                                                />
-                                            </>
-                                        )}
-                                    </div>
+                                            ))}
+                                        </VStack>
+                                    )}
                                     <div>
                                         <InfoElement
                                             navn={'Vedtaksdato'}
@@ -252,6 +237,30 @@ const FaktiskeTidslinjer = ({ sak }: { sak: SakProps }) => {
                 </Button>
             </div>
         </>
+    );
+};
+
+const InnvilgelsesperiodeDetaljer = ({
+    innvilgelsesperiode,
+    periodenavn,
+}: {
+    innvilgelsesperiode: GjeldendeInnvilgelsesperiode;
+    periodenavn: string;
+}) => {
+    const { periode, antallDagerPerMeldeperiode, antallBarn } = innvilgelsesperiode;
+
+    return (
+        <div>
+            <InfoElement navn={periodenavn} verdi={formaterPeriode(periode)} />
+            <InfoElement
+                navn={'Antall dager per meldeperiode'}
+                verdi={`${antallDagerPerMeldeperiode}`}
+            />
+            <InfoElement
+                navn={'Har barnetillegg'}
+                verdi={antallBarn.max > 0 ? `Ja (${numberRangeToString(antallBarn)} barn)` : 'Nei'}
+            />
+        </div>
     );
 };
 

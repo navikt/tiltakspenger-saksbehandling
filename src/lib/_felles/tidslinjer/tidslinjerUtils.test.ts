@@ -1,8 +1,7 @@
 import { describe, expect, test } from '@jest/globals';
 import {
     erTidslinjeElementInnvilgelse,
-    tellAntallBarnFraVedtak,
-    tellAntallDagerFraVedtak,
+    hentGjeldendeInnvilgelsesperioder,
 } from '~/lib/_felles/tidslinjer/tidslinjerUtils';
 import { TidslinjeResultat } from '~/lib/_felles/tidslinjer/tidslinjeTyper';
 import {
@@ -30,55 +29,76 @@ describe('erTidslinjeElementInnvilgelse', () => {
     });
 });
 
-describe('tellAntallBarnFraVedtak', () => {
-    test('gir spennet i antall barn over de gjeldende barnetilleggsperiodene', () => {
+describe('hentGjeldendeInnvilgelsesperioder', () => {
+    const innvilgelse = {
+        tiltak: [innvilgelsesperiode(vedtaksperiode)],
+        antallDagerPerMeldeperiode: [
+            antallDager(periode('2025-01-01', '2025-03-31'), 6),
+            antallDager(periode('2025-04-01', '2025-06-30'), 10),
+        ],
+    };
+
+    test('gir hver innvilgelsesperiode med sitt antall dager og antall barn', () => {
         const vedtak = rammevedtak('vedtak_1', vedtaksperiode, {
+            innvilgelsesperioder: innvilgelse,
             gjeldendeBarnetilleggPerioder: [
                 barnetilleggPeriode(2, periode('2025-01-01', '2025-02-28')),
-                barnetilleggPeriode(1, periode('2025-03-01', '2025-04-30')),
-                barnetilleggPeriode(3, periode('2025-05-01', '2025-06-30')),
+                barnetilleggPeriode(1, periode('2025-03-01', '2025-03-31')),
+                barnetilleggPeriode(0, periode('2025-04-01', '2025-06-30')),
             ],
         });
 
-        expect(tellAntallBarnFraVedtak(vedtak)).toEqual({ min: 1, max: 3 });
+        expect(hentGjeldendeInnvilgelsesperioder(vedtak, vedtaksperiode)).toEqual([
+            {
+                periode: periode('2025-01-01', '2025-03-31'),
+                antallDagerPerMeldeperiode: 6,
+                antallBarn: { min: 1, max: 2 },
+            },
+            {
+                periode: periode('2025-04-01', '2025-06-30'),
+                antallDagerPerMeldeperiode: 10,
+                antallBarn: { min: 0, max: 0 },
+            },
+        ]);
     });
 
-    test('uten barnetillegg er antallet 0', () => {
+    test('krymper til tidslinjeperioden og de gjeldende innvilgede periodene', () => {
         const vedtak = rammevedtak('vedtak_1', vedtaksperiode, {
+            innvilgelsesperioder: innvilgelse,
+            gjeldendeInnvilgetPerioder: [
+                periode('2025-01-01', '2025-01-31'),
+                periode('2025-03-01', '2025-06-30'),
+            ],
             gjeldendeBarnetilleggPerioder: [],
         });
 
-        expect(tellAntallBarnFraVedtak(vedtak)).toEqual({ min: 0, max: 0 });
-    });
-});
-
-describe('tellAntallDagerFraVedtak', () => {
-    test('gir spennet i antall dager per meldeperiode over innvilgelsesperiodene', () => {
-        const vedtak = rammevedtak('vedtak_1', vedtaksperiode, {
-            innvilgelsesperioder: {
-                tiltak: [innvilgelsesperiode(vedtaksperiode)],
-                antallDagerPerMeldeperiode: [
-                    antallDager(periode('2025-01-01', '2025-03-31'), 6),
-                    antallDager(periode('2025-04-01', '2025-06-30'), 10),
-                ],
+        expect(
+            hentGjeldendeInnvilgelsesperioder(vedtak, periode('2025-01-15', '2025-04-30')),
+        ).toEqual([
+            {
+                periode: periode('2025-01-15', '2025-01-31'),
+                antallDagerPerMeldeperiode: 6,
+                antallBarn: { min: 0, max: 0 },
             },
-        });
-
-        expect(tellAntallDagerFraVedtak(vedtak)).toEqual({ min: 6, max: 10 });
+            {
+                periode: periode('2025-03-01', '2025-03-31'),
+                antallDagerPerMeldeperiode: 6,
+                antallBarn: { min: 0, max: 0 },
+            },
+            {
+                periode: periode('2025-04-01', '2025-04-30'),
+                antallDagerPerMeldeperiode: 10,
+                antallBarn: { min: 0, max: 0 },
+            },
+        ]);
     });
 
-    test('vedtak uten innvilgelsesperioder (f.eks. stans) gir 0', () => {
+    test('vedtak uten innvilgelsesperioder (f.eks. stans) gir ingen perioder', () => {
         expect(
-            tellAntallDagerFraVedtak(
+            hentGjeldendeInnvilgelsesperioder(
                 rammevedtak('vedtak_1', vedtaksperiode, { innvilgelsesperioder: null }),
+                vedtaksperiode,
             ),
-        ).toEqual({ min: 0, max: 0 });
-        expect(
-            tellAntallDagerFraVedtak(
-                rammevedtak('vedtak_1', vedtaksperiode, {
-                    innvilgelsesperioder: { tiltak: [], antallDagerPerMeldeperiode: [] },
-                }),
-            ),
-        ).toEqual({ min: 0, max: 0 });
+        ).toEqual([]);
     });
 });

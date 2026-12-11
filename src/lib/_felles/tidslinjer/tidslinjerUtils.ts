@@ -2,6 +2,8 @@ import { TidslinjeResultat } from '~/lib/_felles/tidslinjer/tidslinjeTyper';
 import { TimelinePeriodProps } from '@navikt/ds-react';
 import { Rammevedtak } from '~/lib/rammebehandling/typer/Rammevedtak';
 import { minOgMax, NumberRange } from '~/utils/tall';
+import { Periode } from '~/types/Periode';
+import { overlappendePeriode, perioderOverlapper, sorterPeriodisering } from '~/utils/periode';
 
 export const erTidslinjeElementInnvilgelse = (r: TidslinjeResultat): boolean => {
     switch (r) {
@@ -33,22 +35,42 @@ export const tidslinjeResultatStatus: Record<TidslinjeResultat, TimelinePeriodPr
     [TidslinjeResultat.OMGJØRING_INNVILGELSE]: 'success',
 } as const;
 
-const TOMT_ANTALL: NumberRange = { min: 0, max: 0 };
-
-export const tellAntallBarnFraVedtak = (vedtak: Rammevedtak): NumberRange => {
-    const antallBarn = vedtak.gjeldendeBarnetilleggPerioder.map((bt) => bt.antallBarn);
-
-    return antallBarn.length > 0 ? minOgMax(antallBarn) : TOMT_ANTALL;
+export type GjeldendeInnvilgelsesperiode = {
+    periode: Periode;
+    antallDagerPerMeldeperiode: number;
+    antallBarn: NumberRange;
 };
 
-export const tellAntallDagerFraVedtak = (vedtak: Rammevedtak): NumberRange => {
-    if (!vedtak.innvilgelsesperioder) {
-        return TOMT_ANTALL;
-    }
+/**
+ * Innvilgelsesperiodene i vedtaket som er gjeldende innenfor tidslinjeperioden, sortert på dato.
+ * Backend har allerede slått sammen tilstøtende perioder med samme antall dager per meldeperiode.
+ * Antall barn er spennet i de gjeldende barnetilleggsperiodene som overlapper innvilgelsesperioden.
+ */
+export const hentGjeldendeInnvilgelsesperioder = (
+    vedtak: Rammevedtak,
+    tidslinjeperiode: Periode,
+): GjeldendeInnvilgelsesperiode[] => {
+    const antallDagerPerioder = vedtak.innvilgelsesperioder?.antallDagerPerMeldeperiode ?? [];
 
-    const antallDager = vedtak.innvilgelsesperioder.antallDagerPerMeldeperiode.map(
-        (it) => it.antallDagerPerMeldeperiode,
-    );
+    return antallDagerPerioder
+        .flatMap(({ periode, antallDagerPerMeldeperiode }) =>
+            vedtak.gjeldendeInnvilgetPerioder
+                .map((gjeldende) => overlappendePeriode(periode, gjeldende))
+                .map((overlapp) => overlapp && overlappendePeriode(overlapp, tidslinjeperiode))
+                .filter((overlapp) => overlapp !== null)
+                .map((overlapp) => ({
+                    periode: overlapp,
+                    antallDagerPerMeldeperiode,
+                    antallBarn: tellAntallBarn(vedtak, overlapp),
+                })),
+        )
+        .toSorted(sorterPeriodisering());
+};
 
-    return antallDager.length > 0 ? minOgMax(antallDager) : TOMT_ANTALL;
+const tellAntallBarn = (vedtak: Rammevedtak, periode: Periode): NumberRange => {
+    const antallBarn = vedtak.gjeldendeBarnetilleggPerioder
+        .filter((bt) => perioderOverlapper(bt.periode, periode))
+        .map((bt) => bt.antallBarn);
+
+    return antallBarn.length > 0 ? minOgMax(antallBarn) : { min: 0, max: 0 };
 };
