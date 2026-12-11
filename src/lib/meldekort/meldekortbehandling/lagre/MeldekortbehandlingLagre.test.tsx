@@ -251,6 +251,34 @@ describe('lagring av meldekortbehandling', () => {
         }
     });
 
+    test('ber saksbehandler laste saken på nytt når behandlingen er endret fra et annet sted', async () => {
+        fetchMock.mockResolvedValue({
+            ok: false,
+            status: 409,
+            json: async () => ({
+                kode: 'behandlingen_er_endret_samtidig',
+                melding:
+                    'Meldekortbehandlingen er endret siden du hentet den. Last saken på nytt og prøv igjen.',
+            }),
+        } as Response);
+        const consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+        try {
+            renderLagring();
+            klikk('Deltatt første dag');
+            fireEvent.click(lagreKnapp());
+
+            expect(
+                await screen.findByText(
+                    'Feil ved lagring: Meldekortbehandlingen er endret siden du hentet den. Last saken på nytt og prøv igjen. (kode 409)',
+                ),
+            ).toBeInTheDocument();
+            expect(screen.getByText(ULAGREDE_ENDRINGER)).toBeInTheDocument();
+        } finally {
+            consoleError.mockRestore();
+        }
+    });
+
     test.each([
         {
             kommandoer: [SaksbehandlerBehandlingKommando.Saksbehandle],
