@@ -130,7 +130,7 @@ const Type = ({ behandling }: { behandling: BenkMeldekort }) => {
     const visAntall = behandling.antallFørsteInnsendinger + behandling.antallKorrigeringer > 1;
 
     return (
-        <HStack gap={'space-4'} align={'center'} wrap={false}>
+        <HStack gap={'space-12'} align={'center'} wrap={false}>
             <Tag
                 data-color={benkMeldekortTypeColor[behandling.type]}
                 variant={'outline'}
@@ -139,19 +139,21 @@ const Type = ({ behandling }: { behandling: BenkMeldekort }) => {
             >
                 {benkMeldekortTypeTekst[behandling.type]}
             </Tag>
-            {typer.map((type) => (
-                <Tag
-                    key={type}
-                    data-color={benkMeldekortInnsendingstypeColor[type]}
-                    variant={'outline'}
-                    size={'small'}
-                    className={style.lysTag}
-                >
-                    {visAntall
-                        ? `${benkMeldekortInnsendingstypeTekst[type]} (${antallPerType[type]})`
-                        : benkMeldekortInnsendingstypeTekst[type]}
-                </Tag>
-            ))}
+            <HStack gap={'space-4'} align={'center'} wrap={false}>
+                {typer.map((type) => (
+                    <Tag
+                        key={type}
+                        data-color={benkMeldekortInnsendingstypeColor[type]}
+                        variant={'outline'}
+                        size={'small'}
+                        className={style.lysTag}
+                    >
+                        {visAntall
+                            ? `${benkMeldekortInnsendingstypeTekst[type]} (${antallPerType[type]})`
+                            : benkMeldekortInnsendingstypeTekst[type]}
+                    </Tag>
+                ))}
+            </HStack>
         </HStack>
     );
 };
