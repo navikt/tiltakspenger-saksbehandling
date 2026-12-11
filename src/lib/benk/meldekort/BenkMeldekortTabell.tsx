@@ -1,14 +1,25 @@
-import { HStack } from '@navikt/ds-react';
-import { BenkMeldekort, BenkMeldekortKolonne, BenkMeldekortMedTilgang } from '../typer/meldekort';
+import { HStack, Tag } from '@navikt/ds-react';
+import {
+    BenkMeldekort,
+    BenkMeldekortInnsendingstype,
+    BenkMeldekortKolonne,
+    BenkMeldekortMedTilgang,
+} from '../typer/meldekort';
 import { BenkBehandlingstype } from '../typer/felles';
 import { BenkTab } from '../typer/tabs';
-import { benkMeldekortTypeTekst } from '../utils/benkTekster';
+import {
+    benkMeldekortInnsendingstypeColor,
+    benkMeldekortInnsendingstypeTekst,
+    benkMeldekortTypeColor,
+    benkMeldekortTypeTekst,
+} from '../utils/benkTekster';
 import { InternLenkeKnapp } from '~/lib/_felles/intern-lenke/InternLenkeKnapp';
 import { meldekortbehandlingUrl, personoversiktUrl } from '~/utils/urls';
 import { hentVerdi } from '~/utils/sladdetVerdi';
 import { BenkBehandlingMeny } from '../felles/BenkBehandlingMeny';
 import { BenkFaneTabellProps, BenkTabell } from '../felles/tabell/BenkTabell';
 import { BenkKolonne } from '../felles/tabell/BenkKolonne';
+import style from './BenkMeldekortTabell.module.css';
 import { benkKolonner } from '../felles/tabell/benkKolonner';
 import { BenkTabellCelle } from '../felles/tabell/BenkTabellCelle';
 import { BenkStartMeldekortbehandlinger } from './start-flere/BenkStartMeldekortbehandlinger';
@@ -22,7 +33,7 @@ import { BenkTildelCheckbox } from '../felles/tildel-flere/BenkTildelCheckbox';
 import { useBenkVisning } from '../felles/filter/BenkVisningContext';
 import { PersonoversiktTab } from '~/lib/personoversikt/Personoversikt';
 
-/** Innsendte og korrigerte meldekort er ikke behandlinger, og tildeles derfor ikke noen */
+/** Ubehandlede meldekort er ikke behandlinger, og tildeles derfor ikke noen */
 const erMeldekortbehandling = (behandling: BenkMeldekort) =>
     behandling.type === BenkBehandlingstype.MELDEKORTBEHANDLING;
 
@@ -46,7 +57,6 @@ const kolonner: BenkKolonne<BenkMeldekort, BenkMeldekortKolonne>[] = [
         ),
     },
     benkKolonner.sistEndret,
-    benkKolonner.beløp,
     {
         ...benkKolonner.saksbehandler,
         celle: (behandling) =>
@@ -105,10 +115,45 @@ const Handlinger = ({ behandling }: { behandling: BenkMeldekortMedTilgang }) => 
     );
 };
 
-/** Meldekortene fra bruker samles på én rad per sak, og antallet ubehandlede vises når det er flere enn ett */
+/**
+ * Radens kategori, fulgt av én tag per type meldeperiodene på raden har.
+ * Antallet vises bare når raden har flere enn én meldeperiode.
+ */
 const Type = ({ behandling }: { behandling: BenkMeldekort }) => {
-    const tekst = benkMeldekortTypeTekst[behandling.type];
-    const antall = behandling.meldeperioder.length;
+    const antallPerType: Record<BenkMeldekortInnsendingstype, number> = {
+        [BenkMeldekortInnsendingstype.FØRSTE_INNSENDING]: behandling.antallFørsteInnsendinger,
+        [BenkMeldekortInnsendingstype.KORRIGERING]: behandling.antallKorrigeringer,
+    };
+    const typer = Object.values(BenkMeldekortInnsendingstype).filter(
+        (type) => antallPerType[type] > 0,
+    );
+    const visAntall = behandling.antallFørsteInnsendinger + behandling.antallKorrigeringer > 1;
 
-    return erMeldekortbehandling(behandling) || antall === 1 ? tekst : `${tekst} (${antall})`;
+    return (
+        <HStack gap={'space-12'} align={'center'} wrap={false}>
+            <Tag
+                data-color={benkMeldekortTypeColor[behandling.type]}
+                variant={'outline'}
+                size={'small'}
+                className={style.lysTag}
+            >
+                {benkMeldekortTypeTekst[behandling.type]}
+            </Tag>
+            <HStack gap={'space-4'} align={'center'} wrap={false}>
+                {typer.map((type) => (
+                    <Tag
+                        key={type}
+                        data-color={benkMeldekortInnsendingstypeColor[type]}
+                        variant={'outline'}
+                        size={'small'}
+                        className={style.lysTag}
+                    >
+                        {visAntall
+                            ? `${benkMeldekortInnsendingstypeTekst[type]} (${antallPerType[type]})`
+                            : benkMeldekortInnsendingstypeTekst[type]}
+                    </Tag>
+                ))}
+            </HStack>
+        </HStack>
+    );
 };

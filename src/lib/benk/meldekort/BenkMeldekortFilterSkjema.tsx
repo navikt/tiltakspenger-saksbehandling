@@ -1,7 +1,7 @@
 import { Box, InfoCard, VStack } from '@navikt/ds-react';
 import { BenkTab } from '../typer/tabs';
-import { benkMeldekortFiltertyper } from '../typer/meldekort';
-import { benkMeldekortFiltertypeTekst, benkBehandlingsstatusTekst } from '../utils/benkTekster';
+import { benkMeldekortTypefilter } from '../typer/meldekort';
+import { benkMeldekortTypefilterTekst, benkMeldekortStatusTekst } from '../utils/benkTekster';
 import { useBenkFilterSkjema } from '../felles/filter/useBenkFilterSkjema';
 import BenkFilterSkjema from '../felles/filter/BenkFilterSkjema';
 import { BenkFilterSelect } from '../felles/filter/BenkFilterSelect';
@@ -23,14 +23,14 @@ export const BenkMeldekortFilterSkjema = ({
                     label={'Type'}
                     value={valgtFilter.type}
                     onChange={(type) => endreFilter({ type })}
-                    alternativer={benkMeldekortFiltertypeTekst}
+                    alternativer={benkMeldekortTypefilterTekst}
                 />
 
                 <BenkFilterSelect
                     label={'Status'}
                     value={valgtFilter.status}
                     onChange={(status) => endreFilter({ status })}
-                    alternativer={benkBehandlingsstatusTekst}
+                    alternativer={benkMeldekortStatusTekst}
                 />
 
                 <BenkSaksbehandlerSelect
@@ -40,7 +40,7 @@ export const BenkMeldekortFilterSkjema = ({
                 />
             </BenkFilterSkjema>
 
-            {aktivtFilter.type === benkMeldekortFiltertyper.MELDEKORT_TIL_ETTERKONTROLL && (
+            {aktivtFilter.type === benkMeldekortTypefilter.MELDEKORT_TIL_ETTERKONTROLL && (
                 <MeldekortTilEtterkontrollInfo />
             )}
         </VStack>
@@ -48,8 +48,8 @@ export const BenkMeldekortFilterSkjema = ({
 };
 
 /**
- * Forklarer den midlertidige kategorien når den er valgt.
- * TODO: Fjernes sammen med kategorien når alle meldekortene er kontrollert.
+ * Forklarer den midlertidige typen når den er valgt.
+ * TODO: Fjernes sammen med typen når alle meldekortene er kontrollert.
  */
 const MeldekortTilEtterkontrollInfo = () => (
     <Box maxWidth={'80ch'}>
@@ -61,7 +61,7 @@ const MeldekortTilEtterkontrollInfo = () => (
                 {
                     'På grunn av en systemfeil ble korrigeringer som kom inn utenfor utbetalingssystemets åpningstid i noen tilfeller aldri vist i oversikten. '
                 }
-                {'Dette er en midlertidig kategori som viser disse meldekortene.'}
+                {'Dette er en midlertidig type som viser disse meldekortene.'}
             </InfoCard.Content>
         </InfoCard>
     </Box>

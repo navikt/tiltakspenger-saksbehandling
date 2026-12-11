@@ -83,11 +83,22 @@ describe('filteret per fane', () => {
         expect(
             parseBenkFilterForTab(BenkTab.MELDEKORT, { status: 'UNDER_BESLUTNING' }).status,
         ).toBe('UNDER_BESLUTNING');
+        expect(
+            parseBenkFilterForTab(BenkTab.MELDEKORT, { status: 'UNDER_AUTOMATISK_BEHANDLING' })
+                .status,
+        ).toBeNull();
+        expect(
+            parseBenkFilterForTab(BenkTab.SØKNADER, { status: 'UNDER_AUTOMATISK_BEHANDLING' })
+                .status,
+        ).toBe('UNDER_AUTOMATISK_BEHANDLING');
     });
 
     test('fanenes egne filtre leses fra url-en og fra cookie-json', () => {
-        expect(parseBenkFilterForTab(BenkTab.MELDEKORT, { type: 'INNSENDT_MELDEKORT' }).type).toBe(
-            'INNSENDT_MELDEKORT',
+        expect(
+            parseBenkFilterForTab(BenkTab.MELDEKORT, { type: 'MELDEKORT_TIL_ETTERKONTROLL' }).type,
+        ).toBe('MELDEKORT_TIL_ETTERKONTROLL');
+        expect(parseBenkFilterForTab(BenkTab.MELDEKORT, { type: 'KORRIGERING' }).type).toBe(
+            'KORRIGERING',
         );
         expect(parseBenkFilterForTab(BenkTab.SØKNADER, { søknadstype: 'PAPIR_SKJEMA' })).toEqual(
             expect.objectContaining({ søknadstype: 'PAPIR_SKJEMA' }),

@@ -15,45 +15,76 @@ import { MeldekortbehandlingId } from '~/lib/meldekort/typer/Meldekortbehandling
 import { Prioritering } from '~/lib/_felles/prioritering/prioriteringTyper';
 
 /**
- * Typene meldekort-fanen kan filtrere på.
- * Filteret treffer rader som inneholder typen, så raden med både innsendte og korrigerte meldekort har ingen egen filterverdi.
- */
-export const benkMeldekortFiltertyper = {
-    MELDEKORTBEHANDLING: BenkBehandlingstype.MELDEKORTBEHANDLING,
-    INNSENDT_MELDEKORT: BenkBehandlingstype.INNSENDT_MELDEKORT,
-    KORRIGERT_MELDEKORT: BenkBehandlingstype.KORRIGERT_MELDEKORT,
-    MELDEKORT_TIL_ETTERKONTROLL: BenkBehandlingstype.MELDEKORT_TIL_ETTERKONTROLL,
-} as const;
-
-export type BenkMeldekortFiltertype =
-    (typeof benkMeldekortFiltertyper)[keyof typeof benkMeldekortFiltertyper];
-
-/**
  * Meldekort-fanen samler både meldekortbehandlinger startet av saksbehandler
  * og meldekort fra bruker som venter på behandling, med én rad per sak.
- * Radtypene er subsettet av BenkBehandlingstype som gjelder meldekort.
+ * Radtypene er subsettet av BenkBehandlingstype som gjelder meldekort, og vises som radens kategori.
  */
 export const benkMeldekortTyper = {
-    ...benkMeldekortFiltertyper,
-    INNSENDT_OG_KORRIGERT_MELDEKORT: BenkBehandlingstype.INNSENDT_OG_KORRIGERT_MELDEKORT,
+    MELDEKORTBEHANDLING: BenkBehandlingstype.MELDEKORTBEHANDLING,
+    UBEHANDLET_MELDEKORT: BenkBehandlingstype.UBEHANDLET_MELDEKORT,
+    MELDEKORT_TIL_ETTERKONTROLL: BenkBehandlingstype.MELDEKORT_TIL_ETTERKONTROLL,
 } as const;
 
 export type BenkMeldekortType = (typeof benkMeldekortTyper)[keyof typeof benkMeldekortTyper];
 
+/**
+ * Statusene en rad i meldekort-fanen kan ha.
+ * Meldekort som behandles automatisk, vises aldri i benken.
+ */
+export const benkMeldekortStatuser = {
+    KLAR_TIL_BEHANDLING: BenkBehandlingsstatus.KLAR_TIL_BEHANDLING,
+    UNDER_BEHANDLING: BenkBehandlingsstatus.UNDER_BEHANDLING,
+    KLAR_TIL_BESLUTNING: BenkBehandlingsstatus.KLAR_TIL_BESLUTNING,
+    UNDER_BESLUTNING: BenkBehandlingsstatus.UNDER_BESLUTNING,
+} as const;
+
+export type BenkMeldekortStatus =
+    (typeof benkMeldekortStatuser)[keyof typeof benkMeldekortStatuser];
+
+/** Om meldeperiodene på en rad er første innsending eller korrigering, vist i type-kolonnen */
+export enum BenkMeldekortInnsendingstype {
+    FØRSTE_INNSENDING = 'FØRSTE_INNSENDING',
+    KORRIGERING = 'KORRIGERING',
+}
+
+/**
+ * Typene meldekort-fanen kan filtrere på.
+ * En rad med både første innsendinger og korrigeringer vises for begge de to typene.
+ * Rader til etterkontroll vises bare for sin egen type.
+ */
+export const benkMeldekortTypefilter = {
+    ...BenkMeldekortInnsendingstype,
+    // TODO: Midlertidig, fjernes når alle meldekortene til etterkontroll er kontrollert.
+    MELDEKORT_TIL_ETTERKONTROLL: BenkBehandlingstype.MELDEKORT_TIL_ETTERKONTROLL,
+} as const;
+
+export type BenkMeldekortTypefilter =
+    (typeof benkMeldekortTypefilter)[keyof typeof benkMeldekortTypefilter];
+
 type BenkMeldekortProps = {
     type: BenkMeldekortType;
     id: MeldekortbehandlingId;
-    status: BenkBehandlingsstatus;
+    status: BenkMeldekortStatus;
+    /**
+     * Antallet meldeperioder på raden som er første innsending.
+     * For meldekort fra bruker er det meldeperiodene der bruker ikke har sendt inn før.
+     * For meldekortbehandlinger er det meldeperiodene som behandles for første gang.
+     */
+    antallFørsteInnsendinger: number;
+    /**
+     * Antallet meldeperioder på raden som er korrigering.
+     * For meldekort fra bruker er det meldeperiodene der bruker har sendt inn før.
+     * For meldekortbehandlinger er det meldeperiodene som er behandlet før.
+     */
+    antallKorrigeringer: number;
     /**
      * Meldeperiodene raden dekker, i kronologisk rekkefølge.
      * For meldekort fra bruker er det alle meldeperiodene på saken med meldekort som venter på behandling.
      */
     meldeperioder: Periode[];
-    /** Beregnet beløp for meldekortbehandlinger som er beregnet, ellers null */
-    beløp: Nullable<number>;
-    /** Innsendte og korrigerte meldekort kan ikke prioriteres, og har alltid null */
+    /** null når raden ikke er prioritert */
     prioritering: Nullable<Prioritering>;
-    /** Kun meldekortbehandlinger har kommandoer - innsendte/korrigerte meldekort er ikke behandlinger */
+    /** Kun meldekortbehandlinger har kommandoer - ubehandlede meldekort er ikke behandlinger */
     gyldigeKommandoer: SaksbehandlerBehandlingKommando[];
 };
 
@@ -65,7 +96,6 @@ export const BenkMeldekortKolonne = {
     type: 'type',
     /** Backend sorterer på tidligste meldeperiode - sortKey-en er fortsatt 'periode' der */
     meldeperioder: 'periode',
-    beløp: 'beløp',
     beslutter: 'beslutter',
 } as const;
 
@@ -74,6 +104,6 @@ export type BenkMeldekortKolonne = (typeof BenkMeldekortKolonne)[keyof typeof Be
 export type BenkMeldekortFilter = BenkGlobaltFilter &
     BenkBeskyttelsesfilter & {
         saksbehandler: BenkSaksbehandlerFilter;
-        status: Nullable<BenkBehandlingsstatus>;
-        type: Nullable<BenkMeldekortFiltertype>;
+        status: Nullable<BenkMeldekortStatus>;
+        type: Nullable<BenkMeldekortTypefilter>;
     };

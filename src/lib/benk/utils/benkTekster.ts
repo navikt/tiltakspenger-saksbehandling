@@ -3,9 +3,10 @@ import { Nullable } from '~/types/UtilTypes';
 import { BenkBehandlingsstatus, BenkBeskyttelse, BenkOppsummering } from '../typer/felles';
 import { BenkKlageStatus } from '../typer/klage';
 import {
-    BenkMeldekortFiltertype,
-    benkMeldekortFiltertyper,
+    BenkMeldekortInnsendingstype,
+    BenkMeldekortStatus,
     BenkMeldekortType,
+    BenkMeldekortTypefilter,
     benkMeldekortTyper,
 } from '../typer/meldekort';
 import { BenkTilbakekrevingKilde, BenkTilbakekrevingStatus } from '../typer/tilbakekreving';
@@ -16,6 +17,17 @@ export const benkBehandlingsstatusTekst: Record<BenkBehandlingsstatus, string> =
     [BenkBehandlingsstatus.UNDER_BEHANDLING]: 'Under behandling',
     [BenkBehandlingsstatus.KLAR_TIL_BESLUTNING]: 'Klar til beslutning',
     [BenkBehandlingsstatus.UNDER_BESLUTNING]: 'Under beslutning',
+} as const;
+
+export const benkMeldekortStatusTekst: Record<BenkMeldekortStatus, string> = {
+    [BenkBehandlingsstatus.KLAR_TIL_BEHANDLING]:
+        benkBehandlingsstatusTekst[BenkBehandlingsstatus.KLAR_TIL_BEHANDLING],
+    [BenkBehandlingsstatus.UNDER_BEHANDLING]:
+        benkBehandlingsstatusTekst[BenkBehandlingsstatus.UNDER_BEHANDLING],
+    [BenkBehandlingsstatus.KLAR_TIL_BESLUTNING]:
+        benkBehandlingsstatusTekst[BenkBehandlingsstatus.KLAR_TIL_BESLUTNING],
+    [BenkBehandlingsstatus.UNDER_BESLUTNING]:
+        benkBehandlingsstatusTekst[BenkBehandlingsstatus.UNDER_BESLUTNING],
 } as const;
 
 export const benkBeskyttelseTekst: Record<BenkBeskyttelse, string> = {
@@ -62,18 +74,37 @@ export const benkTilbakekrevingStatusColor: Record<BenkTilbakekrevingStatus, Aks
     [BenkTilbakekrevingStatus.UNDER_GODKJENNING]: 'info',
 } as const;
 
-export const benkMeldekortFiltertypeTekst: Record<BenkMeldekortFiltertype, string> = {
-    [benkMeldekortFiltertyper.MELDEKORTBEHANDLING]: 'Meldekortbehandling',
-    [benkMeldekortFiltertyper.INNSENDT_MELDEKORT]: 'Innsendt meldekort',
-    [benkMeldekortFiltertyper.KORRIGERT_MELDEKORT]: 'Korrigert meldekort',
-    // TODO: Midlertidig kategori, fjernes når alle meldekortene er kontrollert.
-    [benkMeldekortFiltertyper.MELDEKORT_TIL_ETTERKONTROLL]:
-        'Meldekort til etterkontroll (midlertidig)',
+// TODO: Midlertidig kategori, fjernes når alle meldekortene er kontrollert.
+const meldekortTilEtterkontrollTekst = 'Meldekort til etterkontroll (midlertidig)';
+
+/** Radtypen i meldekortfanen vises som radens kategori */
+export const benkMeldekortTypeTekst: Record<BenkMeldekortType, string> = {
+    [benkMeldekortTyper.MELDEKORTBEHANDLING]: 'Meldekortbehandling',
+    [benkMeldekortTyper.UBEHANDLET_MELDEKORT]: 'Ubehandlet meldekort',
+    [benkMeldekortTyper.MELDEKORT_TIL_ETTERKONTROLL]: meldekortTilEtterkontrollTekst,
 } as const;
 
-export const benkMeldekortTypeTekst: Record<BenkMeldekortType, string> = {
-    ...benkMeldekortFiltertypeTekst,
-    [benkMeldekortTyper.INNSENDT_OG_KORRIGERT_MELDEKORT]: 'Innsendt og korrigert',
+/** Fargene er valgt slik at de ikke forveksles med statusene eller innsendingstypene */
+export const benkMeldekortTypeColor: Record<BenkMeldekortType, AkselColor> = {
+    [benkMeldekortTyper.MELDEKORTBEHANDLING]: 'brand-blue',
+    [benkMeldekortTyper.UBEHANDLET_MELDEKORT]: 'brand-beige',
+    [benkMeldekortTyper.MELDEKORT_TIL_ETTERKONTROLL]: 'accent',
+} as const;
+
+export const benkMeldekortInnsendingstypeTekst: Record<BenkMeldekortInnsendingstype, string> = {
+    [BenkMeldekortInnsendingstype.FØRSTE_INNSENDING]: 'Førstegang',
+    [BenkMeldekortInnsendingstype.KORRIGERING]: 'Korrigering',
+} as const;
+
+export const benkMeldekortTypefilterTekst: Record<BenkMeldekortTypefilter, string> = {
+    ...benkMeldekortInnsendingstypeTekst,
+    [BenkMeldekortInnsendingstype.FØRSTE_INNSENDING]: 'Førstegangsbehandling',
+    [benkMeldekortTyper.MELDEKORT_TIL_ETTERKONTROLL]: meldekortTilEtterkontrollTekst,
+} as const;
+
+export const benkMeldekortInnsendingstypeColor: Record<BenkMeldekortInnsendingstype, AkselColor> = {
+    [BenkMeldekortInnsendingstype.FØRSTE_INNSENDING]: 'meta-lime',
+    [BenkMeldekortInnsendingstype.KORRIGERING]: 'meta-purple',
 } as const;
 
 export const benkTilbakekrevingKildeTekst: Record<BenkTilbakekrevingKilde, string> = {

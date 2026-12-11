@@ -15,16 +15,14 @@ export const benkBehandlingHarTilgang = (
 
 /**
  * Rammebehandlinger og meldekortbehandlinger kan prioriteres. Backend sorterer de prioriterte radene øverst.
- * Innsendte og korrigerte meldekort er ikke behandlinger, og har alltid null.
+ * Ubehandlede meldekort er prioritert når en korrigering må behandles raskt for å rekke utbetalingen.
  */
 export const benkPrioritering = (behandling: BenkBehandling): Nullable<Prioritering> => {
     switch (behandling.type) {
         case BenkBehandlingstype.SØKNADSBEHANDLING:
         case BenkBehandlingstype.REVURDERING:
         case BenkBehandlingstype.MELDEKORTBEHANDLING:
-        case BenkBehandlingstype.INNSENDT_MELDEKORT:
-        case BenkBehandlingstype.KORRIGERT_MELDEKORT:
-        case BenkBehandlingstype.INNSENDT_OG_KORRIGERT_MELDEKORT:
+        case BenkBehandlingstype.UBEHANDLET_MELDEKORT:
         case BenkBehandlingstype.MELDEKORT_TIL_ETTERKONTROLL:
             return behandling.prioritering;
         default:

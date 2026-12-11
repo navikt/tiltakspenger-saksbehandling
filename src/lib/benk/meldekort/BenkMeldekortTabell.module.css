@@ -1,0 +1,4 @@
+/* Lysere bakgrunn enn outline-varianten av Tag, som bruker moderate. */
+.lysTag {
+    background: var(--ax-bg-soft);
+}

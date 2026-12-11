@@ -56,6 +56,8 @@ const meldekort = (
     type: BenkMeldekortType,
 ): BenkMeldekortMedTilgang => ({
     type,
+    antallFørsteInnsendinger: meldeperioder.length,
+    antallKorrigeringer: 0,
     id: id as MeldekortbehandlingId,
     sakId: ikkeSladdet(sakId),
     fnr: ikkeSladdet('12345678910'),
@@ -78,7 +80,6 @@ const meldekort = (
         fraOgMed: tilDato(fraOgMed),
         tilOgMed: tilDato(tilOgMed),
     })),
-    beløp: null,
     prioritering: null,
     gyldigeKommandoer: [],
 });
@@ -91,7 +92,7 @@ const sak1 = meldekort(
         ['2025-01-06', '2025-01-19'],
         ['2025-01-20', '2025-02-02'],
     ],
-    BenkBehandlingstype.INNSENDT_OG_KORRIGERT_MELDEKORT,
+    BenkBehandlingstype.UBEHANDLET_MELDEKORT,
 );
 const sak2 = meldekort(
     'meldekort_2',
