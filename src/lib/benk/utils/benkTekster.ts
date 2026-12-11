@@ -84,6 +84,13 @@ export const benkMeldekortTypeTekst: Record<BenkMeldekortType, string> = {
     [benkMeldekortTyper.MELDEKORT_TIL_ETTERKONTROLL]: meldekortTilEtterkontrollTekst,
 } as const;
 
+/** Fargene er valgt slik at de ikke forveksles med statusene eller innsendingstypene */
+export const benkMeldekortTypeColor: Record<BenkMeldekortType, AkselColor> = {
+    [benkMeldekortTyper.MELDEKORTBEHANDLING]: 'brand-magenta',
+    [benkMeldekortTyper.UBEHANDLET_MELDEKORT]: 'brand-beige',
+    [benkMeldekortTyper.MELDEKORT_TIL_ETTERKONTROLL]: 'accent',
+} as const;
+
 export const benkMeldekortInnsendingstypeTekst: Record<BenkMeldekortInnsendingstype, string> = {
     [BenkMeldekortInnsendingstype.FØRSTE_INNSENDING]: 'Førstegang',
     [BenkMeldekortInnsendingstype.KORRIGERING]: 'Korrigering',

@@ -116,7 +116,9 @@ describe('BenkMeldekortTabell', () => {
     test('viser antall av hver type når raden har flere meldeperioder, og lenker alltid til meldekortfanen på personoversikten', () => {
         renderTabell();
 
-        expect(screen.getAllByText('Ubehandlet meldekort')).toHaveLength(2);
+        const kategorier = screen.getAllByText('Ubehandlet meldekort');
+        expect(kategorier).toHaveLength(2);
+        kategorier.forEach((kategori) => expect(kategori.closest('.aksel-tag')).not.toBeNull());
         expect(screen.getByText('Førstegang (2)')).toBeInTheDocument();
         expect(screen.getByText('Korrigering (1)')).toBeInTheDocument();
         expect(screen.getByText('Korrigering')).toBeInTheDocument();
