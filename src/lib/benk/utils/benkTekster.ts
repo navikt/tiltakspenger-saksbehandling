@@ -91,6 +91,7 @@ export const benkMeldekortInnsendingstypeTekst: Record<BenkMeldekortInnsendingst
 
 export const benkMeldekortTypefilterTekst: Record<BenkMeldekortTypefilter, string> = {
     ...benkMeldekortInnsendingstypeTekst,
+    [BenkMeldekortInnsendingstype.FØRSTE_INNSENDING]: 'Førstegangsbehandling',
     [benkMeldekortTyper.MELDEKORT_TIL_ETTERKONTROLL]: meldekortTilEtterkontrollTekst,
 } as const;
 
