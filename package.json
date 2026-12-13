@@ -53,7 +53,7 @@
         "@jridgewell/gen-mapping": "0.3.13",
         "@playwright/test": "1.65.2",
         "@testing-library/dom": "10.4.2",
-        "@testing-library/jest-dom": "7.0.1",
+        "@testing-library/jest-dom": "8.0.0",
         "@testing-library/react": "16.3.3",
         "@types/js-cookie": "3.0.6",
         "@types/node": "24.19.4",
