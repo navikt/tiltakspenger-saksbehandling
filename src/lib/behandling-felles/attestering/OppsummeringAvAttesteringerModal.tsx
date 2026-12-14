@@ -1,6 +1,6 @@
-import { Attestering } from '~/lib/behandling-felles/typer/Attestering';
 import { Button, Dialog } from '@navikt/ds-react';
-import OppsummeringAvAttesteringer from '~/lib/behandling-felles/attestering/OppsummeringAvAttestering';
+import { Attestering } from '~/lib/behandling-felles/typer/Attestering';
+import { OppsummeringAvAttestering } from '~/lib/behandling-felles/attestering/OppsummeringAvAttestering';
 
 type Props = {
     attesteringer: Attestering[];
@@ -12,10 +12,12 @@ export const OppsummeringAvAttesteringerModal = ({ attesteringer, åpen, onClose
     return (
         <Dialog open={åpen} onOpenChange={(nesteÅpen) => !nesteÅpen && onClose()}>
             <Dialog.Popup>
+                <Dialog.Header>
+                    <Dialog.Title>{'Attesteringer'}</Dialog.Title>
+                </Dialog.Header>
                 <Dialog.Body>
-                    <OppsummeringAvAttesteringer attesteringer={attesteringer} />
+                    <OppsummeringAvAttestering attesteringer={attesteringer} />
                 </Dialog.Body>
-
                 <Dialog.Footer>
                     <Dialog.CloseTrigger>
                         <Button variant={'secondary'}>{'Lukk'}</Button>

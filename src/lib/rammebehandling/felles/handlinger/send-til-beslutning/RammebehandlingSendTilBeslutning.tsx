@@ -1,4 +1,4 @@
-import { Button, Dialog } from '@navikt/ds-react';
+import { Button, Dialog, VStack } from '@navikt/ds-react';
 import { ArrowRightIcon } from '@navikt/aksel-icons';
 import { useState } from 'react';
 import { useBehandling } from '../../../context/BehandlingContext';
@@ -10,6 +10,11 @@ import { BehandlingValideringVarsler } from '~/lib/rammebehandling/felles/handli
 import { useFetchJsonFraApi } from '~/utils/fetch/useFetchFraApi';
 import { FetcherError } from '~/utils/fetch/fetch';
 import { personoversiktUrl } from '~/utils/urls';
+import {
+    SendTilBeslutningBody,
+    tilSendTilBeslutningBody,
+} from '~/lib/behandling-felles/typer/Attestering';
+import { MeldingTilBeslutterFelt } from '~/lib/behandling-felles/attestering/MeldingTilBeslutterFelt';
 
 type Props = {
     behandling: Rammebehandling;
@@ -28,17 +33,18 @@ export const RammebehandlingSendTilBeslutning = ({
     const { setBehandling } = useBehandling();
 
     const [åpen, setÅpen] = useState(false);
+    const [meldingTilBeslutter, setMeldingTilBeslutter] = useState('');
 
     const { trigger, isMutating, error, reset } = useFetchJsonFraApi<
         Rammebehandling,
-        undefined,
+        SendTilBeslutningBody,
         FetcherError<Rammebehandling>
     >(`/sak/${behandling.sakId}/behandling/${behandling.id}/sendtilbeslutning`, 'POST', {
         throwOnError: true,
     });
 
     const sendTilBeslutning = () => {
-        trigger()
+        trigger(tilSendTilBeslutningBody(meldingTilBeslutter))
             .then((oppdatertBehandling) => {
                 setBehandling(oppdatertBehandling);
                 setÅpen(false);
@@ -77,14 +83,21 @@ export const RammebehandlingSendTilBeslutning = ({
                     </Dialog.Header>
 
                     <Dialog.Body>
-                        <BehandlingValideringVarsler resultat={valideringResultat} />
+                        <VStack gap={'space-16'}>
+                            <BehandlingValideringVarsler resultat={valideringResultat} />
 
-                        {error && (
-                            <Infokort
-                                variant={'feil'}
-                                header={'Feil ved send til beslutning'}
-                            >{`Feil: ${error.message} (kode ${error.status})`}</Infokort>
-                        )}
+                            <MeldingTilBeslutterFelt
+                                verdi={meldingTilBeslutter}
+                                onChange={setMeldingTilBeslutter}
+                            />
+
+                            {error && (
+                                <Infokort
+                                    variant={'feil'}
+                                    header={'Feil ved send til beslutning'}
+                                >{`Feil: ${error.message} (kode ${error.status})`}</Infokort>
+                            )}
+                        </VStack>
                     </Dialog.Body>
 
                     <Dialog.Footer>

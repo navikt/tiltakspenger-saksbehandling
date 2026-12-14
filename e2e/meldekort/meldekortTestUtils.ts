@@ -34,7 +34,11 @@ import type {
 } from '~/lib/meldekort/typer/BrukersMeldekort';
 import type { Meldekortvedtak } from '~/lib/meldekort/typer/Meldekortvedtak';
 import { Utbetalingsstatus } from '~/lib/_felles/utbetaling/utbetalingTyper';
-import { Attesteringsstatus } from '~/lib/behandling-felles/typer/Attestering';
+import {
+    SendTilBeslutningBody,
+    Attesteringsstatus,
+    UnderkjennBody,
+} from '~/lib/behandling-felles/typer/Attestering';
 import { SaksbehandlerBehandlingKommando } from '~/lib/behandling-felles/typer/BehandlingFelles';
 import { BeregningKildeType } from '~/lib/beregning-og-simulering/typer/Beregning';
 import type {
@@ -352,7 +356,7 @@ export type MeldekortRequester = {
     sendTilBeslutning: string[];
     ta: string[];
     iverksett: string[];
-    underkjenn: { begrunnelse: string }[];
+    underkjenn: UnderkjennBody[];
     vent: VentRequest[];
     gjenoppta: string[];
     oppdaterSimulering: string[];
@@ -569,13 +573,27 @@ export const lagMeldekortBackend = ({
                 },
             }));
         }),
-        http.post('*/sak/:sakId/meldekort/:id/sendtilbeslutning', ({ params }) => {
+        http.post('*/sak/:sakId/meldekort/:id/sendtilbeslutning', async ({ request, params }) => {
             requester.sendTilBeslutning.push(params.id as string);
+            const body = (await request.json()) as SendTilBeslutningBody;
 
-            return oppdaterOgSvar(params.id as string, () => ({
-                status: MeldekortbehandlingStatus.KLAR_TIL_BESLUTNING,
-                sistEndret: nyttTidspunkt(),
-            }));
+            return oppdaterOgSvar(params.id as string, (behandling) => {
+                const tidspunkt = nyttTidspunkt();
+                return {
+                    status: MeldekortbehandlingStatus.KLAR_TIL_BESLUTNING,
+                    sistEndret: tidspunkt,
+                    attesteringer: [
+                        ...behandling.attesteringer,
+                        {
+                            id: `att_sendt_til_beslutning_${tidspunkt}`,
+                            status: Attesteringsstatus.SENDT_TIL_BESLUTNING,
+                            tekst: ikkeSladdet(body.meldingTilBeslutter),
+                            utførtAv: innlogget.navIdent,
+                            tidspunkt,
+                        },
+                    ],
+                };
+            });
         }),
         http.post('*/sak/:sakId/meldekort/:id/ta', ({ params }) => {
             requester.ta.push(params.id as string);
@@ -614,17 +632,18 @@ export const lagMeldekortBackend = ({
                     attesteringer: [
                         ...behandling.attesteringer,
                         {
+                            id: `att_godkjent_${tidspunkt}`,
                             status: Attesteringsstatus.GODKJENT,
-                            begrunnelse: ikkeSladdet(null),
-                            endretAv: innlogget.navIdent,
-                            endretTidspunkt: tidspunkt,
+                            tekst: ikkeSladdet(null),
+                            utførtAv: innlogget.navIdent,
+                            tidspunkt: tidspunkt,
                         },
                     ],
                 };
             });
         }),
         http.post('*/sak/:sakId/meldekort/:id/underkjenn', async ({ request, params }) => {
-            const body = (await request.json()) as { begrunnelse: string };
+            const body = (await request.json()) as UnderkjennBody;
             requester.underkjenn.push(body);
 
             return oppdaterOgSvar(params.id as string, (behandling) => {
@@ -635,10 +654,11 @@ export const lagMeldekortBackend = ({
                     attesteringer: [
                         ...behandling.attesteringer,
                         {
+                            id: `att_sendt_tilbake_${tidspunkt}`,
                             status: Attesteringsstatus.SENDT_TILBAKE,
-                            begrunnelse: ikkeSladdet(body.begrunnelse),
-                            endretAv: innlogget.navIdent,
-                            endretTidspunkt: tidspunkt,
+                            tekst: ikkeSladdet(body.meldingTilSaksbehandler),
+                            utførtAv: innlogget.navIdent,
+                            tidspunkt: tidspunkt,
                         },
                     ],
                 };

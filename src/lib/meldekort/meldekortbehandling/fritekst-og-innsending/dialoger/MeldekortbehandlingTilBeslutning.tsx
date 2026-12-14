@@ -16,6 +16,11 @@ import { MeldekortbehandlingValideringsfeil } from '~/lib/meldekort/meldekortbeh
 import { SakProps } from '~/lib/sak/SakTyper';
 import { FetcherError } from '~/utils/fetch/fetch';
 import { useState } from 'react';
+import {
+    SendTilBeslutningBody,
+    tilSendTilBeslutningBody,
+} from '~/lib/behandling-felles/typer/Attestering';
+import { MeldingTilBeslutterFelt } from '~/lib/behandling-felles/attestering/MeldingTilBeslutterFelt';
 
 export const MeldekortbehandlingTilBeslutning = () => {
     const { sak, setSak } = useSak();
@@ -28,17 +33,18 @@ export const MeldekortbehandlingTilBeslutning = () => {
     const { isDirty } = useMeldekortbehandlingSkjemaLagring();
 
     const [åpen, setÅpen] = useState(false);
+    const [meldingTilBeslutter, setMeldingTilBeslutter] = useState('');
 
     const { trigger, error, isMutating, reset } = useFetchJsonFraApi<
         SakProps,
-        undefined,
+        SendTilBeslutningBody,
         FetcherError<SakProps>
     >(`/sak/${sak.sakId}/meldekort/${id}/sendtilbeslutning`, 'POST', {
         throwOnError: true,
     });
 
     const sendTilBeslutning = () => {
-        trigger()
+        trigger(tilSendTilBeslutningBody(meldingTilBeslutter))
             .then((oppdatertSak) => {
                 setSak(oppdatertSak);
                 setÅpen(false);
@@ -97,12 +103,19 @@ export const MeldekortbehandlingTilBeslutning = () => {
                     </Dialog.Header>
 
                     <Dialog.Body>
-                        {error && (
-                            <Infokort
-                                variant={'feil'}
-                                header={'Feil ved send til beslutning'}
-                            >{`Feil: ${error.message} (kode ${error.status})`}</Infokort>
-                        )}
+                        <VStack gap={'space-16'}>
+                            <MeldingTilBeslutterFelt
+                                verdi={meldingTilBeslutter}
+                                onChange={setMeldingTilBeslutter}
+                            />
+
+                            {error && (
+                                <Infokort
+                                    variant={'feil'}
+                                    header={'Feil ved send til beslutning'}
+                                >{`Feil: ${error.message} (kode ${error.status})`}</Infokort>
+                            )}
+                        </VStack>
                     </Dialog.Body>
 
                     <Dialog.Footer>

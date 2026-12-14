@@ -1,3 +1,4 @@
+import { ikkeSladdet } from '~test/sladdetVerdi';
 import {
     BESLUTTER_IDENT,
     SIDELAST_TIMEOUT,
@@ -122,6 +123,9 @@ test.describe('Søknadsbehandling - innvilgelse', () => {
 
         const dialog = page.getByRole('dialog');
         await expect(dialog.getByText('Send vedtaket til beslutning?')).toBeVisible();
+        await dialog
+            .getByLabel('Melding til beslutter (valgfri)')
+            .fill('  Sjekk tiltaksperioden  ');
         await dialog.getByRole('button', { name: 'Send til beslutning' }).click();
 
         await expect(page.getByText('Vedtaket er sendt til beslutning.')).toBeVisible();
@@ -130,6 +134,9 @@ test.describe('Søknadsbehandling - innvilgelse', () => {
 
         expect(backend.kall.sendTilBeslutning).toBe(1);
         expect(backend.hentBehandling().status).toBe(Rammebehandlingsstatus.KLAR_TIL_BESLUTNING);
+        expect(backend.hentBehandling().attesteringer.at(-1)?.tekst).toEqual(
+            ikkeSladdet('Sjekk tiltaksperioden'),
+        );
 
         await expect(åpneBehandlinger.getByText('Klar til beslutning')).toBeVisible();
         await expect(åpneBehandlinger.getByRole('button', { name: 'Se behandling' })).toBeVisible();
