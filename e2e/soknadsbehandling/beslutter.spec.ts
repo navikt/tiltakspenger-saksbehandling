@@ -120,7 +120,7 @@ test.describe('Søknadsbehandling - beslutter', () => {
         forventTildeltBeslutter(backend.kall.ta);
     });
 
-    test('beslutter underkjenner vedtaket med begrunnelse', async ({ page, msw }) => {
+    test('beslutter underkjenner vedtaket med melding til saksbehandler', async ({ page, msw }) => {
         const backend = lagSøknadsbehandlingBackend(
             innvilgelseSendtTilBeslutning({
                 status: Rammebehandlingsstatus.UNDER_BESLUTNING,
@@ -140,23 +140,23 @@ test.describe('Søknadsbehandling - beslutter', () => {
         await expect(dialog.getByText('Underkjenn behandlingen?')).toBeVisible();
 
         await dialog.getByRole('button', { name: 'Underkjenn' }).click();
-        await expect(dialog.getByText('Begrunnelse er påkrevd')).toBeVisible();
+        await expect(dialog.getByText('Melding til saksbehandler er påkrevd')).toBeVisible();
 
-        await dialog.getByRole('textbox', { name: 'Begrunnelse' }).fill('   ');
+        await dialog.getByRole('textbox', { name: 'Melding til saksbehandler' }).fill('   ');
         await dialog.getByRole('button', { name: 'Underkjenn' }).click();
-        await expect(dialog.getByText('Begrunnelse er påkrevd')).toBeVisible();
+        await expect(dialog.getByText('Melding til saksbehandler er påkrevd')).toBeVisible();
 
         await dialog
-            .getByRole('textbox', { name: 'Begrunnelse' })
+            .getByRole('textbox', { name: 'Melding til saksbehandler' })
             .fill('  Innvilgelsesperioden må starte senere.  ');
-        await expect(dialog.getByText('Begrunnelse er påkrevd')).toHaveCount(0);
+        await expect(dialog.getByText('Melding til saksbehandler er påkrevd')).toHaveCount(0);
         await dialog.getByRole('button', { name: 'Underkjenn' }).click();
 
         await expect(page.getByText('Vedtaket har blitt underkjent.')).toBeVisible();
         await forventOverskrift(page, 'Personoversikt');
 
         expect(backend.kall.underkjenn).toEqual([
-            { begrunnelse: 'Innvilgelsesperioden må starte senere.' },
+            { meldingTilSaksbehandler: 'Innvilgelsesperioden må starte senere.' },
         ]);
         expect(backend.hentBehandling().status).toBe(Rammebehandlingsstatus.UNDER_BEHANDLING);
 

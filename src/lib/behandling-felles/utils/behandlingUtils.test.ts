@@ -20,11 +20,12 @@ const ventestatus = (erSattPåVent: boolean, tidspunkt: Tidspunkt): VentestatusH
     status: 'UNDER_BEHANDLING',
 });
 
-const attestering = (status: Attesteringsstatus, endretTidspunkt: Tidspunkt): Attestering => ({
-    status,
-    begrunnelse: ikkeSladdet(null),
-    endretAv: 'Z654321',
-    endretTidspunkt,
+const attestering = (type: Attesteringsstatus, tidspunkt: Tidspunkt): Attestering => ({
+    id: `attestering_${tidspunkt}`,
+    status: type,
+    utførtAv: 'Z654321',
+    tidspunkt,
+    tekst: ikkeSladdet(null),
 });
 
 describe('behandlings-id', () => {
@@ -96,6 +97,23 @@ describe('erBehandlingUnderkjent', () => {
                         tilTidspunkt('2025-01-01T10:00:00'),
                     ),
                     attestering(Attesteringsstatus.GODKJENT, tilTidspunkt('2025-01-02T10:00:00')),
+                ],
+            }),
+        ).toBe(false);
+    });
+
+    test('en behandling som er sendt tilbake og deretter sendt til beslutning på nytt er ikke underkjent', () => {
+        expect(
+            erBehandlingUnderkjent({
+                attesteringer: [
+                    attestering(
+                        Attesteringsstatus.SENDT_TILBAKE,
+                        tilTidspunkt('2025-01-01T10:00:00'),
+                    ),
+                    attestering(
+                        Attesteringsstatus.SENDT_TIL_BESLUTNING,
+                        tilTidspunkt('2025-01-02T10:00:00'),
+                    ),
                 ],
             }),
         ).toBe(false);

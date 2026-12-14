@@ -7,7 +7,7 @@ import { Separator } from '~/lib/_felles/separator/Separator';
 import { BehandlingOppdaterSaksopplysninger } from './oppdater-saksopplysninger/BehandlingOppdaterSaksopplysninger';
 import { BehandlingSaksopplysning } from './BehandlingSaksopplysning';
 import { BehandlingTiltakOpplysninger } from './tiltak/BehandlingTiltakOpplysninger';
-import OppsummeringAvAttesteringer from '~/lib/behandling-felles/attestering/OppsummeringAvAttestering';
+import { SisteAttestering } from '~/lib/behandling-felles/attestering/SisteAttestering';
 import {
     fyller18ÅrISøknadsperioden,
     hentTiltaksperiode,
@@ -127,7 +127,7 @@ export const RammebehandlingSaksopplysninger = () => {
             {attesteringer.length > 0 && (
                 <>
                     <Separator />
-                    <OppsummeringAvAttesteringer attesteringer={attesteringer} />
+                    <SisteAttestering attesteringer={attesteringer} />
                 </>
             )}
         </VStack>

@@ -44,10 +44,11 @@ const lagGodkjentBehandling = () => {
         utbetalingsstatus: Utbetalingsstatus.OK,
         attesteringer: [
             {
+                id: `att_godkjent_${tilTidspunkt('2025-01-20T12:00:00')}`,
                 status: Attesteringsstatus.GODKJENT,
-                begrunnelse: ikkeSladdet(null),
-                endretAv: 'Z654321',
-                endretTidspunkt: tilTidspunkt('2025-01-20T12:00:00'),
+                tekst: ikkeSladdet(null),
+                utførtAv: 'Z654321',
+                tidspunkt: tilTidspunkt('2025-01-20T12:00:00'),
             },
         ],
     });

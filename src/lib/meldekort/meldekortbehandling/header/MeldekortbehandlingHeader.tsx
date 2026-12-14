@@ -9,12 +9,9 @@ import { DetaljHorisontal } from '~/lib/_felles/detaljer/DetaljHorisontal';
 import { BehandlingStatusTags } from '~/lib/behandling-felles/status/BehandlingStatusTags';
 import { MeldekortbehandlingSeksjon } from '~/lib/meldekort/meldekortbehandling/layout/MeldekortbehandlingSeksjon';
 import { MeldekortbehandlingMeny } from '~/lib/meldekort/felles/meny/MeldekortbehandlingMeny';
-import {
-    erBehandlingSattPåVent,
-    erBehandlingUnderkjent,
-} from '~/lib/behandling-felles/utils/behandlingUtils';
+import { erBehandlingSattPåVent } from '~/lib/behandling-felles/utils/behandlingUtils';
 import OppsummeringAvVentestatus from '~/lib/behandling-felles/oppsummeringer/ventestatus/OppsummeringAvVentestatus';
-import { MeldekortbehandlingUnderkjentStatus } from '~/lib/meldekort/meldekortbehandling/header/underkjent-status/MeldekortbehandlingUnderkjentStatus';
+import { SisteAttestering } from '~/lib/behandling-felles/attestering/SisteAttestering';
 import { TilbakekrevingOppsummering } from '~/lib/tilbakekreving/TilbakekrevingOppsummering';
 import OppsummeringAvKlageForRammebehandling from '~/lib/behandling-felles/oppsummeringer/klage/oppsummeringAvKlageForRammebehandling/OppsummeringAvKlageForRammebehandling';
 import { hentKlagebehandling } from '~/lib/sak/sakUtils';
@@ -100,8 +97,8 @@ export const MeldekortbehandlingHeader = () => {
                     </VStack>
                 </HStack>
 
-                {erBehandlingUnderkjent(meldekortbehandling) && (
-                    <MeldekortbehandlingUnderkjentStatus attesteringer={attesteringer} />
+                {!erMeldekortbehandlingGodkjent(meldekortbehandling) && (
+                    <SisteAttestering attesteringer={attesteringer} />
                 )}
 
                 {erBehandlingSattPåVent(meldekortbehandling) && (

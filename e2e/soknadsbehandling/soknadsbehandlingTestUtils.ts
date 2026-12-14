@@ -10,7 +10,11 @@ import {
     tiltaksdeltakelse,
 } from '~test/rammebehandling';
 import { SaksbehandlerBehandlingKommando } from '~/lib/behandling-felles/typer/BehandlingFelles';
-import { Attesteringsstatus } from '~/lib/behandling-felles/typer/Attestering';
+import {
+    SendTilBeslutningBody,
+    Attesteringsstatus,
+    UnderkjennBody,
+} from '~/lib/behandling-felles/typer/Attestering';
 import { Rammebehandlingsstatus } from '~/lib/rammebehandling/typer/Rammebehandling';
 import type { RammebehandlingId } from '~/lib/rammebehandling/typer/Rammebehandling';
 import { SøknadsbehandlingResultat } from '~/lib/rammebehandling/typer/Søknadsbehandling';
@@ -230,7 +234,7 @@ export type MottatteKall = {
     sendTilBeslutning: number;
     ta: TaBehandlingRequest[];
     iverksett: number;
-    underkjenn: Array<{ begrunnelse: string }>;
+    underkjenn: UnderkjennBody[];
 };
 
 /**
@@ -268,18 +272,34 @@ export const lagSøknadsbehandlingBackend = (
 
             return HttpResponse.json(behandling);
         }),
-        http.post('*/sak/:sakId/behandling/:behandlingId/sendtilbeslutning', () => {
-            kall.sendTilBeslutning += 1;
+        http.post(
+            '*/sak/:sakId/behandling/:behandlingId/sendtilbeslutning',
+            async ({ request }) => {
+                kall.sendTilBeslutning += 1;
+                const body = (await request.json()) as SendTilBeslutningBody;
 
-            behandling = {
-                ...behandling,
-                status: Rammebehandlingsstatus.KLAR_TIL_BESLUTNING,
-                sistEndret: nyttTidspunkt(),
-                gyldigeKommandoer: [SaksbehandlerBehandlingKommando.AngreSendTilBeslutning],
-            };
+                const tidspunkt = nyttTidspunkt();
 
-            return HttpResponse.json(behandling);
-        }),
+                behandling = {
+                    ...behandling,
+                    status: Rammebehandlingsstatus.KLAR_TIL_BESLUTNING,
+                    sistEndret: tidspunkt,
+                    attesteringer: [
+                        ...behandling.attesteringer,
+                        {
+                            id: `att_sendt_til_beslutning_${tidspunkt}`,
+                            status: Attesteringsstatus.SENDT_TIL_BESLUTNING,
+                            tekst: ikkeSladdet(body.meldingTilBeslutter),
+                            utførtAv: behandling.saksbehandler ?? 'Z123456',
+                            tidspunkt,
+                        },
+                    ],
+                    gyldigeKommandoer: [SaksbehandlerBehandlingKommando.AngreSendTilBeslutning],
+                };
+
+                return HttpResponse.json(behandling);
+            },
+        ),
         http.post('*/behandlinger/ta', async ({ request }) => {
             const body = (await request.json()) as TaBehandlingRequest;
             kall.ta.push(body);
@@ -311,10 +331,11 @@ export const lagSøknadsbehandlingBackend = (
                 attesteringer: [
                     ...behandling.attesteringer,
                     {
+                        id: `att_godkjent_${tidspunkt}`,
                         status: Attesteringsstatus.GODKJENT,
-                        begrunnelse: ikkeSladdet(null),
-                        endretAv: beslutterIdent,
-                        endretTidspunkt: tidspunkt,
+                        tekst: ikkeSladdet(null),
+                        utførtAv: beslutterIdent,
+                        tidspunkt: tidspunkt,
                     },
                 ],
                 gyldigeKommandoer: [],
@@ -323,7 +344,7 @@ export const lagSøknadsbehandlingBackend = (
             return HttpResponse.json(behandling);
         }),
         http.post('*/sak/:sakId/behandling/:behandlingId/underkjenn', async ({ request }) => {
-            const body = (await request.json()) as { begrunnelse: string };
+            const body = (await request.json()) as UnderkjennBody;
             kall.underkjenn.push(body);
 
             const tidspunkt = nyttTidspunkt();
@@ -335,10 +356,11 @@ export const lagSøknadsbehandlingBackend = (
                 attesteringer: [
                     ...behandling.attesteringer,
                     {
+                        id: `att_sendt_tilbake_${tidspunkt}`,
                         status: Attesteringsstatus.SENDT_TILBAKE,
-                        begrunnelse: ikkeSladdet(body.begrunnelse),
-                        endretAv: beslutterIdent,
-                        endretTidspunkt: tidspunkt,
+                        tekst: ikkeSladdet(body.meldingTilSaksbehandler),
+                        utførtAv: beslutterIdent,
+                        tidspunkt: tidspunkt,
                     },
                 ],
                 gyldigeKommandoer: [],

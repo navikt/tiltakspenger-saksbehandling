@@ -1,12 +1,16 @@
-.attesteringerContainer {
+.hendelser {
     list-style: none;
     padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--ax-space-16);
 }
 
-.attesteringerContainer > :not(:last-child) {
-    border-bottom: solid 1px var(--ax-neutral-200);
+.hendelse {
+    padding-block: var(--ax-space-16);
 }
 
-.attesteringContainer {
-    margin-bottom: var(--ax-space-16);
+.tekst {
+    white-space: pre-wrap;
 }

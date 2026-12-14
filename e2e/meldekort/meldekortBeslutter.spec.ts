@@ -81,10 +81,13 @@ test.describe('Meldekortbehandling - beslutter', () => {
         ).toContainText('Godkjent (1)');
         const godkjent = backend.hentBehandling(BEHANDLING_ID);
         expect(godkjent.status).toBe(MeldekortbehandlingStatus.GODKJENT);
-        expect(godkjent.attesteringer.map((a) => a.status)).toEqual([Attesteringsstatus.GODKJENT]);
+        expect(godkjent.attesteringer.map((h) => h.status)).toEqual([Attesteringsstatus.GODKJENT]);
     });
 
-    test('beslutter kan underkjenne meldekortet med begrunnelse', async ({ page, msw }) => {
+    test('beslutter kan underkjenne meldekortet med melding til saksbehandler', async ({
+        page,
+        msw,
+    }) => {
         const { innlogget, backend } = lagBeslutterBackend();
         msw.use(...fellesHandlere(innlogget), ...backend.handlere);
 
@@ -98,16 +101,18 @@ test.describe('Meldekortbehandling - beslutter', () => {
 
         const dialog = page.getByRole('dialog');
         await dialog.getByRole('button', { name: 'Underkjenn' }).click();
-        await expect(dialog.getByText('Begrunnelse er påkrevd')).toBeVisible();
+        await expect(dialog.getByText('Melding til saksbehandler er påkrevd')).toBeVisible();
         expect(backend.requester.underkjenn).toEqual([]);
 
-        await dialog.getByLabel('Begrunnelse').fill('  Fredag i uke 3 skal være syk  ');
+        await dialog
+            .getByLabel('Melding til saksbehandler')
+            .fill('  Fredag i uke 3 skal være syk  ');
         await dialog.getByRole('button', { name: 'Underkjenn' }).click();
 
         await forventOverskrift(page, 'Personoversikt');
         await expect(page.getByText('Meldekortet er underkjent')).toBeVisible();
         expect(backend.requester.underkjenn).toEqual([
-            { begrunnelse: 'Fredag i uke 3 skal være syk' },
+            { meldingTilSaksbehandler: 'Fredag i uke 3 skal være syk' },
         ]);
         expect(backend.requester.iverksett).toEqual([]);
 
@@ -115,7 +120,7 @@ test.describe('Meldekortbehandling - beslutter', () => {
         expect(underkjent.status).toBe(MeldekortbehandlingStatus.UNDER_BEHANDLING);
         expect(underkjent.attesteringer.at(-1)?.status).toBe(Attesteringsstatus.SENDT_TILBAKE);
 
-        // Behandlingen er tilbake hos saksbehandler, med beslutters begrunnelse synlig
+        // Behandlingen er tilbake hos saksbehandler, med beslutters melding synlig
         await page.goto(behandlingUrl(BEHANDLING_ID));
         await forventOverskrift(page, 'Meldekortbehandling');
         await expect(page.getByText('Behandlingen er underkjent av beslutter')).toBeVisible();

@@ -1,6 +1,7 @@
 import { Button, Dialog, Textarea } from '@navikt/ds-react';
 import { XMarkIcon } from '@navikt/aksel-icons';
 import { useState } from 'react';
+import { UnderkjennBody } from '~/lib/behandling-felles/typer/Attestering';
 import { useFetchJsonFraApi } from '~/utils/fetch/useFetchFraApi';
 import { useSak } from '~/lib/sak/SakContext';
 import { useMeldekortbehandling } from '~/lib/meldekort/meldekortbehandling/context/MeldekortbehandlingContext';
@@ -15,24 +16,24 @@ export const MeldekortbehandlingUnderkjenn = () => {
     const { id } = useMeldekortbehandling();
     const { navigateWithNotification } = useNotification();
 
-    const [begrunnelse, setBegrunnelse] = useState('');
+    const [meldingTilSaksbehandler, setMeldingTilSaksbehandler] = useState('');
 
     const [valideringsfeil, setValideringsfeil] = useState<string | null>(null);
 
-    const { trigger, error, isMutating } = useFetchJsonFraApi<SakProps, { begrunnelse: string }>(
+    const { trigger, error, isMutating } = useFetchJsonFraApi<SakProps, UnderkjennBody>(
         `/sak/${sak.sakId}/meldekort/${id}/underkjenn`,
         'POST',
     );
 
     const underkjenn = () => {
-        const begrunnelseTrimmed = begrunnelse.trim();
+        const meldingTrimmed = meldingTilSaksbehandler.trim();
 
-        if (begrunnelseTrimmed === '') {
-            setValideringsfeil('Begrunnelse er påkrevd');
+        if (meldingTrimmed === '') {
+            setValideringsfeil('Melding til saksbehandler er påkrevd');
             return;
         }
 
-        trigger({ begrunnelse: begrunnelseTrimmed }).then((response) => {
+        trigger({ meldingTilSaksbehandler: meldingTrimmed }).then((response) => {
             if (response) {
                 navigateWithNotification(
                     personoversiktUrl(sak.saksnummer, PersonoversiktTab.Meldekort),
@@ -57,10 +58,10 @@ export const MeldekortbehandlingUnderkjenn = () => {
 
                 <Dialog.Body>
                     <Textarea
-                        label={'Begrunnelse'}
-                        value={begrunnelse}
+                        label={'Melding til saksbehandler'}
+                        value={meldingTilSaksbehandler}
                         onChange={(event) => {
-                            setBegrunnelse(event.target.value);
+                            setMeldingTilSaksbehandler(event.target.value);
 
                             if (valideringsfeil) {
                                 setValideringsfeil(null);
