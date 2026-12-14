@@ -1,6 +1,7 @@
 import { Infokort } from '~/lib/_felles/infokort/Infokort';
 import { TekstListe } from '~/lib/_felles/liste/TekstListe';
 import { ManueltBehandlesGrunn } from '~/lib/rammebehandling/typer/Rammebehandling';
+import { MAKS_ANTALL_BARN_MED_BARNETILLEGG } from '~/lib/rammebehandling/felles/barnetillegg/utils/barnetilleggBarnUtils';
 
 type Props = {
     grunner: ManueltBehandlesGrunn[];
@@ -34,6 +35,7 @@ const tekster: Record<ManueltBehandlesGrunn, string> = {
     SOKNAD_HAR_KVP: 'Bruker har svart ja på spørsmål om KVP i søknaden',
     SOKNAD_INTRO: 'Bruker har svart ja på spørsmål om introduksjonsstønad i søknaden',
     SOKNAD_INSTITUSJONSOPPHOLD: 'Bruker har svart ja på spørsmål om institusjonsopphold i søknaden',
+    SOKNAD_FOR_MANGE_BARN: `Bruker har søkt barnetillegg for flere enn ${MAKS_ANTALL_BARN_MED_BARNETILLEGG} barn`,
 
     SAKSOPPLYSNING_FANT_IKKE_TILTAK: 'Fant ikke tiltaksdeltakelsen det er søkt for',
     SAKSOPPLYSNING_TILTAK_MANGLER_PERIODE: 'Tiltaksdeltakelsen det er søkt for mangler periode',

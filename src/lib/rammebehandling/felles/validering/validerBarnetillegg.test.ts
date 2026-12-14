@@ -86,6 +86,19 @@ describe('validerBarnetillegg', () => {
             ]);
         });
 
+        test('avviser flere enn 20 barn', () => {
+            const barn = Array.from({ length: 21 }, (_, i) => ({
+                ...manueltBarn,
+                fornavn: ikkeSladdet(`Barn${i + 1}`),
+                key: `barn-${i + 1}`,
+            }));
+
+            expect(valider(barn.slice(0, 20), []).errors).toEqual([]);
+            expect(valider(barn, []).errors).toEqual([
+                'Det kan ikke innvilges barnetillegg for flere enn 20 barn. 21 barn er valgt.',
+            ]);
+        });
+
         test('advarer når barn fra søknaden med rett ikke er valgt', () => {
             expect(valider([manueltBarn])).toEqual({
                 errors: [],

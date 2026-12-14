@@ -28,6 +28,12 @@ export type BarnetilleggBarnSkjema = BarnetilleggBarn & {
     key: string;
 };
 
+/** Høyeste antall barn det kan innvilges barnetillegg for, likt som i backend */
+export const MAKS_ANTALL_BARN_MED_BARNETILLEGG = 20;
+
+export const forMangeBarnTekst = (antallValgteBarn: number): string =>
+    `Det kan ikke innvilges barnetillegg for flere enn ${MAKS_ANTALL_BARN_MED_BARNETILLEGG} barn. ${antallValgteBarn} barn er valgt.`;
+
 type BarnIdentitet = Pick<
     BarnetilleggBarn,
     'fnr' | 'fornavn' | 'mellomnavn' | 'etternavn' | 'fødselsdato'

@@ -7,8 +7,10 @@ import {
     BarnetilleggBarnSkjema,
     effektivePerioderForBarn,
     erSammeBarn,
+    forMangeBarnTekst,
     formaterBarnNavn,
     harRettIInnvilgelsesperiodene,
+    MAKS_ANTALL_BARN_MED_BARNETILLEGG,
     rettTilBarnetilleggPeriode,
 } from '~/lib/rammebehandling/felles/barnetillegg/utils/barnetilleggBarnUtils';
 import { BarnFraSøknad } from '~/lib/rammebehandling/felles/barnetillegg/utils/barnetilleggSkjemaUtils';
@@ -53,6 +55,10 @@ export const validerBarnetillegg = (
             'Velg minst ett barn eller svar nei på om det skal innvilges barnetillegg',
         );
         return validering;
+    }
+
+    if (valgteBarn.length > MAKS_ANTALL_BARN_MED_BARNETILLEGG) {
+        validering.errors.push(forMangeBarnTekst(valgteBarn.length));
     }
 
     const totalInnvilgelsesperiode = totalPeriode(perioder);
