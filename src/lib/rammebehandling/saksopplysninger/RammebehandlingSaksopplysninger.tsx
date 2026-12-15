@@ -16,6 +16,7 @@ import { OppsummeringAvSøknad } from '~/lib/behandling-felles/oppsummeringer/op
 import { BehandlingYtelserOpplysninger } from '~/lib/rammebehandling/saksopplysninger/ytelser/BehandlingYtelserOpplysninger';
 import { BehandlingTiltakspengerArenaOpplysninger } from '~/lib/rammebehandling/saksopplysninger/tiltakspenger-fra-arena/BehandlingTiltakspengerArenaOpplysninger';
 import { BehandlingDagpengerOpplysninger } from '~/lib/rammebehandling/saksopplysninger/dagpenger/BehandlingDagpengerOpplysninger';
+import { BehandlingDagpengesøknaderOpplysninger } from '~/lib/rammebehandling/saksopplysninger/dagpenger/BehandlingDagpengesøknaderOpplysninger';
 import { Rammebehandlingstype } from '~/lib/rammebehandling/typer/Rammebehandling';
 import { SøknadOpplysningerFraVedtak } from '~/lib/rammebehandling/saksopplysninger/søknad/SøknadOpplysningerFraVedtak';
 import { useSak } from '~/lib/sak/SakContext';
@@ -34,6 +35,7 @@ export const RammebehandlingSaksopplysninger = () => {
         ytelser,
         tiltakspengevedtakFraArena,
         dagpenger,
+        dagpengesøknader,
         tiltaksdeltagelse,
         tiltaksdeltakelserSomFratarRett,
         fødselsdato,
@@ -115,6 +117,12 @@ export const RammebehandlingSaksopplysninger = () => {
 
             <OpplysningerSeksjon header={'Dagpenger'}>
                 <BehandlingDagpengerOpplysninger perioder={dagpenger} />
+            </OpplysningerSeksjon>
+
+            <Separator />
+
+            <OpplysningerSeksjon header={'Søknader om dagpenger'}>
+                <BehandlingDagpengesøknaderOpplysninger søknader={dagpengesøknader} />
             </OpplysningerSeksjon>
 
             <Separator />
