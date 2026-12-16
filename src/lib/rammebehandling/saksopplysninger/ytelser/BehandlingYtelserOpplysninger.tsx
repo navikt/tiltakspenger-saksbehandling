@@ -18,11 +18,11 @@ export const BehandlingYtelserOpplysninger = ({ ytelser }: Props) => {
     return (
         <VStack gap={'space-8'}>
             {ytelser.map((ytelse) => {
-                const { ytelsetype, perioder } = ytelse;
+                const { ytelsetype, kildetekst, perioder } = ytelse;
                 const flerePerioder = perioder.length > 1;
 
                 return (
-                    <div key={ytelse.ytelsetype}>
+                    <div key={`${ytelsetype}-${kildetekst ?? 'ingen kildetekst'}`}>
                         <BehandlingSaksopplysning
                             navn={'Type'}
                             verdi={ytelsetype}
