@@ -1,5 +1,5 @@
 import { Heading } from '@navikt/ds-react';
-import { RevurderingStansHandlinger } from './4-handlinger/RevurderingStansHandlinger';
+import { RammebehandlingHandlinger } from '~/lib/rammebehandling/felles/handlinger/RammebehandlingHandlinger';
 import { Separator } from '~/lib/_felles/separator/Separator';
 import { RevurderingStansResultat } from './1-resultat/RevurderingStansResultat';
 import { RevurderingStansBegrunnelse } from './2-begrunnelse/RevurderingStansBegrunnelse';
@@ -37,7 +37,7 @@ export const RevurderingStansVedtak = () => {
             <BehandlingBeregningOgSimulering />
             <Separator />
             <BehandlingPrioritering />
-            <RevurderingStansHandlinger />
+            <RammebehandlingHandlinger />
         </>
     );
 };

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Rammebehandling } from '~/lib/rammebehandling/typer/Rammebehandling';
 import { useBehandlingValidering } from '~/lib/rammebehandling/context/BehandlingValideringContext';
 import { BehandlingLagreKnapp } from '~/lib/rammebehandling/felles/handlinger/lagre/BehandlingLagreKnapp';
-import { BehandlingLagringProps } from '~/lib/rammebehandling/felles/handlinger/lagre/useHentBehandlingLagringProps';
+import { useRammebehandlingLagring } from '~/lib/rammebehandling/felles/handlinger/lagre/RammebehandlingLagringProvider';
 import { RammebehandlingSendTilBeslutning } from '~/lib/rammebehandling/felles/handlinger/send-til-beslutning/RammebehandlingSendTilBeslutning';
 import { BehandlingValideringVarsler } from '~/lib/rammebehandling/felles/handlinger/varsler/BehandlingValideringVarsler';
 import {
@@ -13,27 +13,18 @@ import {
 
 type Props = {
     behandling: Rammebehandling;
-    lagringProps: BehandlingLagringProps;
 };
 
-export const RammebehandlingSaksbehandlerHandlinger = ({ behandling, lagringProps }: Props) => {
-    const { valideringResultat, setValideringResultat } = useBehandlingValidering();
+export const RammebehandlingSaksbehandlerHandlinger = ({ behandling }: Props) => {
+    const { valideringResultat, valider } = useBehandlingValidering();
 
     const [lagringResultat, setLagringResultat] = useState<BehandlingLagringResultat>('ok');
 
-    const { validerOgHentLagringDTO, validerVedtak, registrerLagring, isDirty } = lagringProps;
+    const { dto, isDirty } = useRammebehandlingLagring();
 
-    const validerOgHentDTO = () => {
-        const { valideringResultat, vedtakDTO } = validerOgHentLagringDTO('lagring');
-        setValideringResultat(valideringResultat);
-        return vedtakDTO;
-    };
+    const validerOgHentDTO = () => (valider('lagring').errors.length === 0 ? dto : null);
 
-    const validerTilBeslutning = () => {
-        const valideringResultat = validerVedtak('tilBeslutning');
-        setValideringResultat(valideringResultat);
-        return valideringResultat.errors.length === 0;
-    };
+    const validerTilBeslutning = () => valider('tilBeslutning').errors.length === 0;
 
     return (
         <VStack gap={'space-16'}>
@@ -46,8 +37,7 @@ export const RammebehandlingSaksbehandlerHandlinger = ({ behandling, lagringProp
                 <BehandlingLagreKnapp
                     behandling={behandling}
                     hentVedtakDTO={validerOgHentDTO}
-                    onSuccess={(lagretDTO) => {
-                        registrerLagring(lagretDTO);
+                    onSuccess={() => {
                         setLagringResultat('ok');
                     }}
                     onError={(error) => {

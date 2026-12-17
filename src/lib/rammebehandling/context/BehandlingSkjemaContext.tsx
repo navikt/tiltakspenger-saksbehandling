@@ -19,6 +19,7 @@ import {
     BehandlingSkjemaFellesState,
 } from '~/lib/rammebehandling/context/felles/behandlingSkjemaFellesContext';
 import { BehandlingValideringProvider } from '~/lib/rammebehandling/context/BehandlingValideringContext';
+import { RammebehandlingLagringProvider } from '~/lib/rammebehandling/felles/handlinger/lagre/RammebehandlingLagringProvider';
 
 export type BehandlingSkjemaContextBase<T> = T &
     BehandlingSkjemaFellesState & {
@@ -68,12 +69,12 @@ const BehandlingSkjemaProviderInner = ({ children }: PropsWithChildren) => {
         behandlingSkjemaInitialState,
     );
 
-    const begrunnelse = useFritekstInput(behandling.begrunnelseVilkårsvurdering);
-    const brevtekst = useFritekstInput(behandling.fritekstTilVedtaksbrev);
-    const barnetilleggBegrunnelse = useFritekstInput(
-        rammebehandlingMedInnvilgelseEllerNull(behandling)?.barnetillegg?.begrunnelse,
-    );
-    const prioriteringBegrunnelse = useFritekstInput(behandling.prioritering?.begrunnelse);
+    const lagredeFritekster = hentLagredeFritekster(behandling);
+
+    const begrunnelse = useFritekstInput(lagredeFritekster.begrunnelse);
+    const brevtekst = useFritekstInput(lagredeFritekster.brevtekst);
+    const barnetilleggBegrunnelse = useFritekstInput(lagredeFritekster.barnetilleggBegrunnelse);
+    const prioriteringBegrunnelse = useFritekstInput(lagredeFritekster.prioriteringBegrunnelse);
 
     return (
         <DispatchContext.Provider value={dispatch}>
@@ -90,7 +91,7 @@ const BehandlingSkjemaProviderInner = ({ children }: PropsWithChildren) => {
                     },
                 }}
             >
-                {children}
+                <RammebehandlingLagringProvider>{children}</RammebehandlingLagringProvider>
             </StateContext.Provider>
         </DispatchContext.Provider>
     );
@@ -113,6 +114,14 @@ export const behandlingSkjemaInitialState = ({
         ...behandlingSkjemaFellesInitialState(behandling),
     };
 };
+
+export const hentLagredeFritekster = (behandling: Rammebehandling) => ({
+    begrunnelse: behandling.begrunnelseVilkårsvurdering,
+    brevtekst: behandling.fritekstTilVedtaksbrev,
+    barnetilleggBegrunnelse:
+        rammebehandlingMedInnvilgelseEllerNull(behandling)?.barnetillegg?.begrunnelse,
+    prioriteringBegrunnelse: behandling.prioritering?.begrunnelse,
+});
 
 export const useBehandlingSkjema = () => {
     return useContext(StateContext);

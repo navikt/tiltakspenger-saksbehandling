@@ -1,36 +1,14 @@
 import { tilSkalJournalføreNotatDTO } from '~/lib/rammebehandling/context/behandlingSkjemaUtils';
 import { tilOppdaterBarnetilleggDTO } from '~/lib/rammebehandling/felles/barnetillegg/utils/barnetilleggSkjemaUtils';
-import { useRevurderingBehandling } from '~/lib/rammebehandling/context/BehandlingContext';
-import { RammebehandlingHandlinger } from '~/lib/rammebehandling/felles/handlinger/RammebehandlingHandlinger';
-import { useHentBehandlingLagringProps } from '~/lib/rammebehandling/felles/handlinger/lagre/useHentBehandlingLagringProps';
-import { revurderingInnvilgelseValidering } from '~/lib/rammebehandling/revurdering/innvilgelse/revurderingInnvilgelseValidering';
 import {
     OppdaterRevurderingInnvilgelseDTO,
     RevurderingResultat,
 } from '~/lib/rammebehandling/typer/Revurdering';
-import {
-    RevurderingInnvilgelseContext,
-    useRevurderingInnvilgelseSkjema,
-} from '~/lib/rammebehandling/context/revurdering/revurderingInnvilgelseSkjemaContext';
+import { RevurderingInnvilgelseContext } from '~/lib/rammebehandling/context/revurdering/revurderingInnvilgelseSkjemaContext';
 import { Nullable } from '~/types/UtilTypes';
-import { useSak } from '~/lib/sak/SakContext';
 import { tilOppdaterPrioriteringDTO } from '~/lib/_felles/prioritering/prioriteringUtils';
 
-export const RevurderingInnvilgelseHandlinger = () => {
-    const { behandling } = useRevurderingBehandling();
-    const vedtak = useRevurderingInnvilgelseSkjema();
-    const { sak } = useSak();
-
-    const lagringProps = useHentBehandlingLagringProps({
-        hentDTO: () => tilDTO(vedtak),
-        skjema: vedtak,
-        validerSkjema: () => revurderingInnvilgelseValidering(behandling, vedtak, sak),
-    });
-
-    return <RammebehandlingHandlinger behandling={behandling} lagringProps={lagringProps} />;
-};
-
-const tilDTO = (
+export const revurderingInnvilgelseTilDTO = (
     skjema: RevurderingInnvilgelseContext,
 ): Nullable<OppdaterRevurderingInnvilgelseDTO> => {
     const { innvilgelse } = skjema;

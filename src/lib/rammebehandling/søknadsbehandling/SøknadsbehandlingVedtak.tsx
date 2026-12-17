@@ -2,7 +2,7 @@ import { Heading } from '@navikt/ds-react';
 import { SøknadsbehandlingResultatVelger } from '~/lib/rammebehandling/søknadsbehandling/resultat-velger/SøknadsbehandlingResultatVelger';
 import { SøknadsbehandlingBrev } from '~/lib/rammebehandling/søknadsbehandling/brev/SøknadsbehandlingBrev';
 import { Separator } from '~/lib/_felles/separator/Separator';
-import { SøknadsbehandlingHandlinger } from '~/lib/rammebehandling/søknadsbehandling/handlinger/SøknadsbehandlingHandlinger';
+import { RammebehandlingHandlinger } from '~/lib/rammebehandling/felles/handlinger/RammebehandlingHandlinger';
 import { SøknadsbehandlingAvslagsgrunner } from '~/lib/rammebehandling/søknadsbehandling/avslagsgrunner/SøknadsbehandlingAvslagsgrunner';
 import { SøknadsbehandlingAutomatiskBehandling } from '~/lib/rammebehandling/søknadsbehandling/automatisk-behandling/SøknadsbehandlingAutomatiskBehandling';
 import { BehandlingBeregningOgSimulering } from '~/lib/rammebehandling/felles/beregning-og-simulering/BehandlingBeregningOgSimulering';
@@ -34,7 +34,7 @@ export const SøknadsbehandlingVedtak = () => {
             <Separator />
             <BehandlingPrioritering />
             <Separator />
-            <SøknadsbehandlingHandlinger />
+            <RammebehandlingHandlinger />
         </>
     );
 };

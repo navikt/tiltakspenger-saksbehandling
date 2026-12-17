@@ -1,9 +1,5 @@
 import { tilSkalJournalføreNotatDTO } from '~/lib/rammebehandling/context/behandlingSkjemaUtils';
 import { tilOppdaterBarnetilleggDTO } from '~/lib/rammebehandling/felles/barnetillegg/utils/barnetilleggSkjemaUtils';
-import { useSøknadsbehandling } from '../../context/BehandlingContext';
-import { søknadsbehandlingValidering } from './søknadsbehandlingValidering';
-import { RammebehandlingHandlinger } from '~/lib/rammebehandling/felles/handlinger/RammebehandlingHandlinger';
-import { useHentBehandlingLagringProps } from '~/lib/rammebehandling/felles/handlinger/lagre/useHentBehandlingLagringProps';
 import {
     SøknadsbehandlingResultat,
     OppdaterSøknadsbehandlingAvslagDTO,
@@ -11,29 +7,13 @@ import {
     OppdaterSøknadsbehandlingInnvilgelseDTO,
     OppdaterSøknadsbehandlingDTO,
 } from '~/lib/rammebehandling/typer/Søknadsbehandling';
-import {
-    SøknadsbehandlingSkjemaContext,
-    useSøknadsbehandlingSkjema,
-} from '~/lib/rammebehandling/context/søknadsbehandling/søknadsbehandlingSkjemaContext';
+import { SøknadsbehandlingSkjemaContext } from '~/lib/rammebehandling/context/søknadsbehandling/søknadsbehandlingSkjemaContext';
 import { Nullable } from '~/types/UtilTypes';
-import { useSak } from '~/lib/sak/SakContext';
 import { tilOppdaterPrioriteringDTO } from '~/lib/_felles/prioritering/prioriteringUtils';
 
-export const SøknadsbehandlingHandlinger = () => {
-    const { sak } = useSak();
-    const { behandling } = useSøknadsbehandling();
-    const skjema = useSøknadsbehandlingSkjema();
-
-    const lagringProps = useHentBehandlingLagringProps({
-        hentDTO: () => tilDTO(skjema),
-        skjema: skjema,
-        validerSkjema: søknadsbehandlingValidering(sak, behandling, skjema),
-    });
-
-    return <RammebehandlingHandlinger behandling={behandling} lagringProps={lagringProps} />;
-};
-
-const tilDTO = (skjema: SøknadsbehandlingSkjemaContext): Nullable<OppdaterSøknadsbehandlingDTO> => {
+export const søknadsbehandlingTilDTO = (
+    skjema: SøknadsbehandlingSkjemaContext,
+): Nullable<OppdaterSøknadsbehandlingDTO> => {
     const { resultat } = skjema;
 
     switch (resultat) {

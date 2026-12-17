@@ -1,9 +1,6 @@
 import { tilSkalJournalføreNotatDTO } from '~/lib/rammebehandling/context/behandlingSkjemaUtils';
 import { tilOppdaterBarnetilleggDTO } from '~/lib/rammebehandling/felles/barnetillegg/utils/barnetilleggSkjemaUtils';
-import {
-    OmgjøringContext,
-    useOmgjøringSkjema,
-} from '~/lib/rammebehandling/context/revurdering/revurderingOmgjøringSkjemaContext';
+import { OmgjøringContext } from '~/lib/rammebehandling/context/revurdering/revurderingOmgjøringSkjemaContext';
 import { Nullable } from '~/types/UtilTypes';
 import {
     RevurderingResultat,
@@ -12,29 +9,12 @@ import {
     OppdaterOmgjøringOpphørDTO,
     OppdaterOmgjøringIkkeValgtDTO,
 } from '~/lib/rammebehandling/typer/Revurdering';
-import { useHentBehandlingLagringProps } from '~/lib/rammebehandling/felles/handlinger/lagre/useHentBehandlingLagringProps';
-import { revurderingOmgjøringValidering } from '~/lib/rammebehandling/revurdering/omgjøring/revurderingOmgjøringValidering';
-import { useRevurderingOmgjøring } from '~/lib/rammebehandling/context/BehandlingContext';
-import { useSak } from '~/lib/sak/SakContext';
-import { RammebehandlingHandlinger } from '~/lib/rammebehandling/felles/handlinger/RammebehandlingHandlinger';
 import { tilOppdaterPrioriteringDTO } from '~/lib/_felles/prioritering/prioriteringUtils';
 import { erFullstendigPeriode } from '~/utils/periode';
 
-export const RevurderingOmgjøringHandlinger = () => {
-    const { sak } = useSak();
-    const { behandling } = useRevurderingOmgjøring();
-    const skjema = useOmgjøringSkjema();
-
-    const lagringProps = useHentBehandlingLagringProps({
-        hentDTO: () => tilDTO(skjema),
-        skjema,
-        validerSkjema: () => revurderingOmgjøringValidering(behandling, skjema, sak),
-    });
-
-    return <RammebehandlingHandlinger behandling={behandling} lagringProps={lagringProps} />;
-};
-
-const tilDTO = (skjema: OmgjøringContext): Nullable<OppdaterOmgjøringDTO> => {
+export const revurderingOmgjøringTilDTO = (
+    skjema: OmgjøringContext,
+): Nullable<OppdaterOmgjøringDTO> => {
     const felles = {
         fritekstTilVedtaksbrev: skjema.textAreas.brevtekst.getValue(),
         begrunnelseVilkårsvurdering: skjema.textAreas.begrunnelse.getValue(),

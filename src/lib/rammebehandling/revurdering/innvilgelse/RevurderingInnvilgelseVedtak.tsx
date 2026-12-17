@@ -2,7 +2,7 @@ import { Heading } from '@navikt/ds-react';
 import { Infokort } from '~/lib/_felles/infokort/Infokort';
 import { Separator } from '~/lib/_felles/separator/Separator';
 import { RevurderingInnvilgelseBrev } from '~/lib/rammebehandling/revurdering/innvilgelse/brev/RevurderingInnvilgelseBrev';
-import { RevurderingInnvilgelseHandlinger } from '~/lib/rammebehandling/revurdering/innvilgelse/handlinger/RevurderingInnvilgelseHandlinger';
+import { RammebehandlingHandlinger } from '~/lib/rammebehandling/felles/handlinger/RammebehandlingHandlinger';
 import { BehandlingBeregningOgSimulering } from '~/lib/rammebehandling/felles/beregning-og-simulering/BehandlingBeregningOgSimulering';
 import { useRevurderingInnvilgelseSkjema } from '~/lib/rammebehandling/context/revurdering/revurderingInnvilgelseSkjemaContext';
 import { InnvilgelsesperioderVelger } from '~/lib/rammebehandling/felles/innvilgelsesperiode/InnvilgelsesperioderVelger';
@@ -53,7 +53,7 @@ export const RevurderingInnvilgelseVedtak = () => {
                     <Separator />
                     <BehandlingPrioritering />
                     <Separator />
-                    <RevurderingInnvilgelseHandlinger />
+                    <RammebehandlingHandlinger />
                 </>
             ) : (
                 <Infokort variant={'feil'}>

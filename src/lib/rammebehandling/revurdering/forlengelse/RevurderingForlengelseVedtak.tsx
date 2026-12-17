@@ -7,7 +7,7 @@ import { useRevurderingForlengelseSkjema } from '~/lib/rammebehandling/context/r
 import { ForlengelsePeriodeVelger } from '~/lib/rammebehandling/revurdering/forlengelse/periode/ForlengelsePeriodeVelger';
 import { ForlengelseBarnetillegg } from '~/lib/rammebehandling/revurdering/forlengelse/barnetillegg/ForlengelseBarnetillegg';
 import { RevurderingForlengelseBrev } from '~/lib/rammebehandling/revurdering/forlengelse/brev/RevurderingForlengelseBrev';
-import { RevurderingForlengelseHandlinger } from '~/lib/rammebehandling/revurdering/forlengelse/handlinger/RevurderingForlengelseHandlinger';
+import { RammebehandlingHandlinger } from '~/lib/rammebehandling/felles/handlinger/RammebehandlingHandlinger';
 import { useRevurderingBehandling } from '~/lib/rammebehandling/context/BehandlingContext';
 import { RevurderingAutomatiskOpprettetGrunn } from '~/lib/rammebehandling/revurdering/felles/automatisk-opprettet-grunn/RevurderingAutomatiskOpprettetGrunn';
 
@@ -46,7 +46,7 @@ export const RevurderingForlengelseVedtak = () => {
             <Separator />
             <BehandlingPrioritering />
             <Separator />
-            <RevurderingForlengelseHandlinger />
+            <RammebehandlingHandlinger />
         </>
     );
 };
