@@ -20,7 +20,11 @@ import { Rammebehandling } from '~/lib/rammebehandling/typer/Rammebehandling';
 import { RammebehandlingHandlinger } from '~/lib/rammebehandling/felles/handlinger/RammebehandlingHandlinger';
 import { SaksbehandlerBehandlingKommando } from '~/lib/behandling-felles/typer/BehandlingFelles';
 import { Avslagsgrunn } from '~/lib/rammebehandling/typer/Søknadsbehandling';
-import { HjemmelForOpphør, HjemmelForStans } from '~/lib/rammebehandling/typer/Revurdering';
+import {
+    HjemmelForOpphør,
+    HjemmelForStans,
+    RevurderingForlengelse,
+} from '~/lib/rammebehandling/typer/Revurdering';
 import {
     barnetilleggBarn,
     barnetilleggPeriode,
@@ -32,6 +36,7 @@ import {
     omgjøringInnvilgelse,
     omgjøringOpphør,
     periode,
+    revurderingForlengelse,
     revurderingInnvilgelse,
     revurderingStans,
     sakMedInnvilgetVedtak,
@@ -634,5 +639,71 @@ describe('lagring av revurdering', () => {
             skalJournalføreNotat: { vilkårsvurdering: false, barnetillegg: false },
             prioritering: null,
         });
+    });
+});
+
+describe('lagring av forlengelse', () => {
+    const forlengelsesperiode = periode('2025-04-01', '2025-06-30');
+    const sakMedVedtakSomForlenges = sakMedInnvilgetVedtak(førsteKvartal);
+
+    const forlengelse = (overstyringer: Partial<RevurderingForlengelse> = {}) =>
+        revurderingForlengelse({
+            ...saksbehandle,
+            vedtaksperiode: forlengelsesperiode,
+            innvilgelsesperioder: innvilgelsesperioder([innvilgelsesperiode(forlengelsesperiode)]),
+            ...overstyringer,
+        });
+
+    test('sender forlengelse uten barnetillegg når barnetillegget utledes fra vedtaket', async () => {
+        const behandling = forlengelse({ harEndretBarnetillegg: false });
+        svar(200, behandling);
+
+        renderHandlinger(behandling, sakMedVedtakSomForlenges);
+        expect(screen.getByText('Behandlingen er lagret')).toBeInTheDocument();
+
+        skriv('Begrunnelse', 'Tiltaket er forlenget');
+        lagre();
+
+        await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+        expect(sendtBody()).toEqual({
+            resultat: 'FORLENGELSE',
+            innvilgelsesperioder: innvilgelsesperioder([innvilgelsesperiode(forlengelsesperiode)]),
+            begrunnelseVilkårsvurdering: 'Tiltaket er forlenget',
+            fritekstTilVedtaksbrev: null,
+            skalJournalføreNotat: { vilkårsvurdering: false, barnetillegg: false },
+            prioritering: null,
+            barnetillegg: null,
+            skalSendeVedtaksbrev: true,
+        });
+    });
+
+    test('sender barnetillegget når saksbehandler har endret det', async () => {
+        const behandling = forlengelse({
+            harEndretBarnetillegg: true,
+            barnetillegg: barnetilleggV2([], [forlengelsesperiode]),
+        });
+        svar(200, behandling);
+
+        renderHandlinger(behandling, sakMedVedtakSomForlenges);
+        lagre();
+
+        await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+        expect(sendtBody()).toMatchObject({
+            resultat: 'FORLENGELSE',
+            barnetillegg: { begrunnelse: null, barn: [] },
+        });
+    });
+
+    test('lagrer ikke forlengelse uten valgte tiltak', () => {
+        const behandling = forlengelse({ innvilgelsesperioder: null });
+        svar(200, behandling);
+
+        renderHandlinger(behandling, sakMedVedtakSomForlenges);
+        lagre();
+
+        expect(fetchMock).not.toHaveBeenCalled();
+        expect(
+            screen.getByText('Du må velge hvilke tiltak vedtaket skal forlenges for.'),
+        ).toBeInTheDocument();
     });
 });
