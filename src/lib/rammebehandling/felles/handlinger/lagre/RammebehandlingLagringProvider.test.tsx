@@ -2,7 +2,6 @@
 import '@testing-library/jest-dom/jest-globals';
 import { afterEach, beforeEach, describe, expect, jest, test } from '@jest/globals';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { ComponentType } from 'react';
 import {
     AppRouterContext,
     AppRouterInstance,
@@ -17,11 +16,8 @@ import {
     useBehandlingSkjemaDispatch,
 } from '~/lib/rammebehandling/context/BehandlingSkjemaContext';
 import { BehandlingSkjemaType } from '~/lib/rammebehandling/context/behandlingSkjemaUtils';
-import { SøknadsbehandlingHandlinger } from '~/lib/rammebehandling/søknadsbehandling/handlinger/SøknadsbehandlingHandlinger';
-import { RevurderingStansHandlinger } from '~/lib/rammebehandling/revurdering/stans/4-handlinger/RevurderingStansHandlinger';
-import { RevurderingInnvilgelseHandlinger } from '~/lib/rammebehandling/revurdering/innvilgelse/handlinger/RevurderingInnvilgelseHandlinger';
-import { RevurderingOmgjøringHandlinger } from '~/lib/rammebehandling/revurdering/omgjøring/handlinger/RevurderingOmgjøringHandlinger';
 import { Rammebehandling } from '~/lib/rammebehandling/typer/Rammebehandling';
+import { RammebehandlingHandlinger } from '~/lib/rammebehandling/felles/handlinger/RammebehandlingHandlinger';
 import { SaksbehandlerBehandlingKommando } from '~/lib/behandling-felles/typer/BehandlingFelles';
 import { Avslagsgrunn } from '~/lib/rammebehandling/typer/Søknadsbehandling';
 import { HjemmelForOpphør, HjemmelForStans } from '~/lib/rammebehandling/typer/Revurdering';
@@ -126,7 +122,6 @@ const Skjemafelter = () => {
 
 const renderHandlinger = (
     behandling: Rammebehandling,
-    Handlinger: ComponentType,
     sak: SakProps = sakMedInnvilgetVedtak(førsteHalvår),
 ) => {
     const router = { push: jest.fn() } as unknown as AppRouterInstance;
@@ -140,7 +135,7 @@ const renderHandlinger = (
                     <BehandlingProvider behandlingId={behandling.id} klagebehandling={null}>
                         <BehandlingSkjemaProvider>
                             <Skjemafelter />
-                            <Handlinger />
+                            <RammebehandlingHandlinger />
                         </BehandlingSkjemaProvider>
                     </BehandlingProvider>
                 </SakProvider>
@@ -169,7 +164,7 @@ describe('lagring av søknadsbehandling', () => {
         });
         svar(200, behandling);
 
-        renderHandlinger(behandling, SøknadsbehandlingHandlinger);
+        renderHandlinger(behandling);
 
         skriv('Begrunnelse', '  Vilkårene er oppfylt  ');
         skriv('Brevtekst', '   ');
@@ -216,7 +211,7 @@ describe('lagring av søknadsbehandling', () => {
         });
         svar(200, behandling);
 
-        renderHandlinger(behandling, SøknadsbehandlingHandlinger);
+        renderHandlinger(behandling);
         lagre();
 
         await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
@@ -234,7 +229,7 @@ describe('lagring av søknadsbehandling', () => {
         });
         svar(200, behandling);
 
-        renderHandlinger(behandling, SøknadsbehandlingHandlinger);
+        renderHandlinger(behandling);
         fireEvent.click(screen.getByRole('button', { name: 'Ikke send vedtaksbrev' }));
         lagre();
 
@@ -254,7 +249,7 @@ describe('lagring av søknadsbehandling', () => {
         const behandling = søknadsbehandlingIkkeValgt(saksbehandle);
         svar(200, behandling);
 
-        renderHandlinger(behandling, SøknadsbehandlingHandlinger);
+        renderHandlinger(behandling);
         skriv('Begrunnelse', 'Påbegynt vurdering');
         lagre();
 
@@ -274,7 +269,7 @@ describe('lagring av søknadsbehandling', () => {
         const behandling = søknadsbehandlingIkkeValgt(saksbehandle);
         svar(200, { ...behandling, sistEndret: '2025-01-02T10:00:00' });
 
-        renderHandlinger(behandling, SøknadsbehandlingHandlinger);
+        renderHandlinger(behandling);
         skriv('Begrunnelse', 'Påbegynt vurdering');
         lagre();
 
@@ -287,7 +282,7 @@ describe('lagring av søknadsbehandling', () => {
         const behandling = søknadsbehandlingAvslag({ ...saksbehandle, avslagsgrunner: [] });
         svar(200, behandling);
 
-        renderHandlinger(behandling, SøknadsbehandlingHandlinger);
+        renderHandlinger(behandling);
         lagre();
 
         expect(fetchMock).not.toHaveBeenCalled();
@@ -301,7 +296,7 @@ describe('lagring av søknadsbehandling', () => {
         const behandling = søknadsbehandlingIkkeValgt(saksbehandle);
         svar(500, { kode: 'ukjent_feil', melding: 'Noe gikk galt' });
 
-        renderHandlinger(behandling, SøknadsbehandlingHandlinger);
+        renderHandlinger(behandling);
         lagre();
 
         expect(
@@ -315,7 +310,7 @@ describe('prioritering', () => {
         const behandling = søknadsbehandlingIkkeValgt(saksbehandle);
         svar(200, behandling);
 
-        renderHandlinger(behandling, SøknadsbehandlingHandlinger);
+        renderHandlinger(behandling);
         fireEvent.click(screen.getByRole('button', { name: 'Prioriter' }));
         lagre();
 
@@ -331,7 +326,7 @@ describe('prioritering', () => {
         const behandling = søknadsbehandlingIkkeValgt(saksbehandle);
         svar(200, behandling);
 
-        renderHandlinger(behandling, SøknadsbehandlingHandlinger);
+        renderHandlinger(behandling);
         fireEvent.click(screen.getByRole('button', { name: 'Prioriter' }));
         skriv('Begrunnelse prioritering', ' Haster ');
         lagre();
@@ -343,7 +338,7 @@ describe('prioritering', () => {
 
 describe('ulagrede endringer', () => {
     test('viser at behandlingen er lagret når skjemaet er uendret', () => {
-        renderHandlinger(søknadsbehandlingIkkeValgt(saksbehandle), SøknadsbehandlingHandlinger);
+        renderHandlinger(søknadsbehandlingIkkeValgt(saksbehandle));
 
         expect(screen.getByText('Behandlingen er lagret')).toBeInTheDocument();
         expect(sendTilBeslutterKnapp()).toBeEnabled();
@@ -355,7 +350,7 @@ describe('ulagrede endringer', () => {
             begrunnelseVilkårsvurdering: ikkeSladdet('Lagret begrunnelse'),
         });
 
-        renderHandlinger(behandling, SøknadsbehandlingHandlinger);
+        renderHandlinger(behandling);
 
         skriv('Begrunnelse', 'Ny begrunnelse');
         expect(
@@ -376,7 +371,7 @@ describe('ulagrede endringer', () => {
             sistEndret: '2025-01-02T09:00:00',
         });
 
-        renderHandlinger(behandling, SøknadsbehandlingHandlinger);
+        renderHandlinger(behandling);
         fireEvent.click(screen.getByRole('button', { name: 'Ikke send vedtaksbrev' }));
 
         expect(
@@ -405,7 +400,7 @@ describe('barnetillegg lagret som antall barn per periode', () => {
             barnetillegg: barnetilleggV2([barnetilleggBarn('2020-05-05')], [førsteKvartal]),
         });
 
-        renderHandlinger(behandlingMedV1, SøknadsbehandlingHandlinger);
+        renderHandlinger(behandlingMedV1);
 
         expect(
             screen.getByText('Endringer må lagres før behandlingen kan sendes til beslutter'),
@@ -424,7 +419,6 @@ describe('barnetillegg lagret som antall barn per periode', () => {
                 ...saksbehandle,
                 barnetillegg: barnetilleggV1([barnetilleggPeriode(0, førsteKvartal)]),
             }),
-            SøknadsbehandlingHandlinger,
         );
 
         expect(screen.getByText('Behandlingen er lagret')).toBeInTheDocument();
@@ -433,7 +427,7 @@ describe('barnetillegg lagret som antall barn per periode', () => {
 
 describe('sending til beslutter', () => {
     test('krever valgt resultat', () => {
-        renderHandlinger(søknadsbehandlingIkkeValgt(saksbehandle), SøknadsbehandlingHandlinger);
+        renderHandlinger(søknadsbehandlingIkkeValgt(saksbehandle));
 
         fireEvent.click(sendTilBeslutterKnapp());
 
@@ -448,7 +442,7 @@ describe('sending til beslutter', () => {
         });
         svar(200, behandling);
 
-        renderHandlinger(behandling, SøknadsbehandlingHandlinger);
+        renderHandlinger(behandling);
 
         lagre();
         await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
@@ -468,7 +462,7 @@ describe('sending til beslutter', () => {
             skalJournalføreNotat: { vilkårsvurdering: true, barnetillegg: true },
         });
 
-        renderHandlinger(behandling, SøknadsbehandlingHandlinger);
+        renderHandlinger(behandling);
         fireEvent.click(sendTilBeslutterKnapp());
 
         expect(
@@ -492,7 +486,7 @@ describe('lagring av revurdering', () => {
         });
         svar(200, behandling);
 
-        renderHandlinger(behandling, RevurderingStansHandlinger);
+        renderHandlinger(behandling);
         lagre();
 
         await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
@@ -518,7 +512,7 @@ describe('lagring av revurdering', () => {
         });
         svar(200, behandling);
 
-        renderHandlinger(behandling, RevurderingStansHandlinger);
+        renderHandlinger(behandling);
         lagre();
 
         await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
@@ -537,7 +531,7 @@ describe('lagring av revurdering', () => {
         });
         svar(200, behandling);
 
-        renderHandlinger(behandling, RevurderingStansHandlinger);
+        renderHandlinger(behandling);
         lagre();
 
         expect(fetchMock).not.toHaveBeenCalled();
@@ -557,7 +551,7 @@ describe('lagring av revurdering', () => {
         });
         svar(200, behandling);
 
-        renderHandlinger(behandling, RevurderingInnvilgelseHandlinger);
+        renderHandlinger(behandling);
         skriv('Brevtekst', 'Du får tiltakspenger');
         lagre();
 
@@ -583,7 +577,7 @@ describe('lagring av revurdering', () => {
         });
         svar(200, behandling);
 
-        renderHandlinger(behandling, RevurderingOmgjøringHandlinger);
+        renderHandlinger(behandling);
         lagre();
 
         await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
@@ -608,7 +602,7 @@ describe('lagring av revurdering', () => {
         });
         svar(200, behandling);
 
-        renderHandlinger(behandling, RevurderingOmgjøringHandlinger);
+        renderHandlinger(behandling);
         skriv('Begrunnelse', 'Deltok ikke');
         lagre();
 
@@ -629,7 +623,7 @@ describe('lagring av revurdering', () => {
         const behandling = omgjøringIkkeValgt(saksbehandle);
         svar(200, behandling);
 
-        renderHandlinger(behandling, RevurderingOmgjøringHandlinger);
+        renderHandlinger(behandling);
         lagre();
 
         await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));

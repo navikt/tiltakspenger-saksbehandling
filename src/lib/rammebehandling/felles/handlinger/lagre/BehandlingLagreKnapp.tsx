@@ -11,7 +11,7 @@ import { useFetchJsonFraApi } from '~/utils/fetch/useFetchFraApi';
 type Props = {
     behandling: Rammebehandling;
     hentVedtakDTO: () => Nullable<OppdaterBehandlingDTO>;
-    onSuccess?: (lagretDTO: OppdaterBehandlingDTO) => void;
+    onSuccess?: () => void;
     onError?: (error: FetcherError) => void;
 };
 
@@ -41,7 +41,7 @@ export const BehandlingLagreKnapp = ({ behandling, hentVedtakDTO, onSuccess, onE
                 trigger(vedtakDto).then((behandling) => {
                     if (behandling) {
                         setBehandling(behandling);
-                        onSuccess?.(vedtakDto);
+                        onSuccess?.();
                     }
                 });
             }}

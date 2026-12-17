@@ -12,7 +12,7 @@ import { InnvilgelsesperioderVelger } from '~/lib/rammebehandling/felles/innvilg
 import { BehandlingBarnetillegg } from '~/lib/rammebehandling/felles/barnetillegg/BehandlingBarnetillegg';
 import { BegrunnelseVilkårsvurdering } from '~/lib/rammebehandling/felles/begrunnelse-vilkårsvurdering/BegrunnelseVilkårsvurdering';
 import { RevurderingOmgjøringBrev } from '~/lib/rammebehandling/revurdering/omgjøring/brev/RevurderingOmgjøringBrev';
-import { RevurderingOmgjøringHandlinger } from '~/lib/rammebehandling/revurdering/omgjøring/handlinger/RevurderingOmgjøringHandlinger';
+import { RammebehandlingHandlinger } from '~/lib/rammebehandling/felles/handlinger/RammebehandlingHandlinger';
 import { RevurderingOmgjøringHeader } from '~/lib/rammebehandling/revurdering/omgjøring/header/RevurderingOmgjøringHeader';
 import { RevurderingResultat } from '~/lib/rammebehandling/typer/Revurdering';
 import { OmgjøringResultatVelger } from '~/lib/rammebehandling/revurdering/omgjøring/resultat-velger/OmgjøringResultatVelger';
@@ -52,7 +52,7 @@ export const RevurderingOmgjøringVedtak = () => {
             <Separator />
             <BehandlingPrioritering />
             <Separator />
-            <RevurderingOmgjøringHandlinger />
+            <RammebehandlingHandlinger />
         </>
     );
 };

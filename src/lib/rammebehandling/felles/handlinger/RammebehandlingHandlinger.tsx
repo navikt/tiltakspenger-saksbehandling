@@ -1,7 +1,6 @@
 import { Button, HStack, InlineMessage, VStack } from '@navikt/ds-react';
 import { kanBeslutte, kanSaksbehandle } from '~/lib/saksbehandler/tilganger';
 import { VedtakSeksjon } from '~/lib/rammebehandling/felles/layout/seksjon/VedtakSeksjon';
-import { BehandlingLagringProps } from '~/lib/rammebehandling/felles/handlinger/lagre/useHentBehandlingLagringProps';
 import { RammebehandlingSaksbehandlerHandlinger } from '~/lib/rammebehandling/felles/handlinger/RammebehandlingSaksbehandlerHandlinger';
 import { formaterTidspunkt } from '~/utils/date';
 import { Rammebehandling, SkalJournalføreNotat } from '~/lib/rammebehandling/typer/Rammebehandling';
@@ -13,13 +12,8 @@ import { Infokort } from '~/lib/_felles/infokort/Infokort';
 import { useFetchJsonFraApi } from '~/utils/fetch/useFetchFraApi';
 import { isEqualJson } from '~/utils/is-equal-json';
 
-type Props = {
-    behandling: Rammebehandling;
-    lagringProps: BehandlingLagringProps;
-};
-
-export const RammebehandlingHandlinger = ({ behandling, lagringProps }: Props) => {
-    const { setBehandling } = useBehandling();
+export const RammebehandlingHandlinger = () => {
+    const { behandling, setBehandling } = useBehandling();
     const { skalJournalføreNotat } = useBehandlingSkjema();
 
     const erSaksbehandler = kanSaksbehandle(behandling);
@@ -43,10 +37,7 @@ export const RammebehandlingHandlinger = ({ behandling, lagringProps }: Props) =
         <VedtakSeksjon>
             <VedtakSeksjon.Venstre gap={'space-16'}>
                 {erSaksbehandler && (
-                    <RammebehandlingSaksbehandlerHandlinger
-                        behandling={behandling}
-                        lagringProps={lagringProps}
-                    />
+                    <RammebehandlingSaksbehandlerHandlinger behandling={behandling} />
                 )}
 
                 {erBeslutter && (
