@@ -10,9 +10,17 @@ type Props = {
     verdi?: string;
     spacing?: boolean;
     visVarsel?: boolean;
+    /** Bryter lange verdier (f.eks. id-er) over flere linjer i stedet for å gjøre containeren bredere. */
+    brytLangeOrd?: boolean;
 };
 
-export const BehandlingSaksopplysning = ({ navn, verdi, spacing, visVarsel = false }: Props) => {
+export const BehandlingSaksopplysning = ({
+    navn,
+    verdi,
+    spacing,
+    visVarsel = false,
+    brytLangeOrd = false,
+}: Props) => {
     return (
         <HStack
             gap={'space-8'}
@@ -22,7 +30,11 @@ export const BehandlingSaksopplysning = ({ navn, verdi, spacing, visVarsel = fal
         >
             <BodyShort
                 size={'small'}
-                className={classNames(style.opplysning, spacing && style.spacing)}
+                className={classNames(
+                    style.opplysning,
+                    spacing && style.spacing,
+                    brytLangeOrd && style.brytLangeOrd,
+                )}
             >
                 {verdi ? (
                     <>

@@ -3,6 +3,14 @@
     margin-bottom: 0.5rem;
 }
 
+.seksjonHeaderMedHandling {
+    margin-bottom: 0.5rem;
+}
+
+.seksjonHeaderMedHandling .seksjonHeader {
+    margin-bottom: 0;
+}
+
 .status {
     margin-bottom: 1rem;
 }

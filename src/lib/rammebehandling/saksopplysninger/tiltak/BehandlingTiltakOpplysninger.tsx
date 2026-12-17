@@ -21,14 +21,10 @@ import { GirIkkeRettTag } from './GirIkkeRettTag';
 import { TiltakshistorikkForTiltak } from '../tiltakshistorikk/TiltakshistorikkForTiltak';
 import { TiltakshistorikkForBehandling } from '~/lib/rammebehandling/typer/Tiltakshistorikk';
 import { Tidspunkt } from '~/types/DatoTid';
-import { useCtrlHoldesInne } from '~/utils/useCtrlHoldesInne';
 import { RichTooltip } from '~/lib/_felles/tooltip/RichTooltip';
-import { DetaljHorisontal } from '~/lib/_felles/detaljer/DetaljHorisontal';
 import { SakId } from '~/lib/sak/SakTyper';
 import { RammebehandlingId } from '~/lib/rammebehandling/typer/Rammebehandling';
 import { useHentTiltaksdata } from './useHentTiltaksdata';
-
-import style from './BehandlingTiltakOpplysninger.module.css';
 
 type Historikk = {
     tiltakshistorikk: TiltakshistorikkForBehandling;
@@ -48,6 +44,7 @@ type Props = {
     tiltaksdeltakelserSomFratarRett: TiltaksdeltakelseSomFratarRett[];
     vurderingsperiode: Nullable<Periode>;
     historikk: Historikk;
+    visIder: boolean;
 };
 
 export const BehandlingTiltakOpplysninger = ({
@@ -57,6 +54,7 @@ export const BehandlingTiltakOpplysninger = ({
     tiltaksdeltakelserSomFratarRett,
     vurderingsperiode,
     historikk,
+    visIder,
 }: Props) => {
     const tiltaksdataOppslag = useHentTiltaksdata(sakId, behandlingId, historikk.oppslagstidspunkt);
     const tiltaksdata: HentTiltaksdataTekst = (eksternDeltakelseId, felt) =>
@@ -69,11 +67,13 @@ export const BehandlingTiltakOpplysninger = ({
                 vurderingsperiode={vurderingsperiode}
                 historikk={historikk}
                 tiltaksdata={tiltaksdata}
+                visIder={visIder}
             />
             {tiltaksdeltakelserSomFratarRett.length > 0 && (
                 <TiltakSomFratarRettListe
                     tiltaksdeltakelser={tiltaksdeltakelserSomFratarRett}
                     tiltaksdata={tiltaksdata}
+                    visIder={visIder}
                 />
             )}
         </VStack>
@@ -85,7 +85,8 @@ const TiltakSomGirRett = ({
     vurderingsperiode,
     historikk,
     tiltaksdata,
-}: Pick<Props, 'tiltaksdeltakelser' | 'vurderingsperiode' | 'historikk'> & {
+    visIder,
+}: Pick<Props, 'tiltaksdeltakelser' | 'vurderingsperiode' | 'historikk' | 'visIder'> & {
     tiltaksdata: HentTiltaksdataTekst;
 }) => {
     if (tiltaksdeltakelser.length === 0) {
@@ -104,6 +105,7 @@ const TiltakSomGirRett = ({
                     tiltaksdeltakelser={aktuelle}
                     historikk={historikk}
                     tiltaksdata={tiltaksdata}
+                    visIder={visIder}
                 />
             ) : (
                 <BodyShort size={'small'}>{'Ingen aktuelle tiltaksdeltakelser'}</BodyShort>
@@ -114,6 +116,7 @@ const TiltakSomGirRett = ({
                         tiltaksdeltakelser={historiske}
                         historikk={historikk}
                         tiltaksdata={tiltaksdata}
+                        visIder={visIder}
                     />
                 </ReadMore>
             )}
@@ -124,12 +127,12 @@ const TiltakSomGirRett = ({
 const TiltakSomFratarRettListe = ({
     tiltaksdeltakelser,
     tiltaksdata,
+    visIder,
 }: {
     tiltaksdeltakelser: TiltaksdeltakelseSomFratarRett[];
     tiltaksdata: HentTiltaksdataTekst;
+    visIder: boolean;
 }) => {
-    const visIder = useCtrlHoldesInne();
-
     return (
         <VStack gap={'space-12'}>
             {tiltaksdeltakelser.map((tiltak) => {
@@ -144,48 +147,38 @@ const TiltakSomFratarRettListe = ({
                 } = tiltak;
 
                 return (
-                    <RichTooltip
-                        key={eksternDeltakelseId}
-                        content={<TiltakIder eksternDeltakelseId={eksternDeltakelseId} />}
-                        placement={'right'}
-                        className={style.tiltakIder}
-                        deaktivert={!visIder}
-                        holdÅpenVedHover
-                    >
-                        <VStack gap={'space-4'} align={'start'}>
-                            <TiltakHeader typeNavn={typeNavn} />
-                            <GirIkkeRettTag />
-                            <div>
-                                <Gjennomføringsnavn
-                                    navn={tiltaksdata(eksternDeltakelseId, 'gjennomføringsnavn')}
-                                />
-                                <BehandlingSaksopplysning
-                                    navn={'Periode'}
-                                    verdi={
-                                        erLukketPeriode(periode)
-                                            ? formaterPeriode(periode)
-                                            : 'Ukjent'
-                                    }
-                                />
-                                <BehandlingSaksopplysning
-                                    navn={'Registerkilde'}
-                                    verdi={kildeTekst[kilde]}
-                                />
-                                <BehandlingSaksopplysning
-                                    navn={'Status'}
-                                    verdi={tiltakDeltakerstatusTekst[deltakelseStatus]}
-                                />
-                                <BehandlingSaksopplysning
-                                    navn={'Antall dager i uka'}
-                                    verdi={antallDagerPerUke?.toString() ?? 'Ukjent'}
-                                />
-                                <BehandlingSaksopplysning
-                                    navn={'Deltakelsesprosent'}
-                                    verdi={prosentTekst(deltakelseProsent)}
-                                />
-                            </div>
-                        </VStack>
-                    </RichTooltip>
+                    <VStack key={eksternDeltakelseId} gap={'space-4'} align={'start'}>
+                        <TiltakHeader typeNavn={typeNavn} />
+                        <GirIkkeRettTag />
+                        <div>
+                            <Gjennomføringsnavn
+                                navn={tiltaksdata(eksternDeltakelseId, 'gjennomføringsnavn')}
+                            />
+                            <BehandlingSaksopplysning
+                                navn={'Periode'}
+                                verdi={
+                                    erLukketPeriode(periode) ? formaterPeriode(periode) : 'Ukjent'
+                                }
+                            />
+                            <BehandlingSaksopplysning
+                                navn={'Registerkilde'}
+                                verdi={kildeTekst[kilde]}
+                            />
+                            <BehandlingSaksopplysning
+                                navn={'Status'}
+                                verdi={tiltakDeltakerstatusTekst[deltakelseStatus]}
+                            />
+                            <BehandlingSaksopplysning
+                                navn={'Antall dager i uka'}
+                                verdi={antallDagerPerUke?.toString() ?? 'Ukjent'}
+                            />
+                            <BehandlingSaksopplysning
+                                navn={'Deltakelsesprosent'}
+                                verdi={prosentTekst(deltakelseProsent)}
+                            />
+                            {visIder && <TiltakIder eksternDeltakelseId={eksternDeltakelseId} />}
+                        </div>
+                    </VStack>
                 );
             })}
         </VStack>
@@ -196,13 +189,13 @@ const TiltakListe = ({
     tiltaksdeltakelser,
     historikk,
     tiltaksdata,
+    visIder,
 }: {
     tiltaksdeltakelser: Tiltaksdeltakelse[];
     historikk: Historikk;
     tiltaksdata: HentTiltaksdataTekst;
+    visIder: boolean;
 }) => {
-    const visIder = useCtrlHoldesInne();
-
     return (
         <VStack gap="space-12">
             {tiltaksdeltakelser.map((tiltak) => {
@@ -220,60 +213,49 @@ const TiltakListe = ({
                 } = tiltak;
 
                 return (
-                    <RichTooltip
-                        key={eksternDeltagelseId}
-                        content={
-                            <TiltakIder
-                                eksternDeltakelseId={eksternDeltagelseId}
-                                gjennomføringId={gjennomføringId}
-                                internDeltakelseId={internDeltakelseId}
+                    <VStack key={eksternDeltagelseId} gap={'space-8'} align={'start'}>
+                        <TiltakHeader typeNavn={typeNavn} />
+                        <TiltakshistorikkForTiltak
+                            internDeltakelseId={internDeltakelseId}
+                            typeNavn={typeNavn}
+                            {...historikk}
+                        />
+                        <div>
+                            <Gjennomføringsnavn
+                                navn={tiltaksdata(eksternDeltagelseId, 'gjennomføringsnavn')}
                             />
-                        }
-                        placement={'right'}
-                        className={style.tiltakIder}
-                        deaktivert={!visIder}
-                        holdÅpenVedHover
-                    >
-                        <VStack gap={'space-8'} align={'start'}>
-                            <TiltakHeader typeNavn={typeNavn} />
-                            <TiltakshistorikkForTiltak
-                                internDeltakelseId={internDeltakelseId}
-                                typeNavn={typeNavn}
-                                {...historikk}
+                            {erLukketPeriode(periode) && (
+                                <BehandlingSaksopplysning
+                                    navn={'Periode'}
+                                    verdi={formaterPeriode(periode)}
+                                />
+                            )}
+                            <BehandlingSaksopplysning
+                                navn={'Registerkilde'}
+                                verdi={kildeTekst[kilde]}
                             />
-                            <div>
-                                <Gjennomføringsnavn
-                                    navn={tiltaksdata(eksternDeltagelseId, 'gjennomføringsnavn')}
+                            <BehandlingSaksopplysning navn={'Status'} verdi={deltakelseStatus} />
+                            <BehandlingSaksopplysning
+                                navn={'Antall dager i uka'}
+                                verdi={antallDagerPerUke?.toString() ?? 'Ukjent'}
+                            />
+                            <BehandlingSaksopplysning
+                                navn={'Deltakelsesprosent'}
+                                verdi={prosentTekst(deltakelseProsent)}
+                            />
+                            <BehandlingSaksopplysning
+                                navn={'Gjennomføringsprosent'}
+                                verdi={prosentTekst(gjennomforingsprosent) ?? 'Ukjent'}
+                            />
+                            {visIder && (
+                                <TiltakIder
+                                    eksternDeltakelseId={eksternDeltagelseId}
+                                    gjennomføringId={gjennomføringId}
+                                    internDeltakelseId={internDeltakelseId}
                                 />
-                                {erLukketPeriode(periode) && (
-                                    <BehandlingSaksopplysning
-                                        navn={'Periode'}
-                                        verdi={formaterPeriode(periode)}
-                                    />
-                                )}
-                                <BehandlingSaksopplysning
-                                    navn={'Registerkilde'}
-                                    verdi={kildeTekst[kilde]}
-                                />
-                                <BehandlingSaksopplysning
-                                    navn={'Status'}
-                                    verdi={deltakelseStatus}
-                                />
-                                <BehandlingSaksopplysning
-                                    navn={'Antall dager i uka'}
-                                    verdi={antallDagerPerUke?.toString() ?? 'Ukjent'}
-                                />
-                                <BehandlingSaksopplysning
-                                    navn={'Deltakelsesprosent'}
-                                    verdi={prosentTekst(deltakelseProsent)}
-                                />
-                                <BehandlingSaksopplysning
-                                    navn={'Gjennomføringsprosent'}
-                                    verdi={prosentTekst(gjennomforingsprosent) ?? 'Ukjent'}
-                                />
-                            </div>
-                        </VStack>
-                    </RichTooltip>
+                            )}
+                        </div>
+                    </VStack>
                 );
             })}
         </VStack>
@@ -315,19 +297,17 @@ const TiltakIder = ({
     gjennomføringId?: string | null;
     internDeltakelseId?: string;
 }) => (
-    <VStack gap={'space-4'}>
-        <DetaljHorisontal navn={'Deltakelse-id:'} size={'small'}>
-            {eksternDeltakelseId}
-        </DetaljHorisontal>
+    <>
+        <BehandlingSaksopplysning brytLangeOrd navn={'Deltakelse-id'} verdi={eksternDeltakelseId} />
         {gjennomføringId !== undefined && (
-            <DetaljHorisontal navn={'Gjennomføring-id:'} size={'small'}>
-                {gjennomføringId ?? 'Ukjent'}
-            </DetaljHorisontal>
+            <BehandlingSaksopplysning
+                brytLangeOrd
+                navn={'Gjennomføring-id'}
+                verdi={gjennomføringId ?? 'Ukjent'}
+            />
         )}
         {internDeltakelseId !== undefined && (
-            <DetaljHorisontal navn={'Intern id:'} size={'small'}>
-                {internDeltakelseId}
-            </DetaljHorisontal>
+            <BehandlingSaksopplysning brytLangeOrd navn={'Intern id'} verdi={internDeltakelseId} />
         )}
-    </VStack>
+    </>
 );

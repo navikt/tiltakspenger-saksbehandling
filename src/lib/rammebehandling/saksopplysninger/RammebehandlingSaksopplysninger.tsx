@@ -1,7 +1,7 @@
-import { BodyShort, Heading, HStack, VStack } from '@navikt/ds-react';
+import { BodyShort, Heading, HStack, Switch, Tooltip, VStack } from '@navikt/ds-react';
 import { alderFraDato, formaterSladdbarDatotekst } from '~/utils/date';
 import { formaterSladdbarVerdi } from '~/utils/sladdetVerdi';
-import { ReactNode } from 'react';
+import { ReactNode, useState } from 'react';
 import { useBehandling } from '../context/BehandlingContext';
 import { Separator } from '~/lib/_felles/separator/Separator';
 import { BehandlingOppdaterSaksopplysninger } from './oppdater-saksopplysninger/BehandlingOppdaterSaksopplysninger';
@@ -26,6 +26,7 @@ import style from './RammebehandlingSaksopplysninger.module.css';
 export const RammebehandlingSaksopplysninger = () => {
     const { sak } = useSak();
     const { behandling } = useBehandling();
+    const [visTiltakIder, setVisTiltakIder] = useState(false);
 
     const { saksopplysninger, type, attesteringer, tiltakshistorikk, sistEndret } = behandling;
     const {
@@ -64,8 +65,25 @@ export const RammebehandlingSaksopplysninger = () => {
 
             <Separator />
 
-            <OpplysningerSeksjon header={'Tiltak registrert på bruker'}>
+            <OpplysningerSeksjon
+                header={'Tiltak registrert på bruker'}
+                handling={
+                    <Tooltip content={'Vis id-er'}>
+                        <div>
+                            <Switch
+                                size={'small'}
+                                hideLabel
+                                checked={visTiltakIder}
+                                onChange={(e) => setVisTiltakIder(e.target.checked)}
+                            >
+                                {'Vis id-er'}
+                            </Switch>
+                        </div>
+                    </Tooltip>
+                }
+            >
                 <BehandlingTiltakOpplysninger
+                    visIder={visTiltakIder}
                     sakId={behandling.sakId}
                     behandlingId={behandling.id}
                     tiltaksdeltakelser={tiltaksdeltagelse}
@@ -134,12 +152,36 @@ export const RammebehandlingSaksopplysninger = () => {
     );
 };
 
-const OpplysningerSeksjon = ({ header, children }: { header: string; children: ReactNode }) => {
+const OpplysningerSeksjon = ({
+    header,
+    handling,
+    children,
+}: {
+    header: string;
+    handling?: ReactNode;
+    children: ReactNode;
+}) => {
+    const heading = (
+        <Heading size={'small'} level={'3'} className={style.seksjonHeader}>
+            {header}
+        </Heading>
+    );
+
     return (
         <div>
-            <Heading size={'small'} level={'3'} className={style.seksjonHeader}>
-                {header}
-            </Heading>
+            {handling ? (
+                <HStack
+                    justify={'space-between'}
+                    align={'center'}
+                    gap={'space-8'}
+                    className={style.seksjonHeaderMedHandling}
+                >
+                    {heading}
+                    {handling}
+                </HStack>
+            ) : (
+                heading
+            )}
             {children}
         </div>
     );

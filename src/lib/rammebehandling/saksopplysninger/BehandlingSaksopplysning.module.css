@@ -4,6 +4,10 @@
     &.spacing {
         margin-bottom: 1rem;
     }
+
+    &.brytLangeOrd {
+        overflow-wrap: anywhere;
+    }
 }
 
 .varsel {
