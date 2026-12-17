@@ -270,6 +270,19 @@ describe('lagring av søknadsbehandling', () => {
         expect(screen.getByText('Behandlingsresultat mangler')).toBeInTheDocument();
     });
 
+    test('beholder advarslene når behandlingen oppdateres med responsen fra lagringen', async () => {
+        const behandling = søknadsbehandlingIkkeValgt(saksbehandle);
+        svar(200, { ...behandling, sistEndret: '2025-01-02T10:00:00' });
+
+        renderHandlinger(behandling, SøknadsbehandlingHandlinger);
+        skriv('Begrunnelse', 'Påbegynt vurdering');
+        lagre();
+
+        expect(await screen.findByText(/Sist lagret: 02\.01\.2025/)).toBeInTheDocument();
+        expect(screen.getByText('Advarsel')).toBeInTheDocument();
+        expect(screen.getByText('Behandlingsresultat mangler')).toBeInTheDocument();
+    });
+
     test('lagrer ikke når valideringen feiler, og viser feilene', () => {
         const behandling = søknadsbehandlingAvslag({ ...saksbehandle, avslagsgrunner: [] });
         svar(200, behandling);

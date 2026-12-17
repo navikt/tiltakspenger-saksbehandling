@@ -1,7 +1,7 @@
 import { HStack, VStack } from '@navikt/ds-react';
 import { useState } from 'react';
 import { Rammebehandling } from '~/lib/rammebehandling/typer/Rammebehandling';
-import { ValideringResultat } from '~/lib/rammebehandling/typer/Validering';
+import { useBehandlingValidering } from '~/lib/rammebehandling/context/BehandlingValideringContext';
 import { BehandlingLagreKnapp } from '~/lib/rammebehandling/felles/handlinger/lagre/BehandlingLagreKnapp';
 import { BehandlingLagringProps } from '~/lib/rammebehandling/felles/handlinger/lagre/useHentBehandlingLagringProps';
 import { RammebehandlingSendTilBeslutning } from '~/lib/rammebehandling/felles/handlinger/send-til-beslutning/RammebehandlingSendTilBeslutning';
@@ -17,10 +17,7 @@ type Props = {
 };
 
 export const RammebehandlingSaksbehandlerHandlinger = ({ behandling, lagringProps }: Props) => {
-    const [valideringResultat, setValideringResultat] = useState<ValideringResultat>({
-        errors: [],
-        warnings: [],
-    });
+    const { valideringResultat, setValideringResultat } = useBehandlingValidering();
 
     const [lagringResultat, setLagringResultat] = useState<BehandlingLagringResultat>('ok');
 

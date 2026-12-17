@@ -18,6 +18,7 @@ import {
     behandlingSkjemaFellesInitialState,
     BehandlingSkjemaFellesState,
 } from '~/lib/rammebehandling/context/felles/behandlingSkjemaFellesContext';
+import { BehandlingValideringProvider } from '~/lib/rammebehandling/context/BehandlingValideringContext';
 
 export type BehandlingSkjemaContextBase<T> = T &
     BehandlingSkjemaFellesState & {
@@ -37,17 +38,20 @@ export type BehandlingSkjemaContext = BehandlingSkjemaContextBase<BehandlingSkje
 const StateContext = createContext({} as BehandlingSkjemaContext);
 const DispatchContext = createContext((() => ({})) as Dispatch<BehandlingSkjemaActions>);
 
-// Key for å sikre at skjema state resettes når behandlingen endres
+// Key for å sikre at skjema state resettes når behandlingen endres.
+// Valideringsresultatet beholdes på tvers av oppdateringer av samme behandling, f.eks. etter lagring.
 export const BehandlingSkjemaProvider = ({ children }: PropsWithChildren) => {
     const { behandling } = useBehandling();
     const { id, sistEndret, saksopplysninger } = behandling;
 
     return (
-        <BehandlingSkjemaProviderInner
-            key={`${id}-${sistEndret}-${saksopplysninger.oppslagstidspunkt}`}
-        >
-            {children}
-        </BehandlingSkjemaProviderInner>
+        <BehandlingValideringProvider key={id}>
+            <BehandlingSkjemaProviderInner
+                key={`${id}-${sistEndret}-${saksopplysninger.oppslagstidspunkt}`}
+            >
+                {children}
+            </BehandlingSkjemaProviderInner>
+        </BehandlingValideringProvider>
     );
 };
 
