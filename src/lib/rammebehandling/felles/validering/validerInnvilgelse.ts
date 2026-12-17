@@ -22,6 +22,7 @@ import {
     erSammeTiltak,
     hentTiltakSomKanVelges,
     MAKS_ANTALL_DAGER_PER_MELDEPERIODE,
+    MAKS_ANTALL_DAGER_PER_MELDEPERIODE_UTEN_HELG,
 } from '~/lib/rammebehandling/felles/innvilgelsesperiode/innvilgelseForTiltakUtils';
 import {
     erInnenforPeriodeForReversertOpphør,
@@ -62,6 +63,9 @@ export const validerInnvilgelse = (
 
     validering.errors.push(...validerTiltak(behandling, skjema, innvilgelsesperioder.tiltak));
     validering.errors.push(...validerAntallDager(innvilgelsesperioder));
+    if (!sak.kanSendeInnHelgForMeldekort) {
+        validering.warnings.push(...validerAntallDagerUtenHelg(innvilgelsesperioder));
+    }
 
     // Hull og opphør vurderes for periodene det innvilges for samlet, uavhengig av tiltak
     const innvilgedePerioder = hentInnvilgedePerioder(innvilgelsesperioder);
@@ -210,4 +214,18 @@ const validerAntallDager = ({ antallDagerPerMeldeperiode }: Innvilgelsesperioder
         .map(
             ({ periode }) =>
                 `Antall dager per meldeperiode må være mellom 1 og ${MAKS_ANTALL_DAGER_PER_MELDEPERIODE} (${formaterPeriode(periode)})`,
+        );
+
+const validerAntallDagerUtenHelg = ({
+    antallDagerPerMeldeperiode,
+}: Innvilgelsesperioder): string[] =>
+    antallDagerPerMeldeperiode
+        .filter(
+            (it) =>
+                it.antallDagerPerMeldeperiode > MAKS_ANTALL_DAGER_PER_MELDEPERIODE_UTEN_HELG &&
+                it.antallDagerPerMeldeperiode <= MAKS_ANTALL_DAGER_PER_MELDEPERIODE,
+        )
+        .map(
+            ({ periode, antallDagerPerMeldeperiode }) =>
+                `Det er valgt ${antallDagerPerMeldeperiode} dager per meldeperiode, men bruker kan ikke melde for helg. Uten helg kan det meldes for maks ${MAKS_ANTALL_DAGER_PER_MELDEPERIODE_UTEN_HELG} dager (${formaterPeriode(periode)})`,
         );

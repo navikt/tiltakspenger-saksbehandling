@@ -36,7 +36,7 @@ import {
 export const ANTALL_DAGER_DEFAULT = 10;
 export const MAKS_ANTALL_DAGER_PER_MELDEPERIODE = 14;
 // Uten helg kan det meldes for maks 10 dager per meldeperiode
-const MAKS_ANTALL_DAGER_PER_MELDEPERIODE_UTEN_HELG = 10;
+export const MAKS_ANTALL_DAGER_PER_MELDEPERIODE_UTEN_HELG = 10;
 
 /** Identifiserer et tiltak i innvilgelsen. Samme tiltaksdeltakelse kan velges både som vanlig tiltak og som reversert opphør. */
 export type TiltakNøkkel = Pick<InnvilgelseForTiltak, 'internDeltakelseId' | 'erReversertOpphør'>;

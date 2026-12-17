@@ -165,6 +165,39 @@ describe('validerInnvilgelse', () => {
         ]);
     });
 
+    test('advarer om flere enn 10 dager per meldeperiode når bruker ikke kan melde for helg', () => {
+        const resultat = validerInnvilgelse(
+            sak({ kanSendeInnHelgForMeldekort: false }),
+            søknadsbehandlingInnvilgelse(),
+            søknadsbehandlingSkjema(
+                [tiltakMedPerioder([januar, februar])],
+                [],
+                [antallDager(januar, 10), antallDager(februar, 12)],
+            ),
+        );
+
+        expect(resultat).toEqual({
+            errors: [],
+            warnings: [
+                'Det er valgt 12 dager per meldeperiode, men bruker kan ikke melde for helg. Uten helg kan det meldes for maks 10 dager (01.02.2025 - 28.02.2025)',
+            ],
+        });
+    });
+
+    test('advarer ikke om flere enn 10 dager per meldeperiode når bruker kan melde for helg', () => {
+        const resultat = validerInnvilgelse(
+            sak({ kanSendeInnHelgForMeldekort: true }),
+            søknadsbehandlingInnvilgelse(),
+            søknadsbehandlingSkjema(
+                [tiltakMedPerioder([førsteHalvår])],
+                [],
+                [antallDager(førsteHalvår, 14)],
+            ),
+        );
+
+        expect(resultat).toEqual({ errors: [], warnings: [] });
+    });
+
     test('avviser et tiltak som ikke kan innvilges', () => {
         const resultat = validerInnvilgelse(
             sak(),
