@@ -18,11 +18,7 @@ import {
     OppdaterBehandlingDTO,
     Rammebehandling,
 } from '~/lib/rammebehandling/typer/Rammebehandling';
-import { ValideringFunc } from '~/lib/rammebehandling/typer/Validering';
-import {
-    tilOppdaterBehandlingDTO,
-    validerRammebehandling,
-} from '~/lib/rammebehandling/felles/handlinger/lagre/rammebehandlingLagringUtils';
+import { tilOppdaterBehandlingDTO } from '~/lib/rammebehandling/felles/handlinger/lagre/rammebehandlingLagringUtils';
 import { harUlagretBarnetilleggFraV1 } from '~/lib/rammebehandling/felles/barnetillegg/utils/barnetilleggSkjemaUtils';
 import { getTextAreaRefValue, TextAreaInput } from '~/lib/_felles/fritekst/fritekstUtils';
 import { useSak } from '~/lib/sak/SakContext';
@@ -36,7 +32,6 @@ type LagringContextState = {
     // Null dersom skjemaet ikke er utfylt nok til å kunne lagres
     dto: Nullable<OppdaterBehandlingDTO>;
     isDirty: boolean;
-    valider: ValideringFunc;
 };
 
 const LagringContext = createContext({} as LagringContextState);
@@ -87,14 +82,7 @@ export const RammebehandlingLagringProvider = ({ children }: PropsWithChildren) 
         !isEqualJson(dtoFraBehandling, dto) ||
         (sendesMedBarnetillegg(dto) && harUlagretBarnetilleggFraV1(behandling, erReadonly));
 
-    const valider: ValideringFunc = (type) =>
-        validerRammebehandling({ sak, behandling, skjema, type });
-
-    return (
-        <LagringContext.Provider value={{ dto, isDirty, valider }}>
-            {children}
-        </LagringContext.Provider>
-    );
+    return <LagringContext.Provider value={{ dto, isDirty }}>{children}</LagringContext.Provider>;
 };
 
 export const useRammebehandlingLagring = () => {

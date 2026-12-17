@@ -16,23 +16,15 @@ type Props = {
 };
 
 export const RammebehandlingSaksbehandlerHandlinger = ({ behandling }: Props) => {
-    const { valideringResultat, setValideringResultat } = useBehandlingValidering();
+    const { valideringResultat, valider } = useBehandlingValidering();
 
     const [lagringResultat, setLagringResultat] = useState<BehandlingLagringResultat>('ok');
 
-    const { dto, isDirty, valider } = useRammebehandlingLagring();
+    const { dto, isDirty } = useRammebehandlingLagring();
 
-    const validerOgHentDTO = () => {
-        const valideringResultat = valider('lagring');
-        setValideringResultat(valideringResultat);
-        return valideringResultat.errors.length === 0 ? dto : null;
-    };
+    const validerOgHentDTO = () => (valider('lagring').errors.length === 0 ? dto : null);
 
-    const validerTilBeslutning = () => {
-        const valideringResultat = valider('tilBeslutning');
-        setValideringResultat(valideringResultat);
-        return valideringResultat.errors.length === 0;
-    };
+    const validerTilBeslutning = () => valider('tilBeslutning').errors.length === 0;
 
     return (
         <VStack gap={'space-16'}>
