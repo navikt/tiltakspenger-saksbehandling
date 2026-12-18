@@ -8,7 +8,7 @@ import {
 import { hentMeldeperiodekjede } from '~/lib/sak/sakUtils';
 import { PlusIcon } from '@navikt/aksel-icons';
 import { useRef } from 'react';
-import { BrukersMeldekortKjedeStatus } from '~/lib/meldekort/typer/BrukersMeldekort';
+import { useLeggTilUbehandledeMeldeperioder } from '~/lib/meldekort/meldekortbehandling/meldeperioder/legg-til/useLeggTilUbehandledeMeldeperioder';
 import { Infokort } from '~/lib/_felles/infokort/Infokort';
 import {
     brukersMeldekortKjedeStatusTekst,
@@ -51,12 +51,7 @@ export const MeldeperiodebehandlingLeggTil = ({ onLeggTil }: Props) => {
 
     const harTilgjengeligeKjeder = tilgjengeligeKjeder.length > 0;
 
-    const ubehandledeKjeder = tilgjengeligeKjeder.filter(
-        (kjede) =>
-            kjede.brukersMeldekortStatus === BrukersMeldekortKjedeStatus.VENTER_BEHANDLING ||
-            kjede.brukersMeldekortStatus ===
-                BrukersMeldekortKjedeStatus.KORRIGERING_VENTER_BEHANDLING,
-    );
+    const { ubehandledeKjeder, leggTilAlle } = useLeggTilUbehandledeMeldeperioder();
 
     const leggTil = () => {
         const valgtKjedeId = nonNullish(selectRef.current).value as MeldeperiodeKjedeId;
@@ -70,16 +65,11 @@ export const MeldeperiodebehandlingLeggTil = ({ onLeggTil }: Props) => {
     };
 
     const leggTilAlleUbehandlede = () => {
-        if (ubehandledeKjeder.length === 0) {
-            return;
+        const nyeste = leggTilAlle().at(0);
+
+        if (nyeste) {
+            onLeggTil(nyeste.id);
         }
-
-        dispatch({
-            type: 'leggTilMeldeperioder',
-            payload: { meldeperiodeKjeder: ubehandledeKjeder },
-        });
-
-        onLeggTil(ubehandledeKjeder.atNonNull(0).id);
     };
 
     return (

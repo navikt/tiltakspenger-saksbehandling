@@ -21,6 +21,7 @@ import { RichTooltip } from '~/lib/_felles/tooltip/RichTooltip';
 import style from './MeldekortbehandlingHeader.module.css';
 import { erMeldekortbehandlingGodkjent } from '~/lib/meldekort/utils/meldekortbehandlingUtils';
 import { UbehandledeMeldekortVarsel } from '~/lib/meldekort/felles/ubehandlede-meldekort/UbehandledeMeldekortVarsel';
+import { LeggTilUbehandledeMeldeperioderKnapp } from '~/lib/meldekort/meldekortbehandling/meldeperioder/legg-til/LeggTilUbehandledeMeldeperioderKnapp';
 
 export const MeldekortbehandlingHeader = () => {
     const { sak } = useSak();
@@ -40,7 +41,7 @@ export const MeldekortbehandlingHeader = () => {
         erAkkumulator,
     } = meldekortbehandling;
 
-    const { meldeperioder } = useMeldekortbehandlingSkjema();
+    const { meldeperioder, erReadonly } = useMeldekortbehandlingSkjema();
 
     return (
         <MeldekortbehandlingSeksjon className={style.outer} gap={'space-16'}>
@@ -153,7 +154,9 @@ export const MeldekortbehandlingHeader = () => {
                     <UbehandledeMeldekortVarsel
                         meldeperiodekjeder={sak.meldeperiodeKjeder}
                         skjema={meldeperioder}
-                    />
+                    >
+                        {!erReadonly && <LeggTilUbehandledeMeldeperioderKnapp />}
+                    </UbehandledeMeldekortVarsel>
                 )}
             </MeldekortbehandlingSeksjon.Høyre>
         </MeldekortbehandlingSeksjon>
