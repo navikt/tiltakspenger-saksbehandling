@@ -28,6 +28,7 @@ type Props = {
 export const InternDekoratør = ({ juleeffekterPå }: Props) => {
     const { søk, error, reset } = useHentSakForFNR();
     const [søketekst, setSøketekst] = useState<string>('');
+    const [søktHistoriskFnr, setSøktHistoriskFnr] = useState<string | null>(null);
 
     const router = useRouter();
 
@@ -41,6 +42,7 @@ export const InternDekoratør = ({ juleeffekterPå }: Props) => {
         const resetSøkState = () => {
             reset();
             setSøketekst('');
+            setSøktHistoriskFnr(null);
         };
 
         router.events.on('routeChangeStart', resetSøkState);
@@ -66,9 +68,19 @@ export const InternDekoratør = ({ juleeffekterPå }: Props) => {
                         }}
                         onSubmit={(e) => {
                             e.preventDefault();
-                            søk({ fnr: søketekst }).then((sak) => {
-                                if (sak) {
-                                    router.push(personoversiktUrl(sak.saksnummer));
+                            const søkt = søketekst;
+                            søk({ fnr: søkt }).then((søketreff) => {
+                                if (søketreff) {
+                                    // Settes etter navigeringen, ellers nullstilles det av routeChangeStart.
+                                    router
+                                        .push(personoversiktUrl(søketreff.saksnummer))
+                                        .then(() =>
+                                            setSøktHistoriskFnr(
+                                                søketreff.treffPåHistoriskFnr === true
+                                                    ? søkt
+                                                    : null,
+                                            ),
+                                        );
                                 }
                             });
                         }}
@@ -112,6 +124,14 @@ export const InternDekoratør = ({ juleeffekterPå }: Props) => {
                     melding={error.message ?? `Noe gikk galt ved henting av sak for "${søketekst}"`}
                     variant={'feil'}
                     key={`error-${uuidv4()}`}
+                    className={styles.søkAlert}
+                />
+            )}
+
+            {søktHistoriskFnr && (
+                <LukkbartVarsel
+                    melding={`Du søkte på det historiske fødselsnummeret ${søktHistoriskFnr}. Viser saken til personens gjeldende fødselsnummer.`}
+                    variant={'info'}
                     className={styles.søkAlert}
                 />
             )}

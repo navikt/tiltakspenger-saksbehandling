@@ -22,9 +22,17 @@ const tomBenk = () =>
 const søkefelt = (page: Page) => page.getByRole('searchbox', { name: 'InternalHeader søk' });
 
 test.describe('Interndekoratøren - søk og opprett sak', () => {
-    for (const { beskrivelse, søketekst } of [
-        { beskrivelse: 'fødselsnummer', søketekst: '12345678911' },
-        { beskrivelse: 'saksnummer', søketekst: '202501011001' },
+    const søketreff = () => ({ saksnummer: sak().saksnummer, treffPåHistoriskFnr: false });
+
+    for (const { beskrivelse, søketekst, respons } of [
+        { beskrivelse: 'fødselsnummer', søketekst: '12345678911', respons: søketreff },
+        { beskrivelse: 'saksnummer', søketekst: '202501011001', respons: søketreff },
+        // Den gamle responsen var hele saken, og støttes inntil videre.
+        {
+            beskrivelse: 'fødselsnummer med gammel respons',
+            søketekst: '12345678911',
+            respons: () => sak(),
+        },
     ]) {
         test(`søk på ${beskrivelse} navigerer til personoversikten`, async ({ page, msw }) => {
             const søkKall: unknown[] = [];
@@ -33,7 +41,7 @@ test.describe('Interndekoratøren - søk og opprett sak', () => {
                 tomBenk(),
                 http.post('*/sak', async ({ request }) => {
                     søkKall.push(await request.json());
-                    return HttpResponse.json(sak());
+                    return HttpResponse.json(respons());
                 }),
                 http.get('*/sak/:saksnummer', () => HttpResponse.json(sak())),
                 ...fellesHandlere(),
@@ -53,19 +61,21 @@ test.describe('Interndekoratøren - søk og opprett sak', () => {
             await expect(page).toHaveURL(/\/sak\/202501011001$/, { timeout: SIDELAST_TIMEOUT });
             await forventOverskrift(page, 'Personoversikt');
             await expect(page.getByText('Saksnr: 202501011001')).toBeVisible();
+            await expect(page.getByText(/historiske fødselsnummeret/)).toHaveCount(0);
             expect(søkKall).toEqual([{ fnr: søketekst }]);
         });
     }
 
-    test('søk uten treff viser feilmelding og blir på siden', async ({ page, msw }) => {
+    test('søk på et historisk fødselsnummer viser varsel på personoversikten', async ({
+        page,
+        msw,
+    }) => {
         msw.use(
             tomBenk(),
             http.post('*/sak', () =>
-                HttpResponse.json(
-                    { melding: 'Fant ikke fødselsnummer', kode: 'fant_ikke_fnr' },
-                    { status: 404 },
-                ),
+                HttpResponse.json({ saksnummer: sak().saksnummer, treffPåHistoriskFnr: true }),
             ),
+            http.get('*/sak/:saksnummer', () => HttpResponse.json(sak())),
             ...fellesHandlere(),
         );
 
@@ -75,7 +85,34 @@ test.describe('Interndekoratøren - søk og opprett sak', () => {
         await søkefelt(page).fill('10987654321');
         await søkefelt(page).press('Enter');
 
-        await expect(page.getByText('Fant ikke fødselsnummeret')).toBeVisible();
+        await expect(page).toHaveURL(/\/sak\/202501011001$/, { timeout: SIDELAST_TIMEOUT });
+        await forventOverskrift(page, 'Personoversikt');
+        await expect(
+            page.getByText(
+                'Du søkte på det historiske fødselsnummeret 10987654321. Viser saken til personens gjeldende fødselsnummer.',
+            ),
+        ).toBeVisible();
+    });
+
+    test('søk uten treff viser feilmelding og blir på siden', async ({ page, msw }) => {
+        msw.use(
+            tomBenk(),
+            http.post('*/sak', () =>
+                HttpResponse.json(
+                    { melding: 'Fant ingen sak med saksnummeret', kode: 'fant_ikke_saksnummer' },
+                    { status: 404 },
+                ),
+            ),
+            ...fellesHandlere(),
+        );
+
+        await page.goto('/');
+        await forventOverskrift(page, 'Oversikt over åpne behandlinger');
+
+        await søkefelt(page).fill('202501019999');
+        await søkefelt(page).press('Enter');
+
+        await expect(page.getByText('Fant ingen sak med saksnummeret')).toBeVisible();
         await expect(page).toHaveURL(/\/$/);
     });
 
