@@ -18,11 +18,11 @@ export const BehandlingDagpengerOpplysninger = ({ perioder }: Props) => {
 
     return (
         <VStack gap={'space-8'}>
-            {perioder.map(({ fraOgMed, tilOgMed, ytelsetype, kilde, harRett }) => {
+            {perioder.map(({ fraOgMed, tilOgMed, ytelsetype, kilde, harRett }, index) => {
                 const tilOgMedTekst = tilOgMed ? formaterDatotekst(tilOgMed) : 'løpende';
 
                 return (
-                    <div key={`${kilde}-${fraOgMed}`}>
+                    <div key={`${kilde}-${fraOgMed}-${index}`}>
                         <BehandlingSaksopplysning
                             navn={'Ytelse'}
                             verdi={
