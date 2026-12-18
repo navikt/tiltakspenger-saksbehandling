@@ -22,6 +22,7 @@ import { SøknadOpplysningerFraVedtak } from '~/lib/rammebehandling/saksopplysni
 import { useSak } from '~/lib/sak/SakContext';
 import { RammebehandlingMeny } from '~/lib/rammebehandling/felles/meny/RammebehandlingMeny';
 import { BehandlingStatusTags } from '~/lib/behandling-felles/status/BehandlingStatusTags';
+import { useFeatureToggles } from '~/lib/_felles/context/FeatureTogglesContext';
 
 import style from './RammebehandlingSaksopplysninger.module.css';
 
@@ -29,6 +30,7 @@ export const RammebehandlingSaksopplysninger = () => {
     const { sak } = useSak();
     const { behandling } = useBehandling();
     const [visTiltakIder, setVisTiltakIder] = useState(false);
+    const { dagpengerToggle } = useFeatureToggles();
 
     const { saksopplysninger, type, attesteringer, tiltakshistorikk, sistEndret } = behandling;
     const {
@@ -115,17 +117,21 @@ export const RammebehandlingSaksopplysninger = () => {
 
             <Separator />
 
-            <OpplysningerSeksjon header={'Dagpenger'}>
-                <BehandlingDagpengerOpplysninger perioder={dagpenger} />
-            </OpplysningerSeksjon>
+            {dagpengerToggle && (
+                <>
+                    <OpplysningerSeksjon header={'Dagpenger'}>
+                        <BehandlingDagpengerOpplysninger perioder={dagpenger} />
+                    </OpplysningerSeksjon>
 
-            <Separator />
+                    <Separator />
 
-            <OpplysningerSeksjon header={'Søknader om dagpenger'}>
-                <BehandlingDagpengesøknaderOpplysninger søknader={dagpengesøknader} />
-            </OpplysningerSeksjon>
+                    <OpplysningerSeksjon header={'Søknader om dagpenger'}>
+                        <BehandlingDagpengesøknaderOpplysninger søknader={dagpengesøknader} />
+                    </OpplysningerSeksjon>
 
-            <Separator />
+                    <Separator />
+                </>
+            )}
 
             <OpplysningerSeksjon header={'Alder'}>
                 <BodyShort weight={'semibold'}>
