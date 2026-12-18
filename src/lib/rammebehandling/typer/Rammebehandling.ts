@@ -1,4 +1,6 @@
 import { ArenaTPVedtak } from './ArenaTPVedtak';
+import { Dagpengeperiode } from './Dagpengeperiode';
+import { Dagpengesøknad } from './Dagpengesøknad';
 import { Periode } from '~/types/Periode';
 import { BarnetilleggKandidatDTO } from '~/lib/rammebehandling/typer/Barnetillegg';
 import {
@@ -214,6 +216,8 @@ export type Saksopplysninger = {
     periode: Nullable<Periode>;
     ytelser: Ytelse[];
     tiltakspengevedtakFraArena: ArenaTPVedtak[];
+    dagpenger: Dagpengeperiode[];
+    dagpengesøknader: Dagpengesøknad[];
     oppslagstidspunkt: Tidspunkt;
 };
 

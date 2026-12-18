@@ -15,11 +15,14 @@ import {
 import { OppsummeringAvSøknad } from '~/lib/behandling-felles/oppsummeringer/oppsummeringAvSøknad/OppsummeringAvSøknad';
 import { BehandlingYtelserOpplysninger } from '~/lib/rammebehandling/saksopplysninger/ytelser/BehandlingYtelserOpplysninger';
 import { BehandlingTiltakspengerArenaOpplysninger } from '~/lib/rammebehandling/saksopplysninger/tiltakspenger-fra-arena/BehandlingTiltakspengerArenaOpplysninger';
+import { BehandlingDagpengerOpplysninger } from '~/lib/rammebehandling/saksopplysninger/dagpenger/BehandlingDagpengerOpplysninger';
+import { BehandlingDagpengesøknaderOpplysninger } from '~/lib/rammebehandling/saksopplysninger/dagpenger/BehandlingDagpengesøknaderOpplysninger';
 import { Rammebehandlingstype } from '~/lib/rammebehandling/typer/Rammebehandling';
 import { SøknadOpplysningerFraVedtak } from '~/lib/rammebehandling/saksopplysninger/søknad/SøknadOpplysningerFraVedtak';
 import { useSak } from '~/lib/sak/SakContext';
 import { RammebehandlingMeny } from '~/lib/rammebehandling/felles/meny/RammebehandlingMeny';
 import { BehandlingStatusTags } from '~/lib/behandling-felles/status/BehandlingStatusTags';
+import { useFeatureToggles } from '~/lib/_felles/context/FeatureTogglesContext';
 
 import style from './RammebehandlingSaksopplysninger.module.css';
 
@@ -27,11 +30,14 @@ export const RammebehandlingSaksopplysninger = () => {
     const { sak } = useSak();
     const { behandling } = useBehandling();
     const [visTiltakIder, setVisTiltakIder] = useState(false);
+    const { dagpengerToggle } = useFeatureToggles();
 
     const { saksopplysninger, type, attesteringer, tiltakshistorikk, sistEndret } = behandling;
     const {
         ytelser,
         tiltakspengevedtakFraArena,
+        dagpenger,
+        dagpengesøknader,
         tiltaksdeltagelse,
         tiltaksdeltakelserSomFratarRett,
         fødselsdato,
@@ -110,6 +116,22 @@ export const RammebehandlingSaksopplysninger = () => {
             </OpplysningerSeksjon>
 
             <Separator />
+
+            {dagpengerToggle && (
+                <>
+                    <OpplysningerSeksjon header={'Dagpenger'}>
+                        <BehandlingDagpengerOpplysninger perioder={dagpenger} />
+                    </OpplysningerSeksjon>
+
+                    <Separator />
+
+                    <OpplysningerSeksjon header={'Søknader om dagpenger'}>
+                        <BehandlingDagpengesøknaderOpplysninger søknader={dagpengesøknader} />
+                    </OpplysningerSeksjon>
+
+                    <Separator />
+                </>
+            )}
 
             <OpplysningerSeksjon header={'Alder'}>
                 <BodyShort weight={'semibold'}>

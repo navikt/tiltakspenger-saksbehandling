@@ -302,6 +302,27 @@ curl -sf -X POST "$B/dev/tiltaksdeltakelse" -H "$T1" -H "$CT" \
   -d '{"sakId":"'"$SAK_ID"'","tiltakskode":"MIDLONTIL","tittel":"Midlertidig lønnstilskudd hos Arbeidsgiver AS","fraOgMed":"2025-04-01","tilOgMed":"2025-04-10"}'
 ```
 
+### G. Legge til dagpenger
+
+Lokalt svarer dp-datadeling med ingen dagpenger til du setter perioder for personen på saken.
+Periodene vises under «Dagpenger» i saksopplysningene, men brukes ikke i automatisk behandling.
+Du kan også bruke skjemaet på <http://localhost:3000/dev/dagpenger> (lenket fra `/dev`), som kan
+forhåndsutfylles med `?sakId=`.
+
+```bash
+curl -sf -X POST "$B/dev/dagpenger" -H "$T1" -H "$CT" \
+  -d '{"sakId":"'"$SAK_ID"'","perioder":[{"fraOgMed":"2025-03-01","tilOgMed":null}]}'
+```
+
+- `tilOgMed: null` gir en løpende periode.
+- `ytelsetype` (`ORDINÆRE_DAGPENGER`, `PERMITTERING`, `PERMITTERING_FISKEINDUSTRI`) kan
+  utelates, og vises da som «Ikke oppgitt».
+- `kilde` (`ARENA`, `DP_SAK`) og `harRett` kan utelates, og er da `DP_SAK` og `true`.
+  `harRett: false` gir en pause.
+- Kallet erstatter periodene som var satt fra før, og `"perioder":[]` fjerner dem.
+- Periodene lagres i `lokal.dagpengeperioder` og overlever omstart av `LokalMain`.
+- En åpen behandling viser dem først når saksopplysningene oppdateres.
+
 ---
 
 ## Forhåndsvise PDF-er (vedtaksbrev, meldekortbrev, klagebrev)

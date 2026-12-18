@@ -369,6 +369,8 @@ const rammebehandlingBase = (): Omit<RammebehandlingBase, 'type' | 'resultat'> =
         periode: null,
         ytelser: [],
         tiltakspengevedtakFraArena: [],
+        dagpenger: [],
+        dagpengesøknader: [],
         oppslagstidspunkt: tilTidspunkt('2025-01-01T09:00:00'),
     },
     attesteringer: [],
