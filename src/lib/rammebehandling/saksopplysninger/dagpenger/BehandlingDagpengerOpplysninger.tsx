@@ -18,15 +18,21 @@ export const BehandlingDagpengerOpplysninger = ({ perioder }: Props) => {
 
     return (
         <VStack gap={'space-8'}>
-            {perioder.map(({ fraOgMed, tilOgMed, ytelsetype, kilde }) => {
+            {perioder.map(({ fraOgMed, tilOgMed, ytelsetype, kilde, harRett }) => {
                 const tilOgMedTekst = tilOgMed ? formaterDatotekst(tilOgMed) : 'løpende';
 
                 return (
-                    <div key={`${ytelsetype}-${kilde}-${fraOgMed}`}>
+                    <div key={`${kilde}-${fraOgMed}`}>
                         <BehandlingSaksopplysning
                             navn={'Ytelse'}
-                            verdi={dagpengerYtelsetypeTekst[ytelsetype]}
-                            visVarsel
+                            verdi={
+                                ytelsetype ? dagpengerYtelsetypeTekst[ytelsetype] : 'Ikke oppgitt'
+                            }
+                            visVarsel={harRett}
+                        />
+                        <BehandlingSaksopplysning
+                            navn={'Rett til dagpenger'}
+                            verdi={harRett ? 'Ja' : 'Nei (pause)'}
                         />
                         <BehandlingSaksopplysning
                             navn={'Periode'}

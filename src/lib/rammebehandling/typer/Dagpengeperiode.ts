@@ -24,10 +24,15 @@ export const dagpengerKildeTekst: Record<DagpengerKilde, string> = {
     [DagpengerKilde.DP_SAK]: 'Ny dagpengeløsning',
 };
 
-/** `tilOgMed` er null når rettigheten fortsatt er løpende. */
+/**
+ * `tilOgMed` er null når rettigheten fortsatt er løpende.
+ * `ytelsetype` er null når kilden ikke oppgir den.
+ * `harRett` er false når perioden er en pause i dagpengene.
+ */
 export type Dagpengeperiode = {
     fraOgMed: Dato;
     tilOgMed: Nullable<Dato>;
-    ytelsetype: DagpengerYtelsetype;
+    ytelsetype: Nullable<DagpengerYtelsetype>;
     kilde: DagpengerKilde;
+    harRett: boolean;
 };

@@ -31,8 +31,10 @@ import { resolverResultat } from '~/utils/resolverResultat';
 type DagpengeperiodeFormData = {
     fraOgMed: Date | undefined;
     tilOgMed: Date | undefined;
-    ytelsetype: DagpengerYtelsetype;
+    // Tom streng betyr at ytelsetypen ikke er oppgitt, slik som i saker fra ny dagpengeløsning.
+    ytelsetype: DagpengerYtelsetype | '';
     kilde: DagpengerKilde;
+    harRett: 'ja' | 'nei';
 };
 
 type SettDagpengeperioderFormData = {
@@ -45,16 +47,18 @@ type SettDagpengeperioderRequest = {
     perioder: {
         fraOgMed: Dato;
         tilOgMed: Nullable<Dato>;
-        ytelsetype: DagpengerYtelsetype;
+        ytelsetype: Nullable<DagpengerYtelsetype>;
         kilde: DagpengerKilde;
+        harRett: boolean;
     }[];
 };
 
 const nyPeriode = (): DagpengeperiodeFormData => ({
     fraOgMed: undefined,
     tilOgMed: undefined,
-    ytelsetype: DagpengerYtelsetype.ORDINÆRE_DAGPENGER,
-    kilde: DagpengerKilde.ARENA,
+    ytelsetype: '',
+    kilde: DagpengerKilde.DP_SAK,
+    harRett: 'ja',
 });
 
 // Uten maks-dato slutter årsvelgeren i datovelgeren ved utgangen av inneværende år.
@@ -119,8 +123,9 @@ const SettDagpengeperioderSkjema = ({ startSakId }: { startSakId: string }) => {
             perioder: values.perioder.map((periode) => ({
                 fraOgMed: dateTilISOTekst(nonNullish(periode.fraOgMed)),
                 tilOgMed: periode.tilOgMed ? dateTilISOTekst(periode.tilOgMed) : null,
-                ytelsetype: periode.ytelsetype,
+                ytelsetype: periode.ytelsetype || null,
                 kilde: periode.kilde,
+                harRett: periode.harRett === 'ja',
             })),
         });
 
@@ -137,8 +142,8 @@ const SettDagpengeperioderSkjema = ({ startSakId }: { startSakId: string }) => {
                     <BodyShort size="small">
                         Setter dagpengeperiodene dp-datadeling svarer med lokalt for personen på
                         saken. Lagring erstatter periodene som var satt fra før, og uten perioder
-                        fjernes de. Uten til og med er perioden løpende. Periodene overlever omstart
-                        av backend.
+                        fjernes de. Uten til og med er perioden løpende. En periode uten rett er en
+                        pause i dagpengene. Periodene overlever omstart av backend.
                     </BodyShort>
                     <BodyShort size="small">
                         Sett periodene før søknaden opprettes, eller oppdater saksopplysningene i en
@@ -201,6 +206,7 @@ const SettDagpengeperioderSkjema = ({ startSakId }: { startSakId: string }) => {
                                         name={`perioder.${index}.ytelsetype`}
                                         render={({ field }) => (
                                             <Select {...field} label="Ytelsetype" size="small">
+                                                <option value="">Ikke oppgitt</option>
                                                 {Object.values(DagpengerYtelsetype).map(
                                                     (ytelsetype) => (
                                                         <option key={ytelsetype} value={ytelsetype}>
@@ -221,6 +227,20 @@ const SettDagpengeperioderSkjema = ({ startSakId }: { startSakId: string }) => {
                                                         {dagpengerKildeTekst[kilde]}
                                                     </option>
                                                 ))}
+                                            </Select>
+                                        )}
+                                    />
+                                    <Controller
+                                        control={form.control}
+                                        name={`perioder.${index}.harRett`}
+                                        render={({ field }) => (
+                                            <Select
+                                                {...field}
+                                                label="Rett til dagpenger"
+                                                size="small"
+                                            >
+                                                <option value="ja">Ja</option>
+                                                <option value="nei">Nei (pause)</option>
                                             </Select>
                                         )}
                                     />
